@@ -1,73 +1,74 @@
 const cEmptyPos = 0;
 
 class Grid {
-    constructor(rows, columns) {
-      this.rows = rows;
-      this.columns = columns;
-      this.cells = [];
+    constructor(pNbRows, pNbColumns) {
+      this.rowsNb     = pNbRows;
+      this.columnsNb  = pNbColumns;
+      this.cells      = [];
 
-      // setup an empty grid filled with color "0"
-      for (let i = 0; i < rows; i++) {
-        this.cells[i] = new Array(columns).fill(0);
+      // setup an empty grid filled with cEmptyPos
+      for (let i = 0; i < this.rowsNb; i++) { 
+        this.cells[i] = new Array(this.columnsNb).fill(cEmptyPos); 
       }
     }
   
     // Check for completed lines, remove them and shift the remaining lines down
     checkCompletedLines() {
-      for (let i = 0; i < this.rows; i++) {
-        if (this.isLineComplete(i)) {
+      for (let i = 0; i < this.rowsNb; i++) {
+        if (this.isLineComplete(i) == true) {
           this.removeLine(i);
-          this.shiftLinesDown(i - 1);
         }
       }
     }
   
-    // Check if a row is complete (full of non-zero values)
-    isLineComplete(row) {
-      for (let col = 0; col < this.columns; col++) {
-        if (this.cells[row][col] === 0) {
+    // Check if a row is complete (at least one cEmptyPos)
+    isLineComplete(pRow) {
+      for (let col = 0; col < this.columnsNb; col++) {
+        if (this.cells[pRow][col] === cEmptyPos) {
           return false;
         }
       }
       return true;
     }
   
-    // Remove a line by setting its values to zero
-    removeLine(row) {
-      for (let col = 0; col < this.columns; col++) {
-        this.cells[row][col] = 0;
-      }
-    }
-  
-    // Shift all lines above the given row down by one
-    shiftLinesDown(row) {
-      for (let i = row; i >= 0; i--) {
-        for (let col = 0; col < this.columns; col++) {
+    // Remove a line by setting all its values to cEmptyPos
+    // Then shift down all lines above 
+    removeLine(pRow) {
+      // for (let col = 0; col < this.columnsNb; col++) {
+      //   this.cells[pRow][col] = cEmptyPos;
+      // }
+    
+      // Shift all lines above the given row down by one
+      for (let i = (pRow-1); i >= 0; i--) {
+        for (let col = 0; col < this.columnsNb; col++) {
           this.cells[i + 1][col] = this.cells[i][col];
         }
       }
     }
   
     // Add a tetrimino to the grid
-    addToGrid(tetrimino) {
-      for (let row = 0; row < tetrimino.shape.length; row++) {
-        for (let col = 0; col < tetrimino.shape[row].length; col++) {
-          if (tetrimino.shape[row][col] !== 0) {
-            this.cells[tetrimino.position.y + row][tetrimino.position.x + col] = tetrimino.shape[row][col];
+    addToGrid(pTetrimino) {
+      // Transfer the color of each non empty tetromino cell to the grid
+      for (let row = 0; row < pTetrimino.shape.length; row++) {
+        for (let col = 0; col < pTetrimino.shape[row].length; col++) {
+          if (pTetrimino.shape[row][col] !== 0) {
+            this.cells[pTetrimino.position.y + row][pTetrimino.position.x + col] = pTetrimino.shape[row][col];
           }
         }
       }
     }
   
     // Check if the tetrimino can move to the given position
-    isValidPosition(tetrimino, newPosition) {
-      for (let row = 0; row < tetrimino.shape.length; row++) {
-        for (let col = 0; col < tetrimino.shape[row].length; col++) {
-          if (tetrimino.shape[row][col] !== 0) {
-            let x = newPosition.x + col;
-            let y = newPosition.y + row;
-  
-            if (x < 0 || x >= this.columns || y >= this.rows || this.cells[y][x] !== 0) {
+    isValidPosition(pTetrimino, pNewPosition) {
+      for (let row = 0; row < pTetrimino.shape.length; row++) {
+        for (let col = 0; col < pTetrimino.shape[row].length; col++) {
+          if (pTetrimino.shape[row][col] !== 0) {
+            // calculate new position for each non empty tetromino unit
+            let x = pNewPosition.x + col;
+            let y = pNewPosition.y + row;
+            if (  x < 0 || x >= this.columnsNb || y >= this.rowsNb || this.cells[y][x] !== 0 ) {
+              // if new position is out of the grid (left & right) 
+              // or if new cells is non empty
               return false;
             }
           }
@@ -77,17 +78,18 @@ class Grid {
     }
   
 // Display the grid on the canvas
-show(xOffset, yOffset) {
+show(pxOffset, pyOffset) {
     // Draw a grey background for the grid
     fill(80); 
-    rect(xOffset, yOffset, this.columns * 20, this.rows * 20);
+    rect(pxOffset, pyOffset, this.columnsNb * 20, this.rowsNb * 20);
 
     stroke(200); // set stroke color to medium grey
 
-    for (let row = 0; row < this.rows; row++) {
-      for (let col = 0; col < this.columns; col++) {
-        let x = col * 20 + xOffset;
-        let y = row * 20 + yOffset;
+    for (let row = 0; row < this.rowsNb; row++) {
+      for (let col = 0; col < this.columnsNb; col++) {
+        // Calculate top left position of current cell
+        let x = col * 20 + pxOffset;
+        let y = row * 20 + pyOffset;
 
         // Draw the cell if it's not empty
         if (this.cells[row][col] !== 0) {

@@ -36,14 +36,16 @@ function updateAndDisplay(grid, tetrimino, xOffset, yOffset) {
 function handleInput() {
   // Handle inputs for player 1
   if (keyIsDown(LEFT_ARROW)) {
+    console.log("Left arrow pressed");
     tetrimino1.move(-1);
   } else if (keyIsDown(RIGHT_ARROW)) {
+    console.log("Right arrow pressed");
     tetrimino1.move(1);
   } else if (keyIsDown(DOWN_ARROW)) {
     tetrimino1.speed = 10;
   } else {
     tetrimino1.speed = 1;
-  q}
+  }
 
   // Handle inputs for player 2
   if (keyIsDown(65)) { // A
