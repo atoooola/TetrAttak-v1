@@ -1,3 +1,5 @@
+const cEmptyPos = 0;
+
 class Grid {
     constructor(rows, columns) {
       this.rows = rows;
@@ -74,12 +76,13 @@ class Grid {
       return true;
     }
   
-    // Display the grid on the canvas
 // Display the grid on the canvas
 show(xOffset, yOffset) {
-    // Draw a background for the grid
-    fill(50);
+    // Draw a grey background for the grid
+    fill(80); 
     rect(xOffset, yOffset, this.columns * 20, this.rows * 20);
+
+    stroke(200); // set stroke color to medium grey
 
     for (let row = 0; row < this.rows; row++) {
       for (let col = 0; col < this.columns; col++) {
@@ -88,16 +91,17 @@ show(xOffset, yOffset) {
 
         // Draw the cell if it's not empty
         if (this.cells[row][col] !== 0) {
-          fill(this.cells[row][col]);
+          //fill(this.cells[row][col]);
+          fill(128);
         } else {
-          fill(50); // Fill the empty cells with the same color as the background
+          fill(256); // Fill the empty cells with white
         }
         rect(x, y, 20, 20);
 
         // Draw an outline for the cell
-        stroke(128); // Change the stroke color to white for better visibility
-        noFill();
-        rect(x, y, 20, 20);
+        //stroke(128); // Change the stroke color to white for better visibility
+        //noFill();
+        //rect(x, y, 20, 20);
       }
     }
   }

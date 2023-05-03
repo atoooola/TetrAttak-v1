@@ -9,7 +9,7 @@ function setup() {
 
   // Setup player 1 20x10 grid
   grid1 = new Grid(20, 10);
-  
+
   //grid2 = new Grid(20, 10);
   tetrimino1 = new Tetrimino(grid1);
   //tetrimino2 = new Tetrimino(grid2);
@@ -43,7 +43,7 @@ function handleInput() {
     tetrimino1.speed = 10;
   } else {
     tetrimino1.speed = 1;
-  }
+  q}
 
   // Handle inputs for player 2
   if (keyIsDown(65)) { // A
@@ -53,7 +53,7 @@ function handleInput() {
   } else if (keyIsDown(83)) { // S
     tetrimino2.speed = 10;
   } else {
-    tetrimino2.speed = 1;
+//    tetrimino2.speed = 1;
   }
 }
 

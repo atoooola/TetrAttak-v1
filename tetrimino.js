@@ -90,11 +90,12 @@ class Tetrimino {
     return transposed;
   }
 
+  // show current tetromino
   show(xOffset, yOffset) {
     for (let row = 0; row < this.shape.length; row++) {
       for (let col = 0; col < this.shape[row].length; col++) {
         if (this.shape[row][col] !== 0) {
-          fill(255);
+          fill(128,0,0);
           rect((this.position.x + col) * 20 + xOffset, (this.position.y + row) * 20 + yOffset, 20, 20);
         }
       }
