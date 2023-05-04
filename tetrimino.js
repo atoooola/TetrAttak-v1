@@ -67,22 +67,22 @@ class Tetrimino {
 
   rotate() {
     const newShape = this.transpose(this.shape, true);
-    if (this.grid.isValidPosition({ shape: newShape, position: this.position })) {
+    if (this.grid.isValidPosition( newShape, this.position )) {
       this.shape = newShape;
     }
   }
 
-  transpose(matrix, clockwise = true) {
-    const rows = matrix.length;
-    const cols = matrix[0].length;
+  transpose(pMatrix, pClockwise = true) {
+    const rows = pMatrix.length;
+    const cols = pMatrix[0].length;
     const transposed = new Array(cols).fill(null).map(() => new Array(rows).fill(0));
 
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < cols; col++) {
-        if (clockwise) {
-          transposed[col][rows - row - 1] = matrix[row][col];
+        if (pClockwise) {
+          transposed[col][rows - row - 1] = pMatrix[row][col];
         } else {
-          transposed[cols - col - 1][row] = matrix[row][col];
+          transposed[cols - col - 1][row] = pMatrix[row][col];
         }
       }
     }
