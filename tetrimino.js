@@ -44,7 +44,6 @@ class Tetrimino {
     //this.position = createVector(floor(this.grid.columns / 2) - 1, 0);
     //this.speed = 1;
     //this.timeCounter = 0;
-
     this.spawnNewTetrimino();    
   }
 
@@ -97,7 +96,7 @@ class Tetrimino {
   spawnNewTetrimino() {
     this.shape = this.shapes[this.tetriminoQueue.getNext()];
     //this.shape = this.shapes[floor(random(this.shapes.length))];
-    this.position = createVector(floor(this.grid.columns / 2) - 1, 0);
+    this.position = createVector(floor(this.grid.columnsNb / 2) - 1, 0);
     this.speed = 1;
     this.timeCounter = 0;   
   }

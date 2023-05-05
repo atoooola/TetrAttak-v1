@@ -1,3 +1,21 @@
+
+// Feature List
+// > Display next three shapes
+// > Display player score
+// > Change level and speed
+// > Calculate score based on #lines
+// > Calculate score based on #lines cleared simultaneously, time to process tetromino, level or game speed
+// > Detect end of game
+// > Adapt grid size to screen size
+// > Add color to tetromino for each shape
+// > send line to opponents
+// > pause mode
+// > Hall of fame with 10 best scores
+// > Host game on http server
+// > Host game on container on NAS
+// > Lan multiplayer mode
+// > Up to 10 players in multiplayer mode
+
 const cWidth = 550;
 const cHeight = 500;
 
