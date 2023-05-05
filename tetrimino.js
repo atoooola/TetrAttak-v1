@@ -47,7 +47,7 @@ class Tetrimino {
     this.timeCounter += this.speed;
 
     if (this.timeCounter >= 60) {
-      if (this.grid.isValidPosition(this, createVector(this.position.x, this.position.y + 1))) {
+      if (this.grid.isValidPosition(this.shape, createVector(this.position.x, this.position.y + 1))) {
         this.position.y++;
       } else {
         this.grid.addToGrid(this);
@@ -60,7 +60,7 @@ class Tetrimino {
 
   move(direction) {
     let newPosition = createVector(this.position.x + direction, this.position.y);
-    if (this.grid.isValidPosition(this, newPosition)) {
+    if (this.grid.isValidPosition(this.Shape, newPosition)) {
       this.position = newPosition;
     }
   }
