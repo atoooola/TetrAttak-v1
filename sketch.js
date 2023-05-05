@@ -13,9 +13,12 @@ function setup() {
   gGrid1 = new Grid(20, 10);
   gGrid2 = new Grid(20, 10);
 
+  // Create a TetriminoQueue with a batch size of 10
+  const cTetriminoQueue = new TetriminoQueue(10); 
+ 
   //grid2 = new Grid(20, 10);
-  gTetrimino1 = new Tetrimino(gGrid1);
-  gTetrimino2 = new Tetrimino(gGrid2);
+  gTetrimino1 = new Tetrimino(gGrid1, cTetriminoQueue);
+  gTetrimino2 = new Tetrimino(gGrid2, cTetriminoQueue);
 
   gMoveDelay1 = gMoveDelay2 = 0;
 }
@@ -84,6 +87,8 @@ function keyPressed() {
   // Rotate tetrimino for player 1
   if (keyCode === UP_ARROW) {
     gTetrimino1.rotate();
+  } else if (keyCode === 32) { // drop with Space bar
+    gTetrimino1.drop();
   }
 
   // Rotate tetrimino for player 2
