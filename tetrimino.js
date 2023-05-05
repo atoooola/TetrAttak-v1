@@ -1,6 +1,6 @@
 class Tetrimino {
-  constructor(grid) {
-    this.grid = grid;
+  constructor(pGrid, pTetriminoQueue) {
+    this.grid = pGrid;
     this.shapes = [
       // I
       [
@@ -37,10 +37,15 @@ class Tetrimino {
         [1, 1, 1]
       ]
     ];
-    this.shape = this.shapes[floor(random(this.shapes.length))];
-    this.position = createVector(floor(this.grid.columns / 2) - 1, 0);
-    this.speed = 1;
-    this.timeCounter = 0;
+
+    this.tetriminoQueue = pTetriminoQueue;
+    //this.shape = this.shapes[this.tetriminoQueue.getNext()];
+    //this.position = { x: (floor(this.grid.columnsNb / 2) - 1), y: 0 };
+    //this.position = createVector(floor(this.grid.columns / 2) - 1, 0);
+    //this.speed = 1;
+    //this.timeCounter = 0;
+
+    this.spawnNewTetrimino();    
   }
 
   update() {
@@ -48,11 +53,15 @@ class Tetrimino {
 
     if (this.timeCounter >= 60) {
       if (this.grid.isValidPosition(this.shape, createVector(this.position.x, this.position.y + 1))) {
+        // Valid position on the next row => Move one line down 
         this.position.y++;
       } else {
-        this.grid.addToGrid(this);
-        this.shape = this.shapes[floor(random(this.shapes.length))];
-        this.position = createVector(floor(this.grid.columns / 2) - 1, 0);
+        // no valid position on the next line
+        // Add to shape to the grid then generate a new tetrimino on the top
+        this.grid.addTetriminoToGrid(this);       
+        this.spawnNewTetrimino();           
+        //this.shape = this.shapes[floor(random(this.shapes.length))];
+        //this.position = createVector(floor(this.grid.columns / 2) - 1, 0);
       }
       this.timeCounter = 0;
     }
@@ -60,7 +69,7 @@ class Tetrimino {
 
   move(direction) {
     let newPosition = createVector(this.position.x + direction, this.position.y);
-    if (this.grid.isValidPosition(this.Shape, newPosition)) {
+    if (this.grid.isValidPosition(this.shape, newPosition)) {
       this.position = newPosition;
     }
   }
@@ -70,6 +79,27 @@ class Tetrimino {
     if (this.grid.isValidPosition( newShape, this.position )) {
       this.shape = newShape;
     }
+  }
+
+  // move the Tetrimino down as long as it has a valid position. 
+  // When it reaches an invalid position, the Tetrimino will be added to the grid, and the reset() method will be called to spawn a new Tetrimino.
+  drop() {
+    while (this.grid.isValidPosition( this.shape, { x: this.position.x, y: this.position.y + 1 } )) {
+      this.position.y++;
+    }
+    this.grid.addTetriminoToGrid(this);
+    this.spawnNewTetrimino();
+  }
+
+  // dequeues the next Tetrimino shape from the tetriminoQueue, 
+  // sets the initial position at the top center of the grid, 
+  // and initializes the speed and elapsedTime properties.
+  spawnNewTetrimino() {
+    this.shape = this.shapes[this.tetriminoQueue.getNext()];
+    //this.shape = this.shapes[floor(random(this.shapes.length))];
+    this.position = createVector(floor(this.grid.columns / 2) - 1, 0);
+    this.speed = 1;
+    this.timeCounter = 0;   
   }
 
   transpose(pMatrix, pClockwise = true) {

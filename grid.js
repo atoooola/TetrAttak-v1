@@ -47,7 +47,7 @@ class Grid {
     }
   
     // Add a tetrimino to the grid
-    addToGrid(pTetrimino) {
+    addTetriminoToGrid(pTetrimino) {
       // Transfer the color of each non empty tetromino cell to the grid
       for (let row = 0; row < pTetrimino.shape.length; row++) {
         for (let col = 0; col < pTetrimino.shape[row].length; col++) {
