@@ -1,10 +1,11 @@
 
 // Feature List
 // > Display next three shapes
-// > Display player score
-// > Change level and speed
-// > Calculate score based on #lines
+// > (done) Display player score MVP
+// > (done) Calculate score based on #lines
 // > Calculate score based on #lines cleared simultaneously, time to process tetromino, level or game speed
+// > Consider speed of fall in each tetrimino score
+// > Change level and speed of fall
 // > Detect end of game
 // > Adapt grid size to screen size
 // > Add color to tetromino for each shape
@@ -27,9 +28,9 @@ const cMoveThreshold = 8;
 function setup() {
   createCanvas(cWidth, cHeight);
 
-  // Setup player 1 20x10 grid
-  gGrid1 = new Grid(20, 10);
-  gGrid2 = new Grid(20, 10);
+  // Setup player 1 20x10 grid with cell size of 20 pixels and start level of 1
+  gGrid1 = new Grid(20, 10, 20, 1);
+  gGrid2 = new Grid(20, 10, 20, 1);
 
   // Create a TetriminoQueue with a batch size of 10
   const cTetriminoQueue = new TetriminoQueue(10); 
@@ -45,12 +46,19 @@ function draw() {
   background(220);
 
   // Update and display the game for each player
-  updateAndDisplay(gGrid1, gTetrimino1, 0, 0);
-  updateAndDisplay(gGrid2, gTetrimino2, 300, 0);
+  updateAndDisplay(gGrid1, gTetrimino1, 0, 50);
+  updateAndDisplay(gGrid2, gTetrimino2, 300, 50);
 
+  
+  // Display scores
+  textSize(24);
+  fill(0);
+  text(`P1 Score: ${gGrid1.score}`, 10, 30);
+  text(`P2 Score: ${gGrid2.score}`, gGrid1.width + 50, 30);
+  
   // Handle user input
   handleInput();
-}
+} 
 
 function updateAndDisplay(pGrid, pTetrimino, pXOffset, pYOffset) {
   pTetrimino.update();
@@ -84,16 +92,16 @@ function handleInput() {
 
   // Handle inputs for player 2
   if (gMoveDelay2 >= cMoveThreshold) {
-    if (keyIsDown(65)) { // A
+    if (keyIsDown(97)) { // numpad '1' as left
       gTetrimino2.move(-1);
       gMoveDelay2 = 0;
-    } else if (keyIsDown(68)) { // D
-      tetrimino2.move(1);
+    } else if (keyIsDown(99)) { //numpad '3' as right
+      gTetrimino2.move(+1);
       gMoveDelay2 = 0;
     }
   }
 
-  if (keyIsDown(83)) { // S
+  if (keyIsDown(98)) { // numpas '2' as down
     gTetrimino2.speed = 10;
   } else {
     gTetrimino2.speed = 1;
@@ -110,7 +118,9 @@ function keyPressed() {
   }
 
   // Rotate tetrimino for player 2
-  if (keyCode === 87) { // W
+  if (keyCode === 101) { // numpad '5'/enter as UP
     gTetrimino2.rotate();
+  } else if (keyCode === 96) { // num '0'/enter as Space bar
+    gTetrimino2.drop();
   }
 }

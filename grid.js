@@ -1,12 +1,24 @@
 const cEmptyPos = 0;
 
 class Grid {
-    constructor(pNbRows, pNbColumns) {
+    //Manage of grid of pNbRows and pNbColumns with each cell of pCellSize pixels
+    //Start level is setup at the beginning
+    //Level will impact tetrimino speed
+    constructor(pNbRows, pNbColumns, pCellSize, pStartLevel) {
       this.rowsNb     = pNbRows;
       this.columnsNb  = pNbColumns;
+      this.cellSize   = pCellSize;
+      this.width      = pNbColumns * pCellSize;
+      this.height     = pNbRows * pCellSize;
+      this.score      = 0;            // Setup player score
+      this.level      = pStartLevel;  // Setup player level
       this.cells      = [];
 
-      // setup an empty grid filled with cEmptyPos
+      // Setup an array of arrays with this.rowsNb  rows and this.columnsNb  columns. 
+      // initialized each cell with the value cEmptyPos
+      // Array.from() method will create a new array with the length of this.rowsNb.
+      // For each row, it will call the arrow function to create a new array with the length of this.columnsNb and fill it with 0.
+      // this.cells = Array.from({ length: this.rowsNb }, () => Array(this.columnsNb).fill(0));
       for (let i = 0; i < this.rowsNb; i++) { 
         this.cells[i] = new Array(this.columnsNb).fill(cEmptyPos); 
       }
@@ -14,10 +26,27 @@ class Grid {
   
     // Check for completed lines, remove them and shift the remaining lines down
     checkCompletedLines() {
-      for (let i = 0; i < this.rowsNb; i++) {
-        if (this.isLineComplete(i) == true) {
-          this.removeLine(i);
-        }
+      let linesCleared = 0;
+
+      //for (let i = 0; i < this.rowsNb; i++) {
+      for (let row = this.rowsNb - 1; row >= 0; ) {
+        //if (this.cells[row].every(cell => cell !== 0)) {
+        //.every()  tests whether all elements in the array pass the test implemented by callback function  
+        //'cell => cell !== 0' arrow function  checks if the cell value is not equal to 0 and returns true otherwise false.
+        if (this.isLineComplete(row) == true) {
+          this.removeLine(row);
+          linesCleared++;
+          //do not decrease row because .removeline shift up
+         } else {
+           row--;
+         }
+      }
+    
+      // Updateplayer score
+      if (linesCleared > 0) {
+        const basePoints = 100;
+        const speedMultiplier = this.level;    // modify this value based on the player's speed
+        this.score += basePoints * linesCleared * linesCleared * speedMultiplier;
       }
     }
   
@@ -56,6 +85,9 @@ class Grid {
           }
         }
       }
+
+      // Score for each Tetrimino
+      this.score += this.level * 10;
     }
   
     // Check if the tetrimino can move to the given position
