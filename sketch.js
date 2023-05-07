@@ -1,13 +1,14 @@
 
 // Feature List
+// > Detect end of game
 // > Display next three shapes
+// > Adapt grid size to screen size
 // > (done) Display player score MVP
 // > (done) Calculate score based on #lines
+// > Line cleared blink a few moment on the screen before being removed
 // > Calculate score based on #lines cleared simultaneously, time to process tetromino, level or game speed
 // > Consider speed of fall in each tetrimino score
 // > Change level and speed of fall
-// > Detect end of game
-// > Adapt grid size to screen size
 // > Add color to tetromino for each shape
 // > send line to opponents
 // > pause mode
@@ -16,30 +17,40 @@
 // > Host game on container on NAS
 // > Lan multiplayer mode
 // > Up to 10 players in multiplayer mode
+// > Unit test automation for grid class
 
-const cWidth = 550;
-const cHeight = 500;
+const cWidth              = 550;
+const cHeight             = 500;
+const cQueueBatchSize     = 10;       // #Tetrino batch size for the queue
+const cNbTetriminoShapes  = 7;        // #of different tetrimino shaped
+const cKeyRepeatThreshold = 8;        // threesold for trigerring left-right key repeatition
+const cNbRows             = 20;       // Grid is 20 lines
+const cNbColumns          = 10;       // Per 10 Columns
+const cCellSize           = 20;       // 20 pixels by default
+const cStartLevel         = 1;        // player starting level
 
-let gGrid1, gGrid2;
-let gTetrimino1, gTetrimino2;
-let gMoveDelay1, gMoveDelay2;
-const cMoveThreshold = 8;
+let gGrid1, gGrid2;                   // Grid for each local players
+let gTetrimino1, gTetrimino2;         // Active tetrimno for each player
+let gKeyMoveDelay1, gKeyMoveDelay2;   // Manage delay for key repeatition
 
 function setup() {
+
+  // Setup canvas
   createCanvas(cWidth, cHeight);
 
-  // Setup player 1 20x10 grid with cell size of 20 pixels and start level of 1
-  gGrid1 = new Grid(20, 10, 20, 1);
-  gGrid2 = new Grid(20, 10, 20, 1);
-
   // Create a TetriminoQueue with a batch size of 10
-  const cTetriminoQueue = new TetriminoQueue(10); 
- 
-  //grid2 = new Grid(20, 10);
+  const cTetriminoQueue = new TetriminoQueue(cQueueBatchSize, cNbTetriminoShapes); 
+
+  // Setup player 1 grid
+  gGrid1 = new Grid(cNbRows, cNbColumns, cCellSize, cStartLevel);
+  gGrid2 = new Grid(cNbRows, cNbColumns, cCellSize, cStartLevel);
+
+  // Setup first tetrimino for each grid
   gTetrimino1 = new Tetrimino(gGrid1, cTetriminoQueue);
   gTetrimino2 = new Tetrimino(gGrid2, cTetriminoQueue);
 
-  gMoveDelay1 = gMoveDelay2 = 0;
+  
+  gKeyMoveDelay1 = gKeyMoveDelay2 = 0;
 }
 
 function draw() {
@@ -61,26 +72,29 @@ function draw() {
 } 
 
 function updateAndDisplay(pGrid, pTetrimino, pXOffset, pYOffset) {
-  pTetrimino.update();
-  pGrid.checkCompletedLines();
-  pGrid.show(pXOffset, pYOffset);
-  pTetrimino.show(pXOffset, pYOffset);
+  // The # frame between each tetrimino move should depends on level
+  const lFrameBetweenUpdate = 60;
+  
+  pTetrimino.updatePosition(lFrameBetweenUpdate);
+  pGrid.removeCompletedLines();
+  pGrid.display(pXOffset, pYOffset);
+  pTetrimino.display(pXOffset, pYOffset);
 }
 
 //keyIsDown() checks if a specific key down and support continuous input when moving Tetrimino left, right, or down.
 function handleInput() {
   // Increment the move delay counters
-  gMoveDelay1++;
-  gMoveDelay2++;
+  gKeyMoveDelay1++;
+  gKeyMoveDelay2++;
 
   // Handle inputs for player 1
-  if (gMoveDelay1 >= cMoveThreshold) {
+  if (gKeyMoveDelay1 >= cKeyRepeatThreshold) {
     if (keyIsDown(LEFT_ARROW)) {
       gTetrimino1.move(-1);
-      gMoveDelay1 = 0;
+      gKeyMoveDelay1 = 0;
     } else if (keyIsDown(RIGHT_ARROW)) {
       gTetrimino1.move(1);
-      gMoveDelay1 = 0;
+      gKeyMoveDelay1 = 0;
     }
   }
 
@@ -91,13 +105,13 @@ function handleInput() {
   }
 
   // Handle inputs for player 2
-  if (gMoveDelay2 >= cMoveThreshold) {
+  if (gKeyMoveDelay2 >= cKeyRepeatThreshold) {
     if (keyIsDown(97)) { // numpad '1' as left
       gTetrimino2.move(-1);
-      gMoveDelay2 = 0;
+      gKeyMoveDelay2 = 0;
     } else if (keyIsDown(99)) { //numpad '3' as right
       gTetrimino2.move(+1);
-      gMoveDelay2 = 0;
+      gKeyMoveDelay2 = 0;
     }
   }
 
