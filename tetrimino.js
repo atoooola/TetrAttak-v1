@@ -40,11 +40,6 @@ class Tetrimino {
 
     this.tetriminoQueue = pTetriminoQueue;
     this.spawnNewTetrimino();  
-    //this.shape = this.shapes[this.tetriminoQueue.getNext()];
-    //this.position = { x: (floor(this.grid.columnsNb / 2) - 1), y: 0 };
-    //this.position = createVector(floor(this.grid.columns / 2) - 1, 0);
-    //this.speed = 1;
-    //this.timeCounter = 0;
   }
 
   // dequeues the next Tetrimino shape from the tetriminoQueue, 
@@ -71,9 +66,12 @@ class Tetrimino {
         // no valid position on the next line
         // Add to shape to the grid then generate a new tetrimino on the top
         this.grid.addTetriminoToGrid(this);       
-        this.spawnNewTetrimino();           
-        //this.shape = this.shapes[floor(random(this.shapes.length))];
-        //this.position = createVector(floor(this.grid.columns / 2) - 1, 0);
+        this.spawnNewTetrimino();     
+        
+        // check end of game situation where new tetrimino is invalid
+        if (!this.grid.isValidPosition(this.shape, createVector(this.position.x, this.position.y ))) {
+          this.grid.playerContext.gameOver = true;
+        }
       }
       this.timeCounter = 0;
     }
@@ -117,7 +115,6 @@ class Tetrimino {
         }
       }
     }
-
     return transposed;
   }
 

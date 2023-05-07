@@ -1,8 +1,10 @@
-
 // Feature List
+
+// Finalize queue getNext --> Pass the playerID => store it in context
+
 // > Detect end of game
 // > Display next three shapes
-// > Adapt grid size to screen size
+// > Adapt grid size to screen size with minimum size 
 // > (done) Display player score MVP
 // > (done) Calculate score based on #lines
 // > Line cleared blink a few moment on the screen before being removed
@@ -11,6 +13,8 @@
 // > Change level and speed of fall
 // > Add color to tetromino for each shape
 // > send line to opponents
+// > Menu to select #of player
+// > control menu
 // > pause mode
 // > Hall of fame with 10 best scores
 // > Host game on http server
@@ -18,6 +22,8 @@
 // > Lan multiplayer mode
 // > Up to 10 players in multiplayer mode
 // > Unit test automation for grid class
+
+// Note pretty print : ctrl k + ctrl f
 
 const cWidth              = 550;
 const cHeight             = 500;
@@ -28,10 +34,16 @@ const cNbRows             = 20;       // Grid is 20 lines
 const cNbColumns          = 10;       // Per 10 Columns
 const cCellSize           = 20;       // 20 pixels by default
 const cStartLevel         = 1;        // player starting level
+const cGridYOffset        = 75;       // Y offset for playes grid
+const cTextSize           = 22;       // Y offset for playes grid
+const cQueueIDPlayer1     = 1;        // Player1 ID for the queue mecanism
+const cQueueIDPlayer2     = 2;        // Player2 ID for the queue mecanism
 
 let gGrid1, gGrid2;                   // Grid for each local players
 let gTetrimino1, gTetrimino2;         // Active tetrimno for each player
 let gKeyMoveDelay1, gKeyMoveDelay2;   // Manage delay for key repeatition
+let gPlayerContext1, gPlayerContext2; // Player context  
+let gActiveNbOfPlayers    = 2;        // Nb of active players
 
 function setup() {
 
@@ -39,16 +51,19 @@ function setup() {
   createCanvas(cWidth, cHeight);
 
   // Create a TetriminoQueue with a batch size of 10
-  const cTetriminoQueue = new TetriminoQueue(cQueueBatchSize, cNbTetriminoShapes); 
+  const cTetriminoQueue = new TetriminoQueue(cQueueBatchSize, cNbTetriminoShapes, gActiveNbOfPlayers); 
+
+  // Setup player context 
+  gPlayerContext1 = new Player(cStartLevel);
+  gPlayerContext2 = new Player(cStartLevel);
 
   // Setup player 1 grid
-  gGrid1 = new Grid(cNbRows, cNbColumns, cCellSize, cStartLevel);
-  gGrid2 = new Grid(cNbRows, cNbColumns, cCellSize, cStartLevel);
+  gGrid1 = new Grid(cNbRows, cNbColumns, cCellSize, gPlayerContext1);
+  gGrid2 = new Grid(cNbRows, cNbColumns, cCellSize, gPlayerContext2);
 
   // Setup first tetrimino for each grid
   gTetrimino1 = new Tetrimino(gGrid1, cTetriminoQueue);
   gTetrimino2 = new Tetrimino(gGrid2, cTetriminoQueue);
-
   
   gKeyMoveDelay1 = gKeyMoveDelay2 = 0;
 }
@@ -57,28 +72,25 @@ function draw() {
   background(220);
 
   // Update and display the game for each player
-  updateAndDisplay(gGrid1, gTetrimino1, 0, 50);
-  updateAndDisplay(gGrid2, gTetrimino2, 300, 50);
-
-  
-  // Display scores
-  textSize(24);
-  fill(0);
-  text(`P1 Score: ${gGrid1.score}`, 10, 30);
-  text(`P2 Score: ${gGrid2.score}`, gGrid1.width + 50, 30);
-  
+  updateAndDisplay(gGrid1, gTetrimino1, gGrid1.playerContext, 0, cGridYOffset);
+  updateAndDisplay(gGrid2, gTetrimino2, gGrid2.playerContext, 300, cGridYOffset);
+ 
   // Handle user input
   handleInput();
 } 
 
-function updateAndDisplay(pGrid, pTetrimino, pXOffset, pYOffset) {
+function updateAndDisplay(pGrid, pTetrimino, pPlayerContext, pXOffset, pYOffset) {
   // The # frame between each tetrimino move should depends on level
   const lFrameBetweenUpdate = 60;
   
-  pTetrimino.updatePosition(lFrameBetweenUpdate);
+  if (!pPlayerContext.gameOver) {
+    pTetrimino.updatePosition(lFrameBetweenUpdate);
+  }
   pGrid.removeCompletedLines();
   pGrid.display(pXOffset, pYOffset);
   pTetrimino.display(pXOffset, pYOffset);
+  pPlayerContext.displayScore(pXOffset, pYOffset, cTextSize);
+  
 }
 
 //keyIsDown() checks if a specific key down and support continuous input when moving Tetrimino left, right, or down.

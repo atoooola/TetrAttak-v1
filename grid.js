@@ -5,7 +5,7 @@ class Grid {
     //Manage of grid of pNbRows and pNbColumns with each cell of pCellSize pixels
     //Start level is setup at the beginning
     //Level will impact tetrimino speed
-    constructor(pNbRows, pNbColumns, pCellSize, pPlayerContext, pStartLevel) {
+    constructor(pNbRows, pNbColumns, pCellSize, pPlayerContext ) {
       this.rowsNb       = pNbRows;
       this.columnsNb    = pNbColumns;
       this.cellSize     = pCellSize;
