@@ -1,18 +1,19 @@
-const cEmptyPos = 0;
+const cEmptyPos           = 0;        // cell grid not filled with  a tetrimino
+const cColorDarkGrey      = 80;       // dark grey color for the tetrimino placed in the grid
 
 class Grid {
     //Manage of grid of pNbRows and pNbColumns with each cell of pCellSize pixels
     //Start level is setup at the beginning
     //Level will impact tetrimino speed
-    constructor(pNbRows, pNbColumns, pCellSize, pStartLevel) {
-      this.rowsNb     = pNbRows;
-      this.columnsNb  = pNbColumns;
-      this.cellSize   = pCellSize;
-      this.width      = pNbColumns * pCellSize;
-      this.height     = pNbRows * pCellSize;
-      this.score      = 0;            // Setup player score
-      this.level      = pStartLevel;  // Setup player level
-      this.cells      = [];
+    constructor(pNbRows, pNbColumns, pCellSize, pPlayerContext, pStartLevel) {
+      this.rowsNb       = pNbRows;
+      this.columnsNb    = pNbColumns;
+      this.cellSize     = pCellSize;
+      //this.width      = pNbColumns * pCellSize;
+      //this.height     = pNbRows * pCellSize;
+      this.playerContext= pPlayerContext;  
+      //this.level        = pStartLevel;  // Setup player level
+      this.cells        = [];
 
       // Setup an array of arrays with this.rowsNb  rows and this.columnsNb  columns. 
       // initialized each cell with the value cEmptyPos
@@ -25,8 +26,8 @@ class Grid {
     }
   
     // Check for completed lines, remove them and shift the remaining lines down
-    checkCompletedLines() {
-      let linesCleared = 0;
+    removeCompletedLines() {
+      let linesCleared = 0;     // compute the number of lines cleared for bonus score calculation
 
       //for (let i = 0; i < this.rowsNb; i++) {
       for (let row = this.rowsNb - 1; row >= 0; ) {
@@ -42,15 +43,12 @@ class Grid {
          }
       }
     
-      // Updateplayer score
-      if (linesCleared > 0) {
-        const basePoints = 100;
-        const speedMultiplier = this.level;    // modify this value based on the player's speed
-        this.score += basePoints * linesCleared * linesCleared * speedMultiplier;
-      }
+      // Update the score based on the number of lines that have been cleated
+      if (linesCleared > 0) { this.playerContext.updateScoreForLinesCleared(linesCleared)}
+
     }
   
-    // Check if a row is complete (at least one cEmptyPos)
+    // Check if a row is complete (at least one cEmptyPos position)
     isLineComplete(pRow) {
       for (let col = 0; col < this.columnsNb; col++) {
         if (this.cells[pRow][col] === cEmptyPos) {
@@ -75,7 +73,8 @@ class Grid {
       }
     }
   
-    // Add a tetrimino to the grid
+    
+    // Add a tetrimino to the grid when it canot move anymore (isValidPosition == false)
     addTetriminoToGrid(pTetrimino) {
       // Transfer the color of each non empty tetromino cell to the grid
       for (let row = 0; row < pTetrimino.shape.length; row++) {
@@ -87,7 +86,7 @@ class Grid {
       }
 
       // Score for each Tetrimino
-      this.score += this.level * 10;
+      this.playerContext.updateScoreForTetriminoPlacement();
     }
   
     // Check if the tetrimino can move to the given position
@@ -100,13 +99,13 @@ class Grid {
             let newCol = col + pNewPosition.x;
       
             if (
-              // if new position is out of the grid (left & right) 
-              // or if new cells is non empty
-              newRow < 0 ||
+              // if new position is out of the grid 
+              newRow < 0 ||                         // top & bottom
               newRow >= this.rowsNb ||
-              newCol < 0 ||
+              newCol < 0 ||                         // left & right
               newCol >= this.columnsNb ||
-              this.cells[newRow][newCol] !== 0
+              this.cells[newRow][newCol] !== 0      // or if new cells is non empty
+
             ) {
               return false;
             }
@@ -117,9 +116,9 @@ class Grid {
     }
   
 // Display the grid on the canvas
-show(pxOffset, pyOffset) {
+display(pxOffset, pyOffset) {
     // Draw a grey background for the grid
-    fill(80); 
+    fill(cColorDarkGrey); 
     rect(pxOffset, pyOffset, this.columnsNb * 20, this.rowsNb * 20);
 
     stroke(200); // set stroke color to medium grey
@@ -127,8 +126,8 @@ show(pxOffset, pyOffset) {
     for (let row = 0; row < this.rowsNb; row++) {
       for (let col = 0; col < this.columnsNb; col++) {
         // Calculate top left position of current cell
-        let x = col * 20 + pxOffset;
-        let y = row * 20 + pyOffset;
+        let x = col * this.cellSize + pxOffset;
+        let y = row * this.cellSize + pyOffset;
 
         // Draw the cell if it's not empty
         if (this.cells[row][col] !== 0) {
@@ -137,7 +136,7 @@ show(pxOffset, pyOffset) {
         } else {
           fill(256); // Fill the empty cells with white
         }
-        rect(x, y, 20, 20);
+        rect(x, y, this.cellSize, this.cellSize);
 
         // Draw an outline for the cell
         //stroke(128); // Change the stroke color to white for better visibility

@@ -39,18 +39,31 @@ class Tetrimino {
     ];
 
     this.tetriminoQueue = pTetriminoQueue;
+    this.spawnNewTetrimino();  
     //this.shape = this.shapes[this.tetriminoQueue.getNext()];
     //this.position = { x: (floor(this.grid.columnsNb / 2) - 1), y: 0 };
     //this.position = createVector(floor(this.grid.columns / 2) - 1, 0);
     //this.speed = 1;
     //this.timeCounter = 0;
-    this.spawnNewTetrimino();    
   }
 
-  update() {
+  // dequeues the next Tetrimino shape from the tetriminoQueue, 
+  // sets the initial position at the top center of the grid, 
+  // and initializes the speed and elapsedTime properties.
+  spawnNewTetrimino() {
+    this.shape = this.shapes[this.tetriminoQueue.getNext()];
+    //this.shape = this.shapes[floor(random(this.shapes.length))];
+    this.position = createVector(floor(this.grid.columnsNb / 2) - 1, 0);
+    this.speed = 1;
+    this.timeCounter = 0;   
+  }
+
+  // Update active tetrimino position every pFrameBetweenUpdate frames
+  updatePosition(pFrameBetweenUpdate) {
     this.timeCounter += this.speed;
 
-    if (this.timeCounter >= 60) {
+    // If the time/frame interval have been passed
+    if (this.timeCounter >= pFrameBetweenUpdate) {
       if (this.grid.isValidPosition(this.shape, createVector(this.position.x, this.position.y + 1))) {
         // Valid position on the next row => Move one line down 
         this.position.y++;
@@ -90,17 +103,6 @@ class Tetrimino {
     this.spawnNewTetrimino();
   }
 
-  // dequeues the next Tetrimino shape from the tetriminoQueue, 
-  // sets the initial position at the top center of the grid, 
-  // and initializes the speed and elapsedTime properties.
-  spawnNewTetrimino() {
-    this.shape = this.shapes[this.tetriminoQueue.getNext()];
-    //this.shape = this.shapes[floor(random(this.shapes.length))];
-    this.position = createVector(floor(this.grid.columnsNb / 2) - 1, 0);
-    this.speed = 1;
-    this.timeCounter = 0;   
-  }
-
   transpose(pMatrix, pClockwise = true) {
     const rows = pMatrix.length;
     const cols = pMatrix[0].length;
@@ -120,7 +122,7 @@ class Tetrimino {
   }
 
   // show current tetromino
-  show(xOffset, yOffset) {
+  display(xOffset, yOffset) {
     for (let row = 0; row < this.shape.length; row++) {
       for (let col = 0; col < this.shape[row].length; col++) {
         if (this.shape[row][col] !== 0) {
