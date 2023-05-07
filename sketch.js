@@ -1,6 +1,7 @@
 // Feature List
 
 // Finalize queue getNext --> Pass the playerID => store it in context
+// Investigate getNext callback function & index map(ping)
 
 // > Detect end of game
 // > Display next three shapes
