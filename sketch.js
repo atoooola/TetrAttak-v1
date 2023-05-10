@@ -1,13 +1,10 @@
 // Feature List
-
-// Finalize queue getNext --> Pass the playerID => store it in context
-// Investigate getNext callback function & index map(ping)
-
-// > Detect end of game
+// > (done) Detect end of game
+// > (done) same shape order for all players
+// > (done) Display player score MVP
+// > Variable number of players 
 // > Display next three shapes
 // > Adapt grid size to screen size with minimum size 
-// > (done) Display player score MVP
-// > (done) Calculate score based on #lines
 // > Line cleared blink a few moment on the screen before being removed
 // > Calculate score based on #lines cleared simultaneously, time to process tetromino, level or game speed
 // > Consider speed of fall in each tetrimino score
@@ -37,8 +34,8 @@ const cCellSize           = 20;       // 20 pixels by default
 const cStartLevel         = 1;        // player starting level
 const cGridYOffset        = 75;       // Y offset for playes grid
 const cTextSize           = 22;       // Y offset for playes grid
-const cQueueIDPlayer1     = 1;        // Player1 ID for the queue mecanism
-const cQueueIDPlayer2     = 2;        // Player2 ID for the queue mecanism
+const cQueueIDPlayer1     = 0;        // Player1 ID for the queue mecanism. Start from 0 since used to address position in a table
+const cQueueIDPlayer2     = 1;        // Player2 ID for the queue mecanism
 
 let gGrid1, gGrid2;                   // Grid for each local players
 let gTetrimino1, gTetrimino2;         // Active tetrimno for each player
@@ -50,6 +47,8 @@ function setup() {
 
   // Setup canvas
   createCanvas(cWidth, cHeight);
+
+  gActiveNbOfPlayers = 2;
 
   // Create a TetriminoQueue with a batch size of 10
   const cTetriminoQueue = new TetriminoQueue(cQueueBatchSize, cNbTetriminoShapes, gActiveNbOfPlayers); 
@@ -63,8 +62,8 @@ function setup() {
   gGrid2 = new Grid(cNbRows, cNbColumns, cCellSize, gPlayerContext2);
 
   // Setup first tetrimino for each grid
-  gTetrimino1 = new Tetrimino(gGrid1, cTetriminoQueue);
-  gTetrimino2 = new Tetrimino(gGrid2, cTetriminoQueue);
+  gTetrimino1 = new Tetrimino(gGrid1, cTetriminoQueue, cQueueIDPlayer1);
+  gTetrimino2 = new Tetrimino(gGrid2, cTetriminoQueue, cQueueIDPlayer2);
   
   gKeyMoveDelay1 = gKeyMoveDelay2 = 0;
 }
@@ -85,7 +84,8 @@ function updateAndDisplay(pGrid, pTetrimino, pPlayerContext, pXOffset, pYOffset)
   const lFrameBetweenUpdate = 60;
   
   if (!pPlayerContext.gameOver) {
-    pTetrimino.updatePosition(lFrameBetweenUpdate);
+    pTetrimino.updatePosition(lFrameBetweenUpdate, gActiveNbOfPlayers);
+    gActiveNbOfPlayers--; 
   }
   pGrid.removeCompletedLines();
   pGrid.display(pXOffset, pYOffset);
