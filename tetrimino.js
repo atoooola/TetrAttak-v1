@@ -1,5 +1,5 @@
 class Tetrimino {
-  constructor(pGrid, pTetriminoQueue) {
+  constructor(pGrid, pTetriminoQueue, pPlayerID) {
     this.grid = pGrid;
     this.shapes = [
       // I
@@ -38,6 +38,7 @@ class Tetrimino {
       ]
     ];
 
+    this.playerID = pPlayerID;
     this.tetriminoQueue = pTetriminoQueue;
     this.spawnNewTetrimino();  
   }
@@ -46,7 +47,7 @@ class Tetrimino {
   // sets the initial position at the top center of the grid, 
   // and initializes the speed and elapsedTime properties.
   spawnNewTetrimino() {
-    this.shape = this.shapes[this.tetriminoQueue.getNext()];
+    this.shape = this.shapes[this.tetriminoQueue.getNext(this.playerID)];
     //this.shape = this.shapes[floor(random(this.shapes.length))];
     this.position = createVector(floor(this.grid.columnsNb / 2) - 1, 0);
     this.speed = 1;

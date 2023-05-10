@@ -25,11 +25,10 @@ class TetriminoQueue {
   // Get the next tetrimino shape in the queue for the PlayerID/index
   // Generate new tetrimo shapes when the queue get less than batchSize items
   // Remove tetrimo shapes in queue when they have been used by all active players
-  getNext(pPlayerIndex, pRemainingActivePlayers) {
+  getNext(pPlayerIndex) {
     const cPlayerShapePosition = this.playersPositions[pPlayerIndex];  //Get player position in the queue
     const cNextTetrimino = this.queue[cPlayerShapePosition];           //Get player tetrimino 
-    this.playersPositions[playerIndex]++;                              //Increment position for next time
-
+    this.playersPositions[pPlayerIndex]++;                              //Increment position for next time
     
     // check whether all active players have taken the current shape from the queue
     // .every() tests whether all elements in the array pass the test function. 
@@ -41,11 +40,9 @@ class TetriminoQueue {
     if (allPlayersDone) {
       this.queue.shift();   // remove first shape from the queue
 
-      // Reset each player positions that are equal to the queue length
-      this.playerPositions = this.playerPositions.map(position => {
-        return position === this.queue.length ? 0 : position;
-      });
-    }
+      // Shift left all player positions
+      this.playersPositions = this.playersPositions.map(pPosition => pPosition - 1);
+    };
 
     // Add a batch of shapes if needed
     if (this.playersPositions[pPlayerIndex] >= this.queue.length) {
