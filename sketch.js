@@ -3,6 +3,7 @@
 // > (done) same shape order for all players
 // > (done) Display player score MVP
 // > Variable number of players 
+// > dynamically change number of players
 // > Display next three shapes
 // > Adapt grid size to screen size with minimum size 
 // > Line cleared blink a few moment on the screen before being removed
@@ -54,7 +55,7 @@ function setup() {
   const cTetriminoQueue = new TetriminoQueue(cQueueBatchSize, cNbTetriminoShapes, gActiveNbOfPlayers); 
 
   // Setup player context 
-  gPlayerContext1 = new Player(cStartLevel);
+  gPlayerContext1 = new Player(cQueueIDPlayer1, cStartLevel);
   gPlayerContext2 = new Player(cStartLevel);
 
   // Setup player 1 grid
@@ -66,6 +67,9 @@ function setup() {
   gTetrimino2 = new Tetrimino(gGrid2, cTetriminoQueue, cQueueIDPlayer2);
   
   gKeyMoveDelay1 = gKeyMoveDelay2 = 0;
+
+
+  constructor(pPlayerId, pGrid, pTetrimino, pEventBus, pStartLevel) {
 }
 
 function draw() {

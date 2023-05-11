@@ -1,15 +1,32 @@
 // holds player data and provides functions to update the score
 const cPointPerTetrimino  = 1;       // 10 points for each valid tetrimino placed
 const cPointPerLine       = 10;      // 100 points for the first line
+const cEventLinesCleared  = "cEventLinesCleared"
 
 class Player {
-  constructor(pStartLevel) {
+  constructor(pPlayerId, pGrid, pTetrimino, pEventBus, pStartLevel) {
+    this.playerId = pPlayerId;
+    this.grid = pGrid;
+    this.tetrimino = pTetrimino;
+    this.eventBus = pEventBus;
+    this.nbLinesCleared = 0;
     this.playerScore = 0;
     this.gamelevel = pStartLevel;
     this.gameOver = false;
-    this.nbLinesCleared = 0;
+
+    this.eventBus.subscribe(cEventLinesCleared, this.eventLinesCleared.bind(this));
+
   }
 
+  // checks if the player who cleared the lines is not the current player
+  // if not, raise other players by one line less than the number of lines cleared 
+  eventLinesCleared(pClearingPlayerId, pNbLinesCleared) {
+    if (pClearingPlayerId !== this.playerId && pNbLinesCleared >= 2) {
+      this.grid.raiseGrid(pNbLinesCleared-1);
+    }
+  }
+  
+  
   updateScoreForTetriminoPlacement() {
     this.playerScore += cPointPerTetrimino * this.gamelevel;
   }
