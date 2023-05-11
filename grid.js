@@ -25,6 +25,36 @@ class Grid {
       }
     }
   
+    isLineEmpty(row) {
+      return this.cells[row].every(cell => cell === 0);
+    }
+  
+    // raise grid by several lines following another player attack
+    raiseGrid(pNbLinesCleared) {
+      // If top lines going up are not empty, the game is over
+      for (let row = 0; row < pNbLinesCleared; row++) {
+        if (!this.isLineEmpty(row)) {
+          this.playerContext.gameOver = true;
+          return;
+        }
+      }
+  
+      // Shift all zxisting existing rows up by pNbLinesCleared
+      for (let row = 0; row < this.rows - pNbLinesCleared; row++) {
+        this.cells[row] = this.cells[row + pNbLinesCleared];
+      }
+  
+      // Add new rows at the bottom with a random missing cell
+      for (let newRow = this.rowsNb - pNbLinesCleared; newRow < this.rows; newRow++) {
+        const randomMissingCell = Math.floor(Math.random() * this.columnsNb);
+        //create a new array of this.columnsNb legth with Array.from() and maps each cell with the function
+        // v is the current value of the array element being processed (not used)
+        // i is rhe index of the current element being processed  
+        this.cells[newRow] = Array.from({ length: this.columnsNb }, (v, i) => (i === randomMissingCell ? cEmptyPos : cColorDarkGrey));
+      }
+    }
+
+
     // Check for completed lines, remove them and shift the remaining lines down
     removeCompletedLines() {
       let linesCleared = 0;     // compute the number of lines cleared for bonus score calculation
