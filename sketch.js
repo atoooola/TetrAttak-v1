@@ -44,32 +44,35 @@ let gKeyMoveDelay1, gKeyMoveDelay2;   // Manage delay for key repeatition
 let gPlayerContext1, gPlayerContext2; // Player context  
 let gActiveNbOfPlayers    = 2;        // Nb of active players
 
+
 function setup() {
 
   // Setup canvas
   createCanvas(cWidth, cHeight);
 
   gActiveNbOfPlayers = 2;
+  gKeyMoveDelay1 = gKeyMoveDelay2 = 0;
 
   // Create a TetriminoQueue with a batch size of 10
   const cTetriminoQueue = new TetriminoQueue(cQueueBatchSize, cNbTetriminoShapes, gActiveNbOfPlayers); 
-
-  // Setup player context 
-  gPlayerContext1 = new Player(cQueueIDPlayer1, cStartLevel);
-  gPlayerContext2 = new Player(cStartLevel);
+  const cEventBus = new EventBus();
 
   // Setup player 1 grid
-  gGrid1 = new Grid(cNbRows, cNbColumns, cCellSize, gPlayerContext1);
-  gGrid2 = new Grid(cNbRows, cNbColumns, cCellSize, gPlayerContext2);
+  gGrid1 = new Grid(cNbRows, cNbColumns, cCellSize, gPlayerContext1, cEventBus);
+  gGrid2 = new Grid(cNbRows, cNbColumns, cCellSize, gPlayerContext2, cEventBus);
 
   // Setup first tetrimino for each grid
   gTetrimino1 = new Tetrimino(gGrid1, cTetriminoQueue, cQueueIDPlayer1);
   gTetrimino2 = new Tetrimino(gGrid2, cTetriminoQueue, cQueueIDPlayer2);
   
-  gKeyMoveDelay1 = gKeyMoveDelay2 = 0;
+  // Setup player context 
+  gPlayerContext1 = new Player(cQueueIDPlayer1, gGrid1, gTetrimino1, cEventBus, cStartLevel);
+  gPlayerContext2 = new Player(cQueueIDPlayer2, gGrid2, gTetrimino2, cEventBus, cStartLevel);
 
-
-  constructor(pPlayerId, pGrid, pTetrimino, pEventBus, pStartLevel) {
+  //Setup player context in each Grid
+  gGrid1.playerContext = gPlayerContext1;
+  gGrid2.playerContext = gPlayerContext2;
+  
 }
 
 function draw() {

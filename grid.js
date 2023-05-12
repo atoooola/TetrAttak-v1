@@ -5,15 +5,16 @@ class Grid {
     //Manage of grid of pNbRows and pNbColumns with each cell of pCellSize pixels
     //Start level is setup at the beginning
     //Level will impact tetrimino speed
-    constructor(pNbRows, pNbColumns, pCellSize, pPlayerContext ) {
+    constructor(pNbRows, pNbColumns, pCellSize, pPlayerContext, pEventbus ) {
       this.rowsNb       = pNbRows;
       this.columnsNb    = pNbColumns;
       this.cellSize     = pCellSize;
       //this.width      = pNbColumns * pCellSize;
       //this.height     = pNbRows * pCellSize;
       this.playerContext= pPlayerContext;  
-      //this.level        = pStartLevel;  // Setup player level
+      //this.level      = pStartLevel;  // Setup player level
       this.cells        = [];
+      this.eventBus     = pEventbus;
 
       // Setup an array of arrays with this.rowsNb  rows and this.columnsNb  columns. 
       // initialized each cell with the value cEmptyPos
@@ -40,7 +41,7 @@ class Grid {
       }
   
       // Shift all zxisting existing rows up by pNbLinesCleared
-      for (let row = 0; row < this.rows - pNbLinesCleared; row++) {
+      for (let row = 0; row < this.rowsNb - pNbLinesCleared; row++) {
         this.cells[row] = this.cells[row + pNbLinesCleared];
       }
   
@@ -73,8 +74,10 @@ class Grid {
          }
       }
     
-      // Update the score based on the number of lines that have been cleated
-      if (linesCleared > 0) { this.playerContext.updateScoreForLinesCleared(linesCleared)}
+      // When line(s) are cleared, emit an event so the score can be updated by player    
+      if (linesCleared > 0) {
+        this.eventBus.emit(cEventLinesCleared, this.playerContext.playerId, linesCleared );
+      }
 
     }
   
