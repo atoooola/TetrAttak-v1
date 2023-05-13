@@ -1,40 +1,56 @@
 // holds player data and provides functions to update the score
 const cPointPerTetrimino  = 1;       // 10 points for each valid tetrimino placed
 const cPointPerLine       = 10;      // 100 points for the first line
-const cEventLinesCleared  = "cEventLinesCleared"
+const cEventLinesCleared  = "cEventLinesCleared";
+const cEventTetriminoAdded= "cEventTetriminoAdded";
+const cEventGameOver = "cEventGameOver";
 
 //class Player extends Grid {
 class Player {
-  constructor(pPlayerId, pGrid, pTetrimino, pEventBus, pStartLevel) {
+  constructor(pPlayerID, pTetriminoQueue, pEventBus, pStartLevel, pCellSize) {
     //super();   
-    this.playerId = pPlayerId;
-    this.grid = pGrid;
-    this.tetrimino = pTetrimino;
+    this.playerID = pPlayerID;
+    this.triminoQueue = pTetriminoQueue;
     this.eventBus = pEventBus;
+    this.gamelevel = pStartLevel;
     this.nbLinesCleared = 0;
     this.playerScore = 0;
-    this.gamelevel = pStartLevel;
     this.gameOver = false;
+    this.keyMoveDelay=1;
+    this.cellSize = pCellSize;
+    this.grid = new Grid(cNbRows, cNbColumns, pCellSize, pPlayerID, pEventBus);
+    this.tetrimino = new Tetrimino(this.grid, pTetriminoQueue, pEventBus, pPlayerID);
 
+    //setup event handlers
     this.eventBus.subscribe(cEventLinesCleared, this.eventLinesCleared.bind(this));
-
+    this.eventBus.subscribe(cEventTetriminoAdded, this.eventTetriminoAdded.bind(this));
+    this.eventBus.subscribe(cEventGameOver, this.eventGameOver.bind(this));
   }
-
-  eventLinesCleared(pClearingPlayerId, pNbLinesCleared) {
-    if (pClearingPlayerId !== this.playerId && pNbLinesCleared >= 2) {
+  
+  eventLinesCleared(pClearingPlayerID, pNbLinesCleared) {
+    if (pClearingPlayerID !== this.playerID && pNbLinesCleared >= 2) {
       // checks if the player who cleared the lines is not the current player
       // if not, raise other players by one line less than the number of lines cleared 
-      this.grid.raiseGrid(pNbLinesCleared-1);
-    } else if (pClearingPlayerId == this.playerId) {
+      this.grid.raiseGrid(pNbLinesCleared);
+    } else if (pClearingPlayerID == this.playerID) {
       // Update player score
       this.updateScoreForLinesCleared(pNbLinesCleared);
     }
   }
-    
-  updateScoreForTetriminoPlacement() {
-    this.playerScore += cPointPerTetrimino * this.gamelevel;
-  }
 
+  eventTetriminoAdded(pClearingPlayerID) {
+    if (pClearingPlayerID == this.playerID ) {
+      // checks if the player who cleared the lines is the current player
+      this.playerScore += cPointPerTetrimino * this.gamelevel;
+    }
+  }  
+
+  eventGameOver(pClearingPlayerID){
+    if (pClearingPlayerID == this.playerID ) {
+      // checks if the player who cleared the lines is the current player
+      this.gameOver = true;
+    }  
+  }
   // Update the score based on the number of lines that have been cleated
   updateScoreForLinesCleared(pNbLinesCleared) {
     if (pNbLinesCleared > 0) {

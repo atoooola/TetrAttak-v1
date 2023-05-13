@@ -1,6 +1,13 @@
-class Tetrimino {
-  constructor(pGrid, pTetriminoQueue, pPlayerID) {
+ class Tetrimino {
+  constructor(pGrid, pTetriminoQueue, pEventBus, pPlayerID) {
     this.grid = pGrid;
+    this.tetriminoQueue = pTetriminoQueue;
+    this.eventBus = pEventBus;
+    this.playerID = pPlayerID;
+    this.speed;
+    this.position;
+    this.timeCounter;
+    this.shape = [];
     this.shapes = [
       // I
       [
@@ -38,8 +45,7 @@ class Tetrimino {
       ]
     ];
 
-    this.playerID = pPlayerID;
-    this.tetriminoQueue = pTetriminoQueue;
+    // sprawn an active tetrimino
     this.spawnNewTetrimino();  
   }
 
@@ -66,12 +72,16 @@ class Tetrimino {
       } else {
         // no valid position on the next line
         // Add to shape to the grid then generate a new tetrimino on the top
-        this.grid.addTetriminoToGrid(this);       
+        this.grid.addTetriminoToGrid(this);   
+
+        // Emit event for updating score 
+        this.eventBus.emit( cEventTetriminoAdded, this.playerID );
+
         this.spawnNewTetrimino();     
         
         // check end of game situation where new tetrimino is invalid
         if (!this.grid.isValidPosition(this.shape, createVector(this.position.x, this.position.y ))) {
-          this.grid.playerContext.gameOver = true;
+          this.eventBus.emit( cEventGameOver, this.playerID );
         }
       }
       this.timeCounter = 0;
@@ -99,6 +109,7 @@ class Tetrimino {
       this.position.y++;
     }
     this.grid.addTetriminoToGrid(this);
+    this.eventBus.emit( cEventTetriminoAdded, this.playerID );
     this.spawnNewTetrimino();
   }
 
@@ -120,12 +131,12 @@ class Tetrimino {
   }
 
   // show current tetromino
-  display(xOffset, yOffset) {
+  display(xOffset, yOffset, pCellSize) {
     for (let row = 0; row < this.shape.length; row++) {
       for (let col = 0; col < this.shape[row].length; col++) {
         if (this.shape[row][col] !== 0) {
           fill(128,0,0);
-          rect((this.position.x + col) * 20 + xOffset, (this.position.y + row) * 20 + yOffset, 20, 20);
+          rect((this.position.x + col) * pCellSize + xOffset, (this.position.y + row) * pCellSize + yOffset, pCellSize, pCellSize);
         }
       }
     }
