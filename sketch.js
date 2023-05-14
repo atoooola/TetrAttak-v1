@@ -39,10 +39,12 @@ const cStartLevel         = 1;        // player starting level
 const cGridYOffset        = 75;       // Y offset for playes grid
 const cTextSize           = 22;       // Y offset for playes grid
 const cQueueIDPlayers = Array.from({ length: 8 }, (_, i) => i); //Setup Players IDs with numbers from 1 to 8
+const cNbNextTetriminoToDisplay = 3;
 
 let gPlayerContexts       = [];             // Store reference for each player context objetc
 let gActiveNbOfPlayers    = 1;        // Nb of active players
 let gLocalPlayers         = 1;        // #Local players with wide grid
+
 
 
 function setup() {
@@ -102,6 +104,7 @@ function updateAndDisplay( pPlayerContext, pXOffset, pYOffset) {
   pPlayerContext.grid.display(pXOffset, pYOffset, pPlayerContext.cellSize);
   pPlayerContext.tetrimino.display(pXOffset, pYOffset, pPlayerContext.cellSize);
   pPlayerContext.displayScore(pXOffset, pYOffset, cTextSize);
+  pPlayerContext.displayNextTetriminos(pXOffset, pYOffset, cNbNextTetriminoToDisplay);
   
 }
 

@@ -10,7 +10,7 @@ class Player {
   constructor(pPlayerID, pTetriminoQueue, pEventBus, pStartLevel, pCellSize) {
     //super();   
     this.playerID = pPlayerID;
-    this.triminoQueue = pTetriminoQueue;
+    this.tetriminoQueue = pTetriminoQueue;
     this.eventBus = pEventBus;
     this.gamelevel = pStartLevel;
     this.nbLinesCleared = 0;
@@ -19,7 +19,7 @@ class Player {
     this.keyMoveDelay=1;
     this.cellSize = pCellSize;
     this.grid = new Grid(cNbRows, cNbColumns, pCellSize, pPlayerID, pEventBus);
-    this.tetrimino = new Tetrimino(this.grid, pTetriminoQueue, pEventBus, pPlayerID);
+    this.tetrimino = new Tetrimino(this.grid, pTetriminoQueue, pEventBus, pPlayerID, this.tetriminoQueue.getNext(this.playerID)); 
 
     //setup event handlers
     this.eventBus.subscribe(cEventLinesCleared, this.eventLinesCleared.bind(this));
@@ -80,5 +80,17 @@ class Player {
         text(`GAME OVER`, pXOffset, pYOffset + 100 );
     }
   }
+
+  displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay) {
+    const nextTetriminos = this.tetriminoQueue.readNext(this.playerID, pNbTetriminoToDisplay);
+
+    nextTetriminos.forEach((tetriminoShapeID, index) => {
+      const tetrimino = new Tetrimino(this.grid, this.triminoQueue, this.eventBus, this.playerID,tetriminoShapeID );
+      const xOffset = pXOffset + (this.grid.columnsNb * this.cellSize) + 50;
+      const yOffset = pYOffset + (index * this.cellSize * 3);
+      tetrimino.display(xOffset, yOffset, this.cellSize); // Pass an additional parameter to the display function to indicate preview mode
+    });
+  }
+
 }
   
