@@ -101,7 +101,7 @@ function updateAndDisplay( pPlayerContext, pXOffset, pYOffset) {
   pPlayerContext.grid.display(pXOffset, pYOffset, pPlayerContext.cellSize);
   pPlayerContext.tetrimino.display(pXOffset, pYOffset, pPlayerContext.cellSize);
   pPlayerContext.displayScore(pXOffset, pYOffset, cTextSize);
-  pPlayerContext.displayNextTetriminos(pXOffset+pPlayerContext.cellSize*cNbColumns, pYOffset, cNbNextTetriminoToDisplay);
+  pPlayerContext.displayNextTetriminos(pXOffset, pYOffset, cNbNextTetriminoToDisplay);
   
 }
 

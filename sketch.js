@@ -41,8 +41,10 @@ const cTextSize           = 22;       // Y offset for playes grid
 const cQueueIDPlayers = Array.from({ length: 8 }, (_, i) => i); //Setup Players IDs with numbers from 1 to 8
 const cNbNextTetriminoToDisplay = 3;
 
-let gPlayerContexts       = [];             // Store reference for each player context objetc
-let gActiveNbOfPlayers    = 1;        // Nb of active players
+const cDefaultPlayersNb   = 1;
+
+let gPlayerContexts       = [];       // Store reference for each player context objetc
+let gActiveNbOfPlayers    = cDefaultPlayersNb;        // Nb of active players
 let gLocalPlayers         = 1;        // #Local players with wide grid
 
 
@@ -52,7 +54,7 @@ function setup() {
   // Setup canvas
   createCanvas(cWidth, cHeight);
 
-  gActiveNbOfPlayers = 8;             // -------------> Should be dynamic later
+  gActiveNbOfPlayers = cDefaultPlayersNb;             // -------------> Should be dynamic later
 
   // Create a TetriminoQueue with a batch size of 10
   const cTetriminoQueue = new TetriminoQueue(cQueueBatchSize, cNbTetriminoShapes, gActiveNbOfPlayers); 
