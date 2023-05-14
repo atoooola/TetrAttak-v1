@@ -1,0 +1,143 @@
+ class Tetrimino {
+  constructor(pGrid, pTetriminoQueue, pEventBus, pPlayerID, pShapeID) {
+    this.grid = pGrid;
+    this.tetriminoQueue = pTetriminoQueue;
+    this.eventBus = pEventBus;
+    this.playerID = pPlayerID;
+    this.speed;
+    this.position;
+    this.timeCounter;
+    this.shape = [];
+    this.shapes = [
+      // I
+      [
+        [1, 1, 1, 1]
+      ],
+      // O
+      [
+        [1, 1],
+        [1, 1]
+      ],
+      // T
+      [
+        [0, 1, 0],
+        [1, 1, 1]
+      ],
+      // S
+      [
+        [0, 1, 1],
+        [1, 1, 0]
+      ],
+      // Z
+      [
+        [1, 1, 0],
+        [0, 1, 1]
+      ],
+      // J
+      [
+        [1, 0, 0],
+        [1, 1, 1]
+      ],
+      // L
+      [
+        [0, 0, 1],
+        [1, 1, 1]
+      ]
+    ];
+
+    // sprawn an active tetrimino
+    this.spawnNewTetrimino(pShapeID);  
+  }
+
+  // dequeues the next Tetrimino shape from the tetriminoQueue, 
+  // sets the initial position at the top center of the grid, 
+  // and initializes the speed and elapsedTime properties.
+  spawnNewTetrimino(pShapeID) {
+    this.shape = this.shapes[pShapeID];
+    //this.shape = this.shapes[floor(random(this.shapes.length))];
+    this.position = createVector(floor(this.grid.columnsNb / 2) - 1, 0);
+    this.speed = 1;
+    this.timeCounter = 0;   
+  }
+
+  // Update active tetrimino position every pFrameBetweenUpdate frames
+  updatePosition(pFrameBetweenUpdate) {
+    this.timeCounter += this.speed;
+
+    // If the time/frame interval have been passed
+    if (this.timeCounter >= pFrameBetweenUpdate) {
+      if (this.grid.isValidPosition(this.shape, createVector(this.position.x, this.position.y + 1))) {
+        // Valid position on the next row => Move one line down 
+        this.position.y++;
+      } else {
+        // no valid position on the next line
+        // Add to shape to the grid then generate a new tetrimino on the top
+        this.grid.addTetriminoToGrid(this);   
+        this.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));     
+
+        // Emit event for updating score 
+        this.eventBus.emit( cEventTetriminoAdded, this.playerID );
+        
+        // check end of game situation where new tetrimino is invalid
+        if (!this.grid.isValidPosition(this.shape, createVector(this.position.x, this.position.y ))) {
+          this.eventBus.emit( cEventGameOver, this.playerID );
+        }
+      }
+      this.timeCounter = 0;
+    }
+  }
+
+  move(direction) {
+    let newPosition = createVector(this.position.x + direction, this.position.y);
+    if (this.grid.isValidPosition(this.shape, newPosition)) {
+      this.position = newPosition;
+    }
+  }
+
+  rotate() {
+    const newShape = this.transpose(this.shape, true);
+    if (this.grid.isValidPosition( newShape, this.position )) {
+      this.shape = newShape;
+    }
+  }
+
+  // move the Tetrimino down as long as it has a valid position. 
+  // When it reaches an invalid position, the Tetrimino will be added to the grid, and the reset() method will be called to spawn a new Tetrimino.
+  drop() {
+    while (this.grid.isValidPosition( this.shape, { x: this.position.x, y: this.position.y + 1 } )) {
+      this.position.y++;
+    }
+    this.grid.addTetriminoToGrid(this);
+    this.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));     
+    this.eventBus.emit( cEventTetriminoAdded, this.playerID );
+  }
+
+  transpose(pMatrix, pClockwise = true) {
+    const rows = pMatrix.length;
+    const cols = pMatrix[0].length;
+    const transposed = new Array(cols).fill(null).map(() => new Array(rows).fill(0));
+
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        if (pClockwise) {
+          transposed[col][rows - row - 1] = pMatrix[row][col];
+        } else {
+          transposed[cols - col - 1][row] = pMatrix[row][col];
+        }
+      }
+    }
+    return transposed;
+  }
+
+  // show current tetromino
+  display(xOffset, yOffset, pCellSize) {
+    for (let row = 0; row < this.shape.length; row++) {
+      for (let col = 0; col < this.shape[row].length; col++) {
+        if (this.shape[row][col] !== 0) {
+          fill(128,0,0);
+          rect((this.position.x + col) * pCellSize + xOffset, (this.position.y + row) * pCellSize + yOffset, pCellSize, pCellSize);
+        }
+      }
+    }
+  }
+}
