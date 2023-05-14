@@ -73,11 +73,10 @@
         // no valid position on the next line
         // Add to shape to the grid then generate a new tetrimino on the top
         this.grid.addTetriminoToGrid(this);   
+        this.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));     
 
         // Emit event for updating score 
-        this.eventBus.emit( cEventTetriminoAdded, this.playerID );
-
-        this.spawnNewTetrimino();     
+        this.eventBus.emit( cEventTetriminoAdded, this.playerID );  
         
         // check end of game situation where new tetrimino is invalid
         if (!this.grid.isValidPosition(this.shape, createVector(this.position.x, this.position.y ))) {
@@ -109,8 +108,8 @@
       this.position.y++;
     }
     this.grid.addTetriminoToGrid(this);
+    this.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));     
     this.eventBus.emit( cEventTetriminoAdded, this.playerID );
-    this.spawnNewTetrimino();
   }
 
   transpose(pMatrix, pClockwise = true) {

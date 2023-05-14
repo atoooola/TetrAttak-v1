@@ -86,11 +86,11 @@ class Player {
 
     nextTetriminos.forEach((tetriminoShapeID, index) => {
       const tetrimino = new Tetrimino(this.grid, this.triminoQueue, this.eventBus, this.playerID,tetriminoShapeID );
-      const xOffset = pXOffset + (this.grid.columnsNb * this.cellSize) + 50;
-      const yOffset = pYOffset + (index * this.cellSize * 3);
-      tetrimino.display(xOffset, yOffset, this.cellSize); // Pass an additional parameter to the display function to indicate preview mode
+      tetrimino.position.x = 0; //by default, new tetrimino are centered
+      const xOffset = pXOffset + (this.grid.columnsNb * this.cellSize) + cNextTetriminoGridXOffset;
+      const yOffset = pYOffset + (index * this.cellSize * cNextTetriminoZoomFactor * 2.5);
+      tetrimino.display(xOffset, yOffset, this.cellSize * cNextTetriminoZoomFactor); // Pass an additional parameter to the display function to indicate preview mode
     });
   }
-
 }
   

@@ -26,26 +26,28 @@
 
 // Note pretty print : ctrl k + ctrl f
 
-const cWidth              = 800;
-const cHeight             = 500;
-const cQueueBatchSize     = 10;       // #Tetrino batch size for the queue
-const cNbTetriminoShapes  = 7;        // #of different tetrimino shaped
-const cKeyRepeatThreshold = 8;        // threesold for trigerring left-right key repeatition
-const cNbRows             = 20;       // Grid is 20 lines
-const cNbColumns          = 10;       // Per 10 Columns
-const cCellSize           = 20;       // 20 pixels by default
-const cCellSizeSmall      = 7;
-const cStartLevel         = 1;        // player starting level
-const cGridYOffset        = 75;       // Y offset for playes grid
-const cTextSize           = 22;       // Y offset for playes grid
-const cQueueIDPlayers = Array.from({ length: 8 }, (_, i) => i); //Setup Players IDs with numbers from 1 to 8
+const cWidth                    = 800;
+const cHeight                   = 500;
+const cQueueBatchSize           = 10;       // #Tetrino batch size for the queue
+const cNbTetriminoShapes        = 7;        // #of different tetrimino shaped
+const cKeyRepeatThreshold       = 8;        // threesold for trigerring left-right key repeatition
+const cNbRows                   = 20;       // Grid is 20 lines
+const cNbColumns                = 10;       // Per 10 Columns
+const cCellSize                 = 20;       // 20 pixels by default
+const cCellSizeSmall            = 7;
+const cStartLevel               = 1;        // player starting level
+const cGridYOffset              = 75;       // Y offset for playes grid
+const cTextSize                 = 22;       // Y offset for playes grid
+const cQueueIDPlayers           = Array.from({ length: 8 }, (_, i) => i); //Setup Players IDs with numbers from 1 to 8
 const cNbNextTetriminoToDisplay = 3;
+const cNextTetriminoGridXOffset = 15;       //15 pixels between grid and next tetriminos
+const cNextTetriminoZoomFactor  = 0.75;
 
-const cDefaultPlayersNb   = 1;
+const cDefaultPlayersNb         = 4;
 
-let gPlayerContexts       = [];       // Store reference for each player context objetc
-let gActiveNbOfPlayers    = cDefaultPlayersNb;        // Nb of active players
-let gLocalPlayers         = 1;        // #Local players with wide grid
+let gPlayerContexts             = [];       // Store reference for each player context objetc
+let gActiveNbOfPlayers          = cDefaultPlayersNb;        // Nb of active players
+let gLocalPlayers               = 2;        // #Local players with wide grid
 
 
 
@@ -79,34 +81,33 @@ function draw() {
   yOffset = cGridYOffset;
   for (let i = 0; i < gActiveNbOfPlayers; i++) {
     
-    updateAndDisplay(gPlayerContexts[i], xOffset, yOffset);
+    updateAndDisplay(gPlayerContexts[i], xOffset, yOffset, i);
     if ( i < gLocalPlayers ){ 
       xOffset += 300; }
     else { xOffset += 100;}
 
   }
-
-
-  // Update and display the game for each player
-  //updateAndDisplay(gPlayerContext1, 0, cGridYOffset);
-  //updateAndDisplay(gPlayerContext2, 300, cGridYOffset);
  
   // Handle user input
   handleInput(gPlayerContexts[0],gPlayerContexts[1]);
 } 
 
-function updateAndDisplay( pPlayerContext, pXOffset, pYOffset) {
+function updateAndDisplay( pPlayerContext, pXOffset, pYOffset, pPlayerID) {
   // The # frame between each tetrimino move should depends on level
   const lFrameBetweenUpdate = 60;
   
   if (!pPlayerContext.gameOver) {
     pPlayerContext.tetrimino.updatePosition(lFrameBetweenUpdate, gActiveNbOfPlayers);
   }
+  
   pPlayerContext.grid.removeCompletedLines();
   pPlayerContext.grid.display(pXOffset, pYOffset, pPlayerContext.cellSize);
   pPlayerContext.tetrimino.display(pXOffset, pYOffset, pPlayerContext.cellSize);
-  pPlayerContext.displayScore(pXOffset, pYOffset, cTextSize);
-  pPlayerContext.displayNextTetriminos(pXOffset, pYOffset, cNbNextTetriminoToDisplay);
+  
+  if (pPlayerID < gLocalPlayers) {
+    pPlayerContext.displayScore(pXOffset, pYOffset, cTextSize);
+    pPlayerContext.displayNextTetriminos(pXOffset, pYOffset, cNbNextTetriminoToDisplay);
+  }
   
 }
 
