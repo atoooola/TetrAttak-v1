@@ -71,13 +71,27 @@ class Player {
     textStyle(NORMAL);
     textSize(pTextSize);
     fill(0);
-    text(`Level: ${this.gamelevel}`, pXOffset, pYOffset - pTextSize*2 -5 );
-    text(`Lines: ${this.nbLinesCleared}`, pXOffset, pYOffset - pTextSize -5 );
+    text(`Level: ${this.gamelevel}`, pXOffset, pYOffset - pTextSize * 2 - 5);
+    text(`Lines: ${this.nbLinesCleared}`, pXOffset, pYOffset - pTextSize - 5);
     text(`Score: ${this.playerScore}`, pXOffset, pYOffset - 5);
-
+  
     if (this.gameOver == true) {
       textStyle(BOLD);
-        text(`GAME OVER`, pXOffset, pYOffset + 100 );
+      textSize(pTextSize*1.3);
+  
+      // Calculate the center position of the grid for the "GAME OVER" text
+      const gridCenterX = pXOffset + (this.grid.columnsNb * this.cellSize) / 2;
+      const gridCenterY = pYOffset + (this.grid.rowsNb * this.cellSize) / 2;
+  
+      // Center the text horizontally
+      const gameOverText = "GAME OVER";
+      const textWidthGameOver = textWidth(gameOverText);
+      const gameOverX = gridCenterX - textWidthGameOver / 2;
+  
+      // Create a blinking effect by controlling the text visibility using frameCount
+      if ((frameCount % cFrameRate) < (cFrameRate/2)) {
+        text(gameOverText, gameOverX, gridCenterY);
+      }
     }
   }
 

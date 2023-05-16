@@ -5,18 +5,21 @@
 // > (done) manage events when line is done or tetrimino placed for updating score 
 // > (done) manage game over event
 // > (done) Enable variable number of players up to 10
-// > Display next three shapes
-// > hold & relrase one piece
-// > Adapt grid size to screen size with minimum size 
-// > Menu to select number of players
-// > Line cleared blink a few moment on the screen before being removed
-// > Calculate score based on #lines cleared simultaneously, time to process tetromino, level or game speed
-// > Consider speed of fall in each tetrimino score
-// > Change level and speed of fall
-// > Add color to tetromino for each shape
 // > (done) send line to opponents
-// > control menu
-// > pause mode
+// > (done) Display next three shapes
+// > (done) Game over blinking on the screen screen
+// > (done) Line(s) cleared blink a few moment on the screen before being removed
+// > hold & release one piece
+// > 
+// > Adapt grid size to screen size with minimum size 
+// > Improve text layout
+// > win booster as in tetrinet
+// > Menu to select number of players
+// > control menu to manage constants
+// > Consider speed of fall in each tetrimino score
+// > Change levels and speed of fall
+// > Add color to tetromino for each shape
+// > pause  
 // > Hall of fame with 10 best scores
 // > Host game on http server
 // > Host game on container on NAS
@@ -37,11 +40,21 @@ const cCellSize                 = 20;       // 20 pixels by default
 const cCellSizeSmall            = 7;
 const cStartLevel               = 1;        // player starting level
 const cGridYOffset              = 75;       // Y offset for playes grid
-const cTextSize                 = 22;       // Y offset for playes grid
+const cTextSize                 = 20;       // Y offset for playes grid
+const cGameOverTextSize         = 28;       // Y offset for playes grid
 const cQueueIDPlayers           = Array.from({ length: 8 }, (_, i) => i); //Setup Players IDs with numbers from 1 to 8
 const cNbNextTetriminoToDisplay = 3;
-const cNextTetriminoGridXOffset = 15;       //15 pixels between grid and next tetriminos
-const cNextTetriminoZoomFactor  = 0.75;
+const cNextTetriminoGridXOffset = 15;       // 15 pixels between grid and next tetriminos
+const cNextTetriminoZoomFactor  = 0.75; 
+const cRemovedLineDelay         = 200;      // Delay before removing the lines cleared in ms
+const cFrameRate                = 100;
+
+// Cells values
+const cHighLightedCell          = 20;       // Cells to be highlightd before removed
+const cEmptyPos                 = 0;        // cell grid not filled with  a tetrimino
+const cColorDarkGrey            = 80;       // dark grey color for the tetrimino placed in the grid
+const cWhiteColor               = 255;      // white color
+const cMediumGrey               = 128;      // Medium Grey color
 
 const cDefaultPlayersNb         = 4;
 
@@ -55,6 +68,7 @@ function setup() {
 
   // Setup canvas
   createCanvas(cWidth, cHeight);
+  frameRate(cFrameRate);
 
   gActiveNbOfPlayers = cDefaultPlayersNb;             // -------------> Should be dynamic later
 

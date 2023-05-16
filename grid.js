@@ -1,6 +1,3 @@
-const cEmptyPos = 0; // cell grid not filled with  a tetrimino
-const cColorDarkGrey = 80; // dark grey color for the tetrimino placed in the grid
-
 class Grid {
   //Manage of grid of pNbRows and pNbColumns with each cell of pCellSize pixels
   //Start level is setup at the beginning
@@ -13,6 +10,7 @@ class Grid {
     this.playerID = pPlayerID;
     this.cells = [];
     this.eventBus = pEventbus;
+    this.isWaiting = false;         // prevent code to be executed several time while waiting async delay
 
     // Setup an array of arrays with this.rowsNb  rows and this.columnsNb  columns.
     // initialized each cell with the value cEmptyPos
@@ -73,26 +71,59 @@ class Grid {
   }
 
   // Check for completed lines, remove them and shift the remaining lines down
-  removeCompletedLines() {
-    let linesCleared = 0; // compute the number of lines cleared for bonus score calculation
+  // async keyword allows us to use the "await" to create a delay before removing a completed line from the grid. 
+  // This delay willbe used to highlight the completed lines before removing them
+  // Using async and await in this function allows us to create a delay without blocking the rest of the code
+ async removeCompletedLines() {
+    let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
 
     //for (let i = 0; i < this.rowsNb; i++) {
-    for (let row = this.rowsNb - 1; row >= 0; ) {
-      //if (this.cells[row].every(cell => cell !== 0)) {
-      //.every()  tests whether all elements in the array pass the test implemented by callback function
-      //'cell => cell !== 0' arrow function  checks if the cell value is not equal to 0 and returns true otherwise false.
+    for (let row = this.rowsNb - 1; row >= 0; row-- ) {
+
+      // If the code is already waiting, return immediately
+      if (this.isWaiting) {
+        return;
+      }
+
+      // Highlight all the rows completed and count the nb
       if (this.isLineComplete(row) == true) {
-        this.removeLine(row);
-        linesCleared++;
-        //do not decrease row because .removeline shift up
-      } else {
-        row--;
+        this.highlightLine(row);
+        linesToBeCleared++;
       }
     }
 
-    // When line(s) are cleared, emit an event so the score can be updated by player
-    if (linesCleared > 0) {
-      this.eventBus.emit( cEventLinesCleared, this.playerID, linesCleared );
+    // When line(s) are completed
+    // wait to highlight lines cleared
+    // emit an event so the score can be updated by player
+    // then remove the completed lines
+    if (linesToBeCleared > 0) {
+      this.isWaiting = true;                 // Prevent multiple execution & score calculation during the waiting delay
+      await this.delay(cRemovedLineDelay)  ; // Wait for 200 ms
+      this.isWaiting = false;                // Reset the flag, allowing the code to be executed again
+      for (let row = this.rowsNb - 1; row >= 0; ) {
+        if (this.isLineComplete(row) == true) {
+          this.removeLine(row);
+          //do not decrease row because .removeline shift up
+        }
+        else { row--; }
+      }
+      // Update score calculation & metrics
+      this.eventBus.emit( cEventLinesCleared, this.playerID, linesToBeCleared );   
+    }
+  }
+
+  // 
+  async delay(pDelayMs) {
+    // creates a "Promise" object to handle asynchronous operations 
+    // A Promise is an object that represents the eventual completion (or failure) of an asynchronous operation and its resulting value.
+    // resolve function should be called with the resulting value when the asynchronous operation is successful.
+    return new Promise(resolve => setTimeout(resolve, pDelayMs));
+  }
+
+
+  highlightLine(pRow) {
+    for (let col = 0; col < this.columnsNb; col++) {
+      this.cells[pRow][col] = cHighLightedCell; // Assign cHighLightedCell to indicate a highlighted cell
     }
   }
 
@@ -174,11 +205,15 @@ class Grid {
         let y = row * this.cellSize + pyOffset;
 
         // Draw the cell if it's not empty
-        if (this.cells[row][col] !== 0) {
+        if (this.cells[row][col] == cEmptyPos) {
           //fill(this.cells[row][col]);
-          fill(128);
-        } else {
-          fill(256); // Fill the empty cells with white
+          fill(cWhiteColor);
+        } else if (this.cells[row][col] == cHighLightedCell) {
+          // Cell to highlight
+          fill(50);
+        }  
+        else {
+          fill(cMediumGrey); // Fill the empty cells with white
         }
         rect(x, y, this.cellSize, this.cellSize);
 
