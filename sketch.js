@@ -9,17 +9,17 @@
 // > (done) Display next three shapes
 // > (done) Game over blinking on the screen screen
 // > (done) Line(s) cleared blink a few moment on the screen before being removed
+// > (done) Improve text layout
+// > (done) Change levels and speed of fall
+// > Add color to tetromino for each shape falling & in next preview
 // > hold & release one piece
-// > 
 // > Adapt grid size to screen size with minimum size 
-// > Improve text layout
 // > win booster as in tetrinet
 // > Menu to select number of players
 // > control menu to manage constants
 // > Consider speed of fall in each tetrimino score
-// > Change levels and speed of fall
-// > Add color to tetromino for each shape
 // > pause  
+// > configure keys
 // > Hall of fame with 10 best scores
 // > Host game on http server
 // > Host game on container on NAS
@@ -29,40 +29,53 @@
 
 // Note pretty print : ctrl k + ctrl f
 
-const cWidth                    = 800;
-const cHeight                   = 500;
+
+// Sizing 
 const cQueueBatchSize           = 10;       // #Tetrino batch size for the queue
 const cNbTetriminoShapes        = 7;        // #of different tetrimino shaped
-const cKeyRepeatThreshold       = 8;        // threesold for trigerring left-right key repeatition
+const cQueueIDPlayers           = Array.from({ length: 8 }, (_, i) => i); //Setup Players IDs with numbers from 1 to 8
+const cNbNextTetriminoToDisplay = 3;
+
+// Game sizing  
 const cNbRows                   = 20;       // Grid is 20 lines
 const cNbColumns                = 10;       // Per 10 Columns
+
+// Display control
+const cWidth                    = 800;
+const cHeight                   = 500;
 const cCellSize                 = 20;       // 20 pixels by default
 const cCellSizeSmall            = 7;
-const cStartLevel               = 1;        // player starting level
 const cGridYOffset              = 75;       // Y offset for playes grid
 const cTextSize                 = 20;       // Y offset for playes grid
 const cGameOverTextSize         = 28;       // Y offset for playes grid
-const cQueueIDPlayers           = Array.from({ length: 8 }, (_, i) => i); //Setup Players IDs with numbers from 1 to 8
-const cNbNextTetriminoToDisplay = 3;
 const cNextTetriminoGridXOffset = 15;       // 15 pixels between grid and next tetriminos
 const cNextTetriminoZoomFactor  = 0.75; 
-const cRemovedLineDelay         = 200;      // Delay before removing the lines cleared in ms
-const cFrameRate                = 100;
 
-// Cells values
+// Speed control
+const cRemovedLineDelay         = 200;      // Delay before removing the lines cleared in ms
+const cFrameRate                = 60;
+const cStartLevel               = 12;       // player starting level
+const cKeyRepeatThreshold       = 8;        // threesold for trigerring left-right key repeatition
+
+// Grid Cells values
 const cHighLightedCell          = 20;       // Cells to be highlightd before removed
 const cEmptyPos                 = 0;        // cell grid not filled with  a tetrimino
 const cColorDarkGrey            = 80;       // dark grey color for the tetrimino placed in the grid
 const cWhiteColor               = 255;      // white color
 const cMediumGrey               = 128;      // Medium Grey color
 
+// Player accounts
 const cDefaultPlayersNb         = 4;
-
 let gPlayerContexts             = [];       // Store reference for each player context objetc
 let gActiveNbOfPlayers          = cDefaultPlayersNb;        // Nb of active players
 let gLocalPlayers               = 2;        // #Local players with wide grid
 
-
+// holds player data and provides functions to update the score
+const cPointPerTetrimino        = 1;        // 10 points for each valid tetrimino placed
+const cPointPerLine             = 10;       // 100 points for the first line
+const cEventLinesCleared        = "cEventLinesCleared";
+const cEventTetriminoAdded      = "cEventTetriminoAdded";
+const cEventGameOver            = "cEventGameOver";
 
 function setup() {
 
@@ -108,10 +121,9 @@ function draw() {
 
 function updateAndDisplay( pPlayerContext, pXOffset, pYOffset, pPlayerID) {
   // The # frame between each tetrimino move should depends on level
-  const lFrameBetweenUpdate = 60;
-  
+    
   if (!pPlayerContext.gameOver) {
-    pPlayerContext.tetrimino.updatePosition(lFrameBetweenUpdate, gActiveNbOfPlayers);
+    pPlayerContext.tetrimino.updatePosition(cFrameRate, gActiveNbOfPlayers);
   }
   
   pPlayerContext.grid.removeCompletedLines();
@@ -120,7 +132,7 @@ function updateAndDisplay( pPlayerContext, pXOffset, pYOffset, pPlayerID) {
   
   if (pPlayerID < gLocalPlayers) {
     pPlayerContext.displayScore(pXOffset, pYOffset, cTextSize);
-    pPlayerContext.displayNextTetriminos(pXOffset, pYOffset, cNbNextTetriminoToDisplay);
+    pPlayerContext.displayNextTetriminos(pXOffset, pYOffset, cNbNextTetriminoToDisplay, cTextSize);
   }
   
 }
@@ -145,7 +157,7 @@ function handleInput(pPlayerContext1, pPlayerContext2) {
   if (keyIsDown(DOWN_ARROW)) {
     pPlayerContext1.tetrimino.speed = 10;
   } else {
-    pPlayerContext1.tetrimino.speed = 1;
+    pPlayerContext1.tetrimino.speed = pPlayerContext1.gamelevel;
   }
 
   // Handle inputs for player 2
@@ -162,7 +174,7 @@ function handleInput(pPlayerContext1, pPlayerContext2) {
   if (keyIsDown(98)) { // numpas '2' as down
     pPlayerContext2.tetrimino.speed = 10;
   } else {
-    pPlayerContext2.tetrimino.speed = 1;
+    pPlayerContext2.tetrimino.speed = pPlayerContext2.gamelevel;
   }
 }
 
