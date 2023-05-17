@@ -1,10 +1,10 @@
  class Tetrimino {
-  constructor(pGrid, pTetriminoQueue, pEventBus, pPlayerID, pShapeID) {
+  constructor(pGrid, pTetriminoQueue, pEventBus, pPlayerID, pShapeID, pPlayerLevel) {
     this.grid = pGrid;
     this.tetriminoQueue = pTetriminoQueue;
     this.eventBus = pEventBus;
     this.playerID = pPlayerID;
-    this.speed;
+    this.speed = pPlayerLevel;
     this.position;
     this.timeCounter;
     this.shape = [];
@@ -56,7 +56,7 @@
     this.shape = this.shapes[pShapeID];
     //this.shape = this.shapes[floor(random(this.shapes.length))];
     this.position = createVector(floor(this.grid.columnsNb / 2) - 1, 0);
-    this.speed = 1;
+    //this.speed = 1;
     this.timeCounter = 0;   
   }
 

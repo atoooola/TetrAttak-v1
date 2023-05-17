@@ -1,10 +1,3 @@
-// holds player data and provides functions to update the score
-const cPointPerTetrimino  = 1;       // 10 points for each valid tetrimino placed
-const cPointPerLine       = 10;      // 100 points for the first line
-const cEventLinesCleared  = "cEventLinesCleared";
-const cEventTetriminoAdded= "cEventTetriminoAdded";
-const cEventGameOver = "cEventGameOver";
-
 //class Player extends Grid {
 class Player {
   constructor(pPlayerID, pTetriminoQueue, pEventBus, pStartLevel, pCellSize) {
@@ -16,10 +9,10 @@ class Player {
     this.nbLinesCleared = 0;
     this.playerScore = 0;
     this.gameOver = false;
-    this.keyMoveDelay=1;
+    this.keyMoveDelay = 8;
     this.cellSize = pCellSize;
     this.grid = new Grid(cNbRows, cNbColumns, pCellSize, pPlayerID, pEventBus);
-    this.tetrimino = new Tetrimino(this.grid, pTetriminoQueue, pEventBus, pPlayerID, this.tetriminoQueue.getNext(this.playerID)); 
+    this.tetrimino = new Tetrimino(this.grid, pTetriminoQueue, pEventBus, pPlayerID, this.tetriminoQueue.getNext(this.playerID), this.gamelevel); 
 
     //setup event handlers
     this.eventBus.subscribe(cEventLinesCleared, this.eventLinesCleared.bind(this));
@@ -71,13 +64,25 @@ class Player {
     textStyle(NORMAL);
     textSize(pTextSize);
     fill(0);
-    text(`Level: ${this.gamelevel}`, pXOffset, pYOffset - pTextSize * 2 - 5);
-    text(`Lines: ${this.nbLinesCleared}`, pXOffset, pYOffset - pTextSize - 5);
-    text(`Score: ${this.playerScore}`, pXOffset, pYOffset - 5);
-  
+
+    // Write Lines & Score
+    textAlign(RIGHT);
+    const textRightXOffset = pXOffset + (this.grid.columnsNb * this.cellSize) - 5;
+    text(`Lines ${this.nbLinesCleared}`, textRightXOffset, pYOffset - pTextSize - 5);
+    text(`Score ${this.playerScore}`, textRightXOffset, pYOffset - 5);
+
+    // Write Level
+    textAlign(LEFT);
+    textSize(pTextSize*1.3);
+    const textXOffsetLeft = pXOffset;
+    text(`Level ${this.gamelevel}`, textXOffsetLeft, pYOffset - 5 );
+    
+ 
+      
     if (this.gameOver == true) {
       textStyle(BOLD);
       textSize(pTextSize*1.3);
+      textAlign(LEFT);
   
       // Calculate the center position of the grid for the "GAME OVER" text
       const gridCenterX = pXOffset + (this.grid.columnsNb * this.cellSize) / 2;
@@ -95,14 +100,29 @@ class Player {
     }
   }
 
-  displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay) {
+  displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize) {
+
+
+    // Display Next 
+    textStyle(NORMAL);
+    textSize(pTextSize * 0.8);
+    fill(0);
+
+    // Write Lines & Score
+    textAlign(LEFT);
+    const textRightXOffset = pXOffset + 15 + (this.grid.columnsNb * this.cellSize) ;
+    text(`NEXT`, textRightXOffset, pYOffset + pTextSize -5 );
+    
+    pYOffset += pTextSize +5 ;
+
+    // Ranomly generate  next shape
     const nextTetriminos = this.tetriminoQueue.readNext(this.playerID, pNbTetriminoToDisplay);
 
     nextTetriminos.forEach((tetriminoShapeID, index) => {
-      const tetrimino = new Tetrimino(this.grid, this.triminoQueue, this.eventBus, this.playerID,tetriminoShapeID );
+      const tetrimino = new Tetrimino(this.grid, this.triminoQueue, this.eventBus, this.playerID,tetriminoShapeID, this.gamelevel );
       tetrimino.position.x = 0; //by default, new tetrimino are centered
       const xOffset = pXOffset + (this.grid.columnsNb * this.cellSize) + cNextTetriminoGridXOffset;
-      const yOffset = pYOffset + (index * this.cellSize * cNextTetriminoZoomFactor * 2.5);
+      const yOffset = pYOffset + (index * this.cellSize * cNextTetriminoZoomFactor * 2.5) ;
       tetrimino.display(xOffset, yOffset, this.cellSize * cNextTetriminoZoomFactor); // Pass an additional parameter to the display function to indicate preview mode
     });
   }
