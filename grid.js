@@ -8,7 +8,7 @@ class Grid {
     this.cellSize = pCellSize;
     //this.playerContext = pPlayerContext;
     this.playerID = pPlayerID;
-    this.cells = [];
+    this.cells = [];                // Array containing grid cells
     this.eventBus = pEventbus;
     this.isWaiting = false;         // prevent code to be executed several time while waiting async delay
 
@@ -188,6 +188,25 @@ class Grid {
       }
     }
     return true;
+  }
+
+  // creates a new instance of the Grid class with the same properties as the original grid
+  // usefull for the PlayerBot that need a copy of the grid to simulate moves
+    clone() {
+    const clonedGrid = new Grid(
+      this.rowsNb,
+      this.columnsNb,
+      this.cellSize,
+      this.playerID,
+      this.eventBus
+    ); 
+    for (let row = 0; row < this.rowsNb; row++) {
+      // copies  values of the cells array using the slice() method to creates a shallow copy of the array,.
+      // This ensures that the clonedGrid has a separate copy of the cells array.
+      clonedGrid.cells[row] = this.cells[row].slice();  
+    }
+
+    return clonedGrid;
   }
 
   // Display the grid on the canvas

@@ -11,6 +11,8 @@
 // > (done) Line(s) cleared blink a few moment on the screen before being removed
 // > (done) Improve text layout
 // > (done) Change levels and speed of fall
+//          BasicBot > fix .tetrimino.rotation add parameter with the number of rotation
+
 // > Add color to tetromino for each shape falling & in next preview
 // > hold & release one piece
 // > Adapt grid size to screen size with minimum size 
@@ -25,9 +27,22 @@
 // > Host game on container on NAS
 // > Lan multiplayer mode
 // > Unit test automation for grid class
-// > Computer AI
+// > Place opponent grid depending on their ranking before or after the active player
+// > Computer bot
+// > A (Add Line) : Empile une ligne en bas du terrain du joueur ciblé. Cette ligne comporte deux trous (ou plus) placés aléatoirement.
+// > B (Special Blocks Clear) : Transforme les blocs spéciaux sur le terrain de la cible en blocs normaux. N'affecte pas les blocs de l'inventaire.
+// > C (Clear Line) : Supprime la ligne la plus basse du terrain de la cible.
+// > G (Block Gravity) : Fait tomber les blocs en porte-à-faux du terrain ciblé.
+// > N (Nuke Field) : Efface tous les blocs du terrain ciblé.
+// > O (Block Bomb) : Fait exploser les blocs O du terrain ciblé. Si le bloc O est au milieu d'autres blocs, il créera simplement un trou de 3x3. S'il est situé dans les lignes supérieures, certains blocs "voleront" plusieurs lignes au-dessus, isolés.
+// > Q (Block Quake) : Crée une sorte de tremblement de terre sur le terrain ciblé. Les différentes lignes sont décalées d'un ou plusieurs blocs.
+// > R (Random Blocks Clear) : Supprime des blocs aléatoirement sur le terrain ciblé, laissant des trous à la place.
+// > S (Switch Fields) : Echange votre terrain avec celui de l'adversaire ciblé. Si l'un des deux terrains est trop haut (à moins de six lignes de la limite supérieure), les blocs correspondant seront supprimés avant l'échange...
+// > L (Left Gravity) : Même effet que Block Gravity, sauf que les pièces "tombent" sur le côté gauche du terrain au lieu de tomber sur le bas.
+// > P (Piece Change) : Change la pièce qui est en train de tomber sur le terrain de la cible en une autre pièce (choisie aléatoirement).
+// > Z (Zebra Field) : Supprime une colonne sur deux dans le terrain ciblé. Il ne reste après que des lignes.
 
-// Note pretty print : ctrl k + ctrl f
+// Note pretty print : ctrl k + ctrl f or shift alt f
 
 
 // Sizing 
@@ -77,6 +92,7 @@ const cEventLinesCleared        = "cEventLinesCleared";
 const cEventTetriminoAdded      = "cEventTetriminoAdded";
 const cEventGameOver            = "cEventGameOver";
 
+
 function setup() {
 
   // Setup canvas
@@ -98,6 +114,9 @@ function setup() {
     const playerContext = new Player(cQueueIDPlayers[i], cTetriminoQueue, cEventBus, cStartLevel, cellSize);
     gPlayerContexts.push(playerContext);
   } 
+
+  // Generate bot for player 1
+  // gPlayerContexts[1].bot = new TetrisBot(gPlayerContexts[1].grid);
 }
 
 function draw() {
@@ -107,6 +126,10 @@ function draw() {
   xOffset = 0;
   yOffset = cGridYOffset;
   for (let i = 0; i < gActiveNbOfPlayers; i++) {
+    
+    if ( i == 1 ){
+      gPlayerContexts[1].bot.makeMove();
+    }
     
     updateAndDisplay(gPlayerContexts[i], xOffset, yOffset, i);
     if ( i < gLocalPlayers ){ 
@@ -146,10 +169,10 @@ function handleInput(pPlayerContext1, pPlayerContext2) {
   // Handle inputs for player 1
   if (pPlayerContext1.keyMoveDelay >= cKeyRepeatThreshold) {
     if (keyIsDown(LEFT_ARROW)) {
-      pPlayerContext1.tetrimino.move(-1);
+      pPlayerContext1.tetrimino.moveHorizontaly(-1);
       pPlayerContext1.keyMoveDelay = 0;
     } else if (keyIsDown(RIGHT_ARROW)) {
-      pPlayerContext1.tetrimino.move(1);
+      pPlayerContext1.tetrimino.moveHorizontaly(1);
       pPlayerContext1.keyMoveDelay = 0;
     }
   }
@@ -163,10 +186,10 @@ function handleInput(pPlayerContext1, pPlayerContext2) {
   // Handle inputs for player 2
   if (pPlayerContext2.keyMoveDelay >= cKeyRepeatThreshold) {
     if (keyIsDown(97)) { // numpad '1' as left
-      pPlayerContext2.tetrimino.move(-1);
+      pPlayerContext2.tetrimino.moveHorizontaly(-1);
       pPlayerContext2.keyMoveDelay = 0;
     } else if (keyIsDown(99)) { //numpad '3' as right
-      pPlayerContext2.tetrimino.move(+1);
+      pPlayerContext2.tetrimino.moveHorizontaly(+1);
       pPlayerContext2.keyMoveDelay = 0;
     }
   }

@@ -13,6 +13,7 @@ class Player {
     this.cellSize = pCellSize;
     this.grid = new Grid(cNbRows, cNbColumns, pCellSize, pPlayerID, pEventBus);
     this.tetrimino = new Tetrimino(this.grid, pTetriminoQueue, pEventBus, pPlayerID, this.tetriminoQueue.getNext(this.playerID), this.gamelevel); 
+    this.bot = new BotPlayer(this.grid, this.tetrimino);         // Store tetris bot context
 
     //setup event handlers
     this.eventBus.subscribe(cEventLinesCleared, this.eventLinesCleared.bind(this));
