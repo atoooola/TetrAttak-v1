@@ -19,7 +19,7 @@ class BotPlayer {
       const moves = [];
   
       // Iterate over all possible rotations and positions
-      for (let rotation = 1; rotation <= 4; rotation++) {
+      for (let rotation = 0; rotation <= 4; rotation++) {
         for (let col = 0; col < this.grid.columnsNb; col++) {
           const move = { rotation, col };
           if (this.isValidMove(move)) {
@@ -67,35 +67,33 @@ class BotPlayer {
       const { rotation, col } = move;
       const clonedGrid = this.grid.clone();
       //const tetrimino = clonedGrid.getCurrentTetrimino();
-      const tetrimino = this.currentTetrimino;
+      const tetrimino = this.currentTetrimino.clone();
       tetrimino.rotate(rotation);
       // MoveHorizontally works with a vector application on current pos
       tetrimino.moveHorizontaly(col-tetrimino.position.x);
   
-      // Example scoring factors: number of completed lines, height of the columns, number of holes, etc.
+      // scoring factor 1 : number of completed lines, 4 best and 0 worse
       const completedLines = clonedGrid.removeCompletedLines();
-      
-      //
-      // create a function to count completed lines since there is async & wait time in delete completed lines
-      //
-
+      // scoring factor 2 : height of the columns. 1 best score and 0 worse score
       const heightScore = this.calculateHeightScore(clonedGrid);
+      // scoring factor 3 : number of holes 
       const holesScore = this.calculateHolesScore(clonedGrid);
   
       // Calculate the overall score based on the factors and their respective weights
-      const score = completedLines * 100 + heightScore * 10 + holesScore;
+      const score = completedLines + heightScore * 10 + holesScore * 10;
       return score;
     }
   
     // Execute the best move on the grid
     executeMove(move) {
       const { rotation, col } = move;
-      const tetrimino = this.grid.getCurrentTetrimino();
+      const tetrimino = this.currentTetrimino;
       tetrimino.rotate(rotation);
-      tetrimino.moveHorizontal(col);
+      // MoveHorizontally works with a vector application on current pos
+      tetrimino.moveHorizontaly(col-tetrimino.position.x);
   
       // Drop the tetrimino to its final position
-      while (this.grid.isValidMove(tetrimino, { x: tetrimino.position.x, y: tetrimino.position.y + 1 })) {
+      while (this.grid.isValidPosition(tetrimino, { x: tetrimino.position.x, y: tetrimino.position.y + 1 })) {
         tetrimino.moveDown();
       }
   
@@ -103,43 +101,46 @@ class BotPlayer {
       this.grid.placeTetrimino(tetrimino);
     }
   
-    // Calculate the height score
+    // Calculate the height score between 0 and 1, 1 being the best
     calculateHeightScore(grid) {
       // Calculate the sum of column heights
       const columnHeights = [];
-      for (let col = 0; col < grid.columns; col++) {
+      for (let col = 0; col < grid.columnsNb; col++) {
         const height = grid.getHighestOccupiedRowInColumn(col);
         columnHeights.push(height);
       }
   
       // Calculate the average height
+      // reduce() an array to a single value with "sum" being the accumulator and "height" current value and initial sum  set to 0 
       const totalHeight = columnHeights.reduce((sum, height) => sum + height, 0);
-      const averageHeight = totalHeight / grid.columns;
+      const averageHeight = totalHeight / grid.columnsNb;
   
       // Calculate the height score based on the average height
-      const maxHeight = grid.rows;
-      const heightScore = 1 - averageHeight / maxHeight;
+      const maxHeight = grid.rowsNb;
+      const heightScore = averageHeight / maxHeight;
   
       return heightScore;
     }
   
-    // Calculate the holes score
-    calculateHolesScore(grid) {
+    // Calculate the holes score. 0 being the worst and 1 the best
+    // If an empty cell is found below a filled cell (indicating a hole), the holesCount variable is incremented. 
+    calculateHolesScore(pGrid) {
       let holesCount = 0;
   
       // Iterate over each column and count the number of holes
-      for (let col = 0; col < grid.columns; col++) {
-        let holeFound = false;
-        for (let row = 0; row < grid.rows; row++) {
-          if (grid.isEmptyCell(row, col) && !holeFound) {
-            holeFound = true;
-          } else if (grid.isOccupiedCell(row, col) && holeFound) {
+      for (let col = 0; col < pGrid.columnsNb; col++) {
+        let topCellFound = false;
+        for (let row = 0; row < pGrid.rowsNb; row++) {
+          if (!pGrid.isCellEmpty(row, col) && !topCellFound) {
+            topCellFound = true;
+          } else if (pGrid.isCellEmpty(row, col) && topCellFound) {
             holesCount++;
           }
         }
       }
   
-      return holesCount;
+      let score = holesCount / pGrid.rowsNb * pGrid.columnsNb;
+      return score;
     }
   }
   

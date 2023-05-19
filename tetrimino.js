@@ -65,6 +65,29 @@ class Tetrimino {
     this.timeCounter = 0;
   }
 
+  // Clone a tetrimino and its shapes
+  // Shapes remains a shared reference 
+  clone() {
+    const clone = new Tetrimino(
+      this.grid,
+      this.tetriminoQueue,
+      this.eventBus,
+      this.playerID,
+      this.speed,
+      this.position
+    );
+    
+    clone.timeCounter = this.timeCounter;
+    clone.shapes = this.shapes;
+    
+    // Clone active shape
+    // "JSON.stringify(this.shape)" converts object into a JSON string 
+    // JSON.parse() convert the JSON string back into a JavaScript object
+    clone.shape = JSON.parse(JSON.stringify(this.shape));
+    
+    return clone;
+  }
+
   // Update active tetrimino position every pFrameBetweenUpdate frames
   updatePosition(pFrameBetweenUpdate) {
     this.timeCounter += this.speed;
