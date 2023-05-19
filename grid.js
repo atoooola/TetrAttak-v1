@@ -22,8 +22,14 @@ class Grid {
     }
   }
 
+  isCellEmpty(pRow, pCol) {
+    // Check if the specified cell at (row, col) is empty
+    // Return true if the cell value is equal to cEmptyPos, indicating an empty cell
+    return this.cells[pRow][pCol] === cEmptyPos;
+  }
+    
   isLineEmpty(row) {
-    return this.cells[row].every((cell) => cell === 0);
+    return this.cells[row].every((cell) => cell === cEmptyPos);
   }
 
   // raise grid by several lines following another player attack
@@ -71,20 +77,34 @@ class Grid {
   }
 
   // Check for completed lines, remove them and shift the remaining lines down
-  // async keyword allows us to use the "await" to create a delay before removing a completed line from the grid. 
-  // This delay willbe used to highlight the completed lines before removing them
-  // Using async and await in this function allows us to create a delay without blocking the rest of the code
- async removeCompletedLines() {
+  // return the  number of lines deleted between 0 and 4
+  removeCompletedLines() {
     let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
+  
+    for (let row = this.rowsNb - 1; row >= 0; ) {
+      if (this.isLineComplete(row) == true) {
+        this.removeLine(row);
+        //do not decrease row because .removeline shift up
+        linesToBeCleared++;
+      }
+      else { row--; }
+    }
+    if ( linesToBeCleared > 0) {
+        // Update score calculation & metrics
+        this.eventBus.emit( cEventLinesCleared, this.playerID, linesToBeCleared );   
+    }
+    return linesToBeCleared;
+  }
+
+  async removeCompletedLinesAndDisplayBlink(pDisplay = true) {
+    let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
+    // If the code is already waiting, return immediately
+    if (this.isWaiting == true && pDisplay == true) {
+      return linesToBeCleared;
+    }
 
     //for (let i = 0; i < this.rowsNb; i++) {
     for (let row = this.rowsNb - 1; row >= 0; row-- ) {
-
-      // If the code is already waiting, return immediately
-      if (this.isWaiting) {
-        return;
-      }
-
       // Highlight all the rows completed and count the nb
       if (this.isLineComplete(row) == true) {
         this.highlightLine(row);
@@ -97,19 +117,15 @@ class Grid {
     // emit an event so the score can be updated by player
     // then remove the completed lines
     if (linesToBeCleared > 0) {
-      this.isWaiting = true;                 // Prevent multiple execution & score calculation during the waiting delay
-      await this.delay(cRemovedLineDelay)  ; // Wait for 200 ms
-      this.isWaiting = false;                // Reset the flag, allowing the code to be executed again
-      for (let row = this.rowsNb - 1; row >= 0; ) {
-        if (this.isLineComplete(row) == true) {
-          this.removeLine(row);
-          //do not decrease row because .removeline shift up
-        }
-        else { row--; }
+      
+      if (pDisplay == true ) {
+        this.isWaiting = true;                 // Prevent multiple execution & score calculation during the waiting delay
+        await this.delay(cRemovedLineDelay)  ; // Wait for 200 ms
+        this.isWaiting = false;                // Reset the flag, allowing the code to be executed again
       }
-      // Update score calculation & metrics
-      this.eventBus.emit( cEventLinesCleared, this.playerID, linesToBeCleared );   
+      linesToBeCleared = this.removeCompletedLines();
     }
+    return linesToBeCleared;
   }
 
   // 
@@ -207,6 +223,21 @@ class Grid {
     }
 
     return clonedGrid;
+  }
+
+  // Return the index of the highest occupied row/line the column of the grid passed as parameter
+  // Return rowsNb + 1 if the row is empty
+  getHighestOccupiedRowInColumn(pCol) {
+    // Iterate from top (0 index) to bottom for the specified column
+    for (let row = 0; row < this.rowsNb; row++) {
+      // Check if the cell is occupied
+      if (this.cells[row][pCol] !== cEmptyPos) {
+        // Return the index of the first occupied cell found
+        return row;
+      }
+    }
+    // Return -1 if no occupied cell found in the column
+    return (this.rowsNb);
   }
 
   // Display the grid on the canvas

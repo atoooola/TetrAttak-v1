@@ -16,7 +16,10 @@
 // > Add color to tetromino for each shape falling & in next preview
 // > hold & release one piece
 // > Adapt grid size to screen size with minimum size 
-// > win booster as in tetrinet
+// > Display bottom shadow of falling tetrimino
+// > Display number of tetrimino placed
+// > Display time from beginning & piece per second stats
+// > Bonus for combo
 // > Menu to select number of players
 // > control menu to manage constants
 // > Consider speed of fall in each tetrimino score
@@ -146,10 +149,10 @@ function updateAndDisplay( pPlayerContext, pXOffset, pYOffset, pPlayerID) {
   // The # frame between each tetrimino move should depends on level
     
   if (!pPlayerContext.gameOver) {
-    pPlayerContext.tetrimino.updatePosition(cFrameRate, gActiveNbOfPlayers);
+    pPlayerContext.tetrimino.updatePosition(cFrameRate);
   }
   
-  pPlayerContext.grid.removeCompletedLines();
+  pPlayerContext.grid.removeCompletedLinesAndDisplayBlink();
   pPlayerContext.grid.display(pXOffset, pYOffset, pPlayerContext.cellSize);
   pPlayerContext.tetrimino.display(pXOffset, pYOffset, pPlayerContext.cellSize);
   
