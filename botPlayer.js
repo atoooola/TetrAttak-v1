@@ -70,7 +70,7 @@ class BotPlayer {
       const tetrimino = this.currentTetrimino.clone();
       tetrimino.rotate(rotation);
       // MoveHorizontally works with a vector application on current pos
-      tetrimino.moveHorizontaly(col-tetrimino.position.x);
+      tetrimino.moveHorizontally(col-tetrimino.position.x);
   
       // scoring factor 1 : number of completed lines, 4 best and 0 worse
       const completedLines = clonedGrid.removeCompletedLines();
@@ -90,7 +90,7 @@ class BotPlayer {
       const tetrimino = this.currentTetrimino;
       tetrimino.rotate(rotation);
       // MoveHorizontally works with a vector application on current pos
-      tetrimino.moveHorizontaly(col-tetrimino.position.x);
+      tetrimino.moveHorizontally(col-tetrimino.position.x);
   
       // Drop the tetrimino to its final position
       while (this.grid.isValidPosition(tetrimino, { x: tetrimino.position.x, y: tetrimino.position.y + 1 })) {

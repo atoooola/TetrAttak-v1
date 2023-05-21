@@ -11,7 +11,9 @@
 // > (done) Line(s) cleared blink a few moment on the screen before being removed
 // > (done) Improve text layout
 // > (done) Change levels and speed of fall
+// > (done) configure keys for each player (code conf, not menu)
 //          BasicBot > fix .tetrimino.rotation add parameter with the number of rotation
+// > bug    gameOver not detected as long as the drop key is pressed
 
 // > Add color to tetromino for each shape falling & in next preview
 // > hold & release one piece
@@ -24,7 +26,6 @@
 // > control menu to manage constants
 // > Consider speed of fall in each tetrimino score
 // > pause  
-// > configure keys
 // > Hall of fame with 10 best scores
 // > Host game on http server
 // > Host game on container on NAS
@@ -72,8 +73,9 @@ const cNextTetriminoZoomFactor  = 0.75;
 // Speed control
 const cRemovedLineDelay         = 200;      // Delay before removing the lines cleared in ms
 const cFrameRate                = 60;
-const cStartLevel               = 12;       // player starting level
+const cStartLevel               = 2;        // player starting level
 const cKeyRepeatThreshold       = 8;        // threesold for trigerring left-right key repeatition
+const cAccelerateDefaultSpeed   = 10;       // when presseing accelerate key, the default speed is level 10 (but can be more depending on active level)
 
 // Grid Cells values
 const cHighLightedCell          = 20;       // Cells to be highlightd before removed
@@ -88,6 +90,12 @@ let gPlayerContexts             = [];       // Store reference for each player c
 let gActiveNbOfPlayers          = cDefaultPlayersNb;        // Nb of active players
 let gLocalPlayers               = 2;        // #Local players with wide grid
 
+// player type
+const cLocalPlayer              = "local";
+const cBotPlayer                = "bot";
+const cNetworkPlayer            = "network";
+
+
 // holds player data and provides functions to update the score
 const cPointPerTetrimino        = 1;        // 10 points for each valid tetrimino placed
 const cPointPerLine             = 10;       // 100 points for the first line
@@ -95,12 +103,33 @@ const cEventLinesCleared        = "cEventLinesCleared";
 const cEventTetriminoAdded      = "cEventTetriminoAdded";
 const cEventGameOver            = "cEventGameOver";
 
+// Player 1 default keyboard setting
+const cP1InputSettings = {
+  left: 74, // Keycode for "j"
+  right: 76, // Keycode for "l"
+  rotateLeft: 75, // Keycode for "k"
+  rotateRight: 73, // Keycode for "i"  
+  drop: 32, // space
+  accelerate: 17 // CTRL
+};
+
+// Player 2 default keyboard setting
+const cP2iInputSettings = {
+  left: 97, // Keycode for numpad 1
+  right: 99, // Keycode for numpad 3
+  rotateLeft: 98, // Keycode for numpad 2
+  rotateRight: 101, // Keycode for numpad 5
+  drop: 40,      // down arrow
+  accelerate: 38 // up arrow
+};
 
 function setup() {
 
   // Setup canvas
   createCanvas(cWidth, cHeight);
   frameRate(cFrameRate);
+  let playerType = cLocalPlayer;                      // local player by default
+  let inputSettings = cP1InputSettings;               // Defauylt input setting for local players
 
   gActiveNbOfPlayers = cDefaultPlayersNb;             // -------------> Should be dynamic later
 
@@ -111,10 +140,19 @@ function setup() {
   // Setup players' grids, tetriminos, and contexts
   for (let i = 0; i < gActiveNbOfPlayers; i++) {
     let cellsize;
-    if ( i < gLocalPlayers) { cellSize = cCellSize}
-    else { cellSize = cCellSizeSmall }
+    if ( i < gLocalPlayers) { 
+      cellSize = cCellSize;
+      playerType = cLocalPlayer;
+      if (i==0) { inputSetting = cP1InputSettings; }
+      else if (i==1) { inputSetting = cP2iInputSettings; } 
+    }
+    else { 
+      cellSize = cCellSizeSmall 
+      playerType = cBotPlayer;
+      inputSettings = null;                           // no input settings 
+    }
     
-    const playerContext = new Player(cQueueIDPlayers[i], cTetriminoQueue, cEventBus, cStartLevel, cellSize);
+    const playerContext = new Player(cQueueIDPlayers[i], playerType, cTetriminoQueue, cEventBus, cStartLevel, cellSize, inputSetting);
     gPlayerContexts.push(playerContext);
   } 
 
@@ -128,95 +166,125 @@ function draw() {
   // Update and display the game for each player
   xOffset = 0;
   yOffset = cGridYOffset;
-  for (let i = 0; i < gActiveNbOfPlayers; i++) {
-    
-    if ( i == 1 ){
-      gPlayerContexts[1].bot.makeMove();
-    }
-    
-    updateAndDisplay(gPlayerContexts[i], xOffset, yOffset, i);
-    if ( i < gLocalPlayers ){ 
-      xOffset += 300; }
-    else { xOffset += 100;}
+  for (let i = 0; i < gPlayerContexts.length; i++) {
+    pPlayerContext = gPlayerContexts[i];
 
+    //updateAndDisplay(gPlayerContexts[i], xOffset, yOffset, i);
+    if (!pPlayerContext.gameOver) {
+      pPlayerContext.tetrimino.updatePosition(cFrameRate);
+
+      // Determine next move through input device or bot logic
+      if (i < gLocalPlayers) {
+        //      handleInput(gPlayerContexts[i],gPlayerContexts[1]);
+        handleInput(gPlayerContexts[i]);
+      } else if (gPlayerContexts[i].isBot == true) {
+        gPlayerContexts[i].bot.makeMove();
+      }
+    }
+
+    pPlayerContext.grid.removeCompletedLinesAndDisplayBlink();
+    pPlayerContext.grid.display(xOffset, yOffset, pPlayerContext.cellSize);
+    pPlayerContext.tetrimino.display(xOffset, yOffset, pPlayerContext.cellSize);
+
+    if (i < gLocalPlayers) {
+      pPlayerContext.displayScore(xOffset, yOffset, cTextSize);
+      pPlayerContext.displayNextTetriminos(
+        xOffset,
+        yOffset,
+        cNbNextTetriminoToDisplay,
+        cTextSize
+      );
+    }
+
+    // Update display offset
+    if (i < gLocalPlayers) {
+      xOffset += 300;
+    } else {
+      xOffset += 100;
+    }
   }
- 
-  // Handle user input
-  handleInput(gPlayerContexts[0],gPlayerContexts[1]);
+
+  // Handle local user input
+  //handleInput(gPlayerContexts[0],gPlayerContexts[1]);
 } 
 
-function updateAndDisplay( pPlayerContext, pXOffset, pYOffset, pPlayerID) {
+// function updateAndDisplay( pPlayerContext, pXOffset, pYOffset, pPlayerID) {
   // The # frame between each tetrimino move should depends on level
     
-  if (!pPlayerContext.gameOver) {
-    pPlayerContext.tetrimino.updatePosition(cFrameRate);
-  }
+//  if (!pPlayerContext.gameOver) {
+    //pPlayerContext.tetrimino.updatePosition(cFrameRate);
+  //}
   
-  pPlayerContext.grid.removeCompletedLinesAndDisplayBlink();
-  pPlayerContext.grid.display(pXOffset, pYOffset, pPlayerContext.cellSize);
-  pPlayerContext.tetrimino.display(pXOffset, pYOffset, pPlayerContext.cellSize);
+  //pPlayerContext.grid.removeCompletedLinesAndDisplayBlink();
+  //pPlayerContext.grid.display(pXOffset, pYOffset, pPlayerContext.cellSize);
+  //pPlayerContext.tetrimino.display(pXOffset, pYOffset, pPlayerContext.cellSize);
   
-  if (pPlayerID < gLocalPlayers) {
-    pPlayerContext.displayScore(pXOffset, pYOffset, cTextSize);
-    pPlayerContext.displayNextTetriminos(pXOffset, pYOffset, cNbNextTetriminoToDisplay, cTextSize);
-  }
-  
-}
+  //if (pPlayerID < gLocalPlayers) {
+//    pPlayerContext.displayScore(pXOffset, pYOffset, cTextSize);
+    //pPlayerContext.displayNextTetriminos(pXOffset, pYOffset, cNbNextTetriminoToDisplay, cTextSize);
+  //}
+//}
 
 //keyIsDown() checks if a specific key down and support continuous input when moving Tetrimino left, right, or down.
-function handleInput(pPlayerContext1, pPlayerContext2) {
+function handleInput(pPlayerContext) {
   // Increment the move delay counters
-  pPlayerContext1.keyMoveDelay++;
-  pPlayerContext2.keyMoveDelay++;
+  pPlayerContext.keyMoveDelay++;
 
-  // Handle inputs for player 1
-  if (pPlayerContext1.keyMoveDelay >= cKeyRepeatThreshold) {
-    if (keyIsDown(LEFT_ARROW)) {
-      pPlayerContext1.tetrimino.moveHorizontaly(-1);
-      pPlayerContext1.keyMoveDelay = 0;
-    } else if (keyIsDown(RIGHT_ARROW)) {
-      pPlayerContext1.tetrimino.moveHorizontaly(1);
-      pPlayerContext1.keyMoveDelay = 0;
+  // Check if at least one key is down
+  // avoid consuming the keyMoveDelay even if no key is pressed
+  if (
+    keyIsDown(pPlayerContext.inputSettings.left) ||
+    keyIsDown(pPlayerContext.inputSettings.right) ||
+    keyIsDown(pPlayerContext.inputSettings.rotateRight) ||
+    keyIsDown(pPlayerContext.inputSettings.rotateLeft) ||
+    keyIsDown(pPlayerContext.inputSettings.drop) ||
+    keyIsDown(pPlayerContext.inputSettings.accelerate)
+  ) {
+    // Handle inputs for the player
+    if (pPlayerContext.keyMoveDelay >= cKeyRepeatThreshold) {
+      pPlayerContext.keyMoveDelay = 0;
+
+      if (keyIsDown(pPlayerContext.inputSettings.left)) {
+        pPlayerContext.tetrimino.moveHorizontally(-1);
+      } else if (keyIsDown(pPlayerContext.inputSettings.right)) {
+        pPlayerContext.tetrimino.moveHorizontally(1);
+      } else if (keyIsDown(pPlayerContext.inputSettings.rotateRight)) {
+        pPlayerContext.tetrimino.rotate(1);
+      } else if (keyIsDown(pPlayerContext.inputSettings.rotateLeft)) {
+        pPlayerContext.tetrimino.rotate(3);
+      } else if (keyIsDown(pPlayerContext.inputSettings.drop)) {
+        pPlayerContext.tetrimino.drop();
+      } else if (keyIsDown(pPlayerContext.inputSettings.accelerate)) {
+        pPlayerContext.tetrimino.speed = Math.max(
+          cAccelerateDefaultSpeed,
+          pPlayerContext.gamelevel
+        );
+      }
     }
   }
 
-  if (keyIsDown(DOWN_ARROW)) {
-    pPlayerContext1.tetrimino.speed = 10;
-  } else {
-    pPlayerContext1.tetrimino.speed = pPlayerContext1.gamelevel;
+  if (pPlayerContext.keyMoveDelay >= cKeyRepeatThreshold) {
+    // acceleration stop if the accelerate key is not maintained down
+    pPlayerContext.tetrimino.speed = pPlayerContext.gamelevel;
   }
 
-  // Handle inputs for player 2
-  if (pPlayerContext2.keyMoveDelay >= cKeyRepeatThreshold) {
-    if (keyIsDown(97)) { // numpad '1' as left
-      pPlayerContext2.tetrimino.moveHorizontaly(-1);
-      pPlayerContext2.keyMoveDelay = 0;
-    } else if (keyIsDown(99)) { //numpad '3' as right
-      pPlayerContext2.tetrimino.moveHorizontaly(+1);
-      pPlayerContext2.keyMoveDelay = 0;
-    }
-  }
 
-  if (keyIsDown(98)) { // numpas '2' as down
-    pPlayerContext2.tetrimino.speed = 10;
-  } else {
-    pPlayerContext2.tetrimino.speed = pPlayerContext2.gamelevel;
-  }
 }
+
 
 //keyPressed() is a built-in p5.js function only called once to avoid continuous rotation
-function keyPressed() {
+//function keyPressed() {
   // Rotate tetrimino for player 1
-  if (keyCode === UP_ARROW) {
-    gPlayerContexts[0].tetrimino.rotate();
-  } else if (keyCode === 32) { // drop with Space bar
-    gPlayerContexts[0].tetrimino.drop();
-  }
+//  if (keyCode === UP_ARROW) {
+    //gPlayerContexts[0].tetrimino.rotate();
+  //} else if (keyCode === 32) { // drop with Space bar
+//    gPlayerContexts[0].tetrimino.drop();
+//  }
 
   // Rotate tetrimino for player 2
-  if (keyCode === 101) { // numpad '5'/enter as UP
-    gPlayerContexts[1].tetrimino.rotate();
-  } else if (keyCode === 96) { // num '0'/enter as Space bar
-    gPlayerContexts[1].tetrimino.drop();
-  }
-}
+  ////if (keyCode === 101) { // numpad '5'/enter as UP
+//    gPlayerContexts[1].tetrimino.rotate();
+//  } else if (keyCode === 96) { // num '0'/enter as Space bar
+    //gPlayerContexts[1].tetrimino.drop();
+  //}
+//}

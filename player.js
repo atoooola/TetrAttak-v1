@@ -1,6 +1,6 @@
 //class Player extends Grid {
 class Player {
-  constructor(pPlayerID, pTetriminoQueue, pEventBus, pStartLevel, pCellSize) {
+  constructor(pPlayerID, pPlayerType, pTetriminoQueue, pEventBus, pStartLevel, pCellSize, pInputSettings) {
     //super();   
     this.playerID = pPlayerID;
     this.tetriminoQueue = pTetriminoQueue;
@@ -9,12 +9,16 @@ class Player {
     this.nbLinesCleared = 0;
     this.playerScore = 0;
     this.gameOver = false;
-    this.keyMoveDelay = 8;
+    this.keyMoveDelay = 8;                                       // #frames count before considering next key input (to control auto-repeat). 
     this.cellSize = pCellSize;
     this.grid = new Grid(cNbRows, cNbColumns, pCellSize, pPlayerID, pEventBus);
     this.tetrimino = new Tetrimino(this.grid, pTetriminoQueue, pEventBus, pPlayerID, this.tetriminoQueue.getNext(this.playerID), this.gamelevel); 
+    this.playerType = pPlayerType;                               // player type between Bot, Local & network
     this.bot = new BotPlayer(this.grid, this.tetrimino);         // Store tetris bot context
 
+    // Input settings
+    this.inputSettings = pInputSettings;
+    
     //setup event handlers
     this.eventBus.subscribe(cEventLinesCleared, this.eventLinesCleared.bind(this));
     this.eventBus.subscribe(cEventTetriminoAdded, this.eventTetriminoAdded.bind(this));

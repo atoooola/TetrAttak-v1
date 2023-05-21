@@ -126,7 +126,7 @@ class Tetrimino {
   }
 
   // Move horizontaly from pXVector (typically -1 or +1) 
-  moveHorizontaly(pXVector) {
+  moveHorizontally(pXVector) {
     let newPosition = createVector(
       this.position.x + pXVector,
       this.position.y
