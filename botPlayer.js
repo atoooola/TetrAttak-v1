@@ -7,7 +7,11 @@ class BotPlayer {
   
     // Make the bot's move
     makeMove() {
+
+
+
       const possibleMoves = this.getPossibleMoves();
+      // Randomly select move between all best move with the same score
       const bestMove = this.getBestMove(possibleMoves);
   
       // Execute the best move
@@ -67,10 +71,13 @@ class BotPlayer {
       const { rotation, col } = move;
       const clonedGrid = this.grid.clone();
       //const tetrimino = clonedGrid.getCurrentTetrimino();
-      const tetrimino = this.currentTetrimino.clone();
-      tetrimino.rotate(rotation);
+      const clonedTetrimino = this.currentTetrimino.clone();
+      clonedTetrimino.grid = clonedGrid;
+      clonedTetrimino.rotate(rotation);
       // MoveHorizontally works with a vector application on current pos
-      tetrimino.moveHorizontally(col-tetrimino.position.x);
+      clonedTetrimino.moveHorizontally(col-clonedTetrimino.position.x);
+      // Drop tetrimino to evaluate impact on this position
+      clonedTetrimino.drop();
   
       // scoring factor 1 : number of completed lines, 4 best and 0 worse
       const completedLines = clonedGrid.removeCompletedLines();
@@ -93,12 +100,12 @@ class BotPlayer {
       tetrimino.moveHorizontally(col-tetrimino.position.x);
   
       // Drop the tetrimino to its final position
-      while (this.grid.isValidPosition(tetrimino, { x: tetrimino.position.x, y: tetrimino.position.y + 1 })) {
-        tetrimino.moveDown();
-      }
+      //while (this.grid.isValidPosition(tetrimino, { x: tetrimino.position.x, y: tetrimino.position.y + 1 })) {
+      //  tetrimino.moveDown();
+      //}
   
       // Place the tetrimino on the grid
-      this.grid.placeTetrimino(tetrimino);
+      //this.grid.placeTetrimino(tetrimino);
     }
   
     // Calculate the height score between 0 and 1, 1 being the best

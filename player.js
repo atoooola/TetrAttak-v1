@@ -106,8 +106,6 @@ class Player {
   }
 
   displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize) {
-
-
     // Display Next 
     textStyle(NORMAL);
     textSize(pTextSize * 0.8);

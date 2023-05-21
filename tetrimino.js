@@ -13,7 +13,7 @@ class Tetrimino {
     this.playerID = pPlayerID;
     this.speed = pPlayerLevel;
     this.position;
-    this.timeCounter;
+    this.timeCounter;           // Time counter controlling tetrimino fall to the next row
     this.shape = [];
     this.shapes = [
       // I
@@ -61,12 +61,20 @@ class Tetrimino {
     this.shape = this.shapes[pShapeID];
     //this.shape = this.shapes[floor(random(this.shapes.length))];
     this.position = createVector(floor(this.grid.columnsNb / 2) - 1, 0);
-    //this.speed = 1;
     this.timeCounter = 0;
   }
 
+  // Check if tetrimino is in end-game situation
+  isEndGameTetriminoPosition() {
+    // check end of game situation where new tetrimino is invalid
+    if ( !this.grid.isValidPosition(this.shape,this.position))
+     { this.eventBus.emit(cEventGameOver, this.playerID);
+       return true;
+     } else { return false }
+  }
+
   // Clone a tetrimino and its shapes
-  // Shapes remains a shared reference 
+  // Shapes remains a shared reference
   clone() {
     const clone = new Tetrimino(
       this.grid,
@@ -76,15 +84,15 @@ class Tetrimino {
       this.speed,
       this.position
     );
-    
+
     clone.timeCounter = this.timeCounter;
     clone.shapes = this.shapes;
-    
+
     // Clone active shape
-    // "JSON.stringify(this.shape)" converts object into a JSON string 
+    // "JSON.stringify(this.shape)" converts object into a JSON string
     // JSON.parse() convert the JSON string back into a JavaScript object
     clone.shape = JSON.parse(JSON.stringify(this.shape));
-    
+
     return clone;
   }
 
@@ -92,7 +100,7 @@ class Tetrimino {
   updatePosition(pFrameBetweenUpdate) {
     this.timeCounter += this.speed;
 
-    // If the time/frame interval have been passed
+    // If the time/frame interval have been passed then move the shape one line down
     if (this.timeCounter >= pFrameBetweenUpdate) {
       if (
         this.grid.isValidPosition(
@@ -107,46 +115,11 @@ class Tetrimino {
         // Add to shape to the grid then generate a new tetrimino on the top
         this.grid.addTetriminoToGrid(this);
         this.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
-
-        // Emit event for updating score
-        this.eventBus.emit(cEventTetriminoAdded, this.playerID);
-
-        // check end of game situation where new tetrimino is invalid
-        if (
-          !this.grid.isValidPosition(
-            this.shape,
-            createVector(this.position.x, this.position.y)
-          )
-        ) {
-          this.eventBus.emit(cEventGameOver, this.playerID);
-        }
+        this.eventBus.emit(cEventTetriminoAdded, this.playerID); // Emit event for updating score       
+        this.isEndGameTetriminoPosition(); // check end of game situation where new tetrimino is invalid
       }
       this.timeCounter = 0;
     }
-  }
-
-  // Move horizontaly from pXVector (typically -1 or +1) 
-  moveHorizontally(pXVector) {
-    let newPosition = createVector(
-      this.position.x + pXVector,
-      this.position.y
-    );
-    if (this.grid.isValidPosition(this.shape, newPosition)) {
-      this.position = newPosition;
-    }
-  }
-
-  rotate(pRotationsNb = 1) {
-
-    for (let i = 0; i < pRotationsNb; i++) {
-      const newShape = this.transpose(this.shape, true);
-      if (this.grid.isValidPosition(newShape, this.position)) {
-        this.shape = newShape;
-      } else {
-        return false;
-      }
-    }
-    return true;
   }
 
   // move the Tetrimino down as long as it has a valid position.
@@ -162,9 +135,31 @@ class Tetrimino {
     }
     this.grid.addTetriminoToGrid(this);
     this.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
-    this.eventBus.emit(cEventTetriminoAdded, this.playerID);
+    this.eventBus.emit(cEventTetriminoAdded, this.playerID); // Emit event for updating score       
+    this.isEndGameTetriminoPosition(); // check end of game situation where new tetrimino is invalid
   }
 
+  // Move horizontaly from pXVector (typically -1 or +1)
+  moveHorizontally(pXVector) {
+    let newPosition = createVector(this.position.x + pXVector, this.position.y);
+    if (this.grid.isValidPosition(this.shape, newPosition)) {
+      this.position = newPosition;
+    }
+  }
+
+  rotate(pRotationsNb = 1) {
+    for (let i = 0; i < pRotationsNb; i++) {
+      const newShape = this.transpose(this.shape, true);
+      if (this.grid.isValidPosition(newShape, this.position)) {
+        this.shape = newShape;
+      } else {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // Transpose a matrixonce  in clockwise direction
   transpose(pMatrix, pClockwise = true) {
     const rows = pMatrix.length;
     const cols = pMatrix[0].length;
