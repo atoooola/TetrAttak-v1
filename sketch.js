@@ -90,7 +90,7 @@ const cWhiteColor               = 255;      // white color
 const cMediumGrey               = 128;      // Medium Grey color
 
 // Player accounts
-const cDefaultPlayersNb         = 4;
+const cDefaultPlayersNb         = 2;
 let gPlayerContexts             = [];       // Store reference for each player context objetc
 let gActiveNbOfPlayers          = cDefaultPlayersNb;        // Nb of active players
 let gLocalPlayers               = 2;        // #Local players with wide grid
@@ -156,8 +156,8 @@ function setup() {
     } else if (i == 1) {
       cellSize = cCellSize;
       inputSettings = cP2iInputSettings;
-//      playerType = cLocalBotPlayer;
-      playerType = cLocalPlayer;
+      playerType = cLocalBotPlayer;
+//      playerType = cLocalPlayer;
 
     } else {
       cellSize = cCellSizeSmall;

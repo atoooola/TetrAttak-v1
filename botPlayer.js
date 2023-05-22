@@ -4,7 +4,7 @@ class BotPlayer {
     this.grid = pGrid;
     this.currentTetrimino = pCurrentTetrimino;
     this.onGoingMove = false; // By default no move have started
-    this.onGoingMoveVector = { rotation, col }; // Move vector
+    this.onGoingMoveVector = { rotation:0, col:0 }; // Move vector
   }
 
   // Make the bot move
@@ -53,14 +53,15 @@ class BotPlayer {
     return bestMove;
   }
 
-  // Execute the best move on the grid
+  // Execute the best move on the grid one step per screen refresh cycle
   executeMove(pMoveVector) {
     const { rotation, col } = pMoveVector;
     const tetrimino = this.currentTetrimino;
     let moveExecutionError = false;
 
+    // Execute the first rotation step if any rotation needed
     if (rotation > 0) {
-      if (tetrimino.rotate(rotation)) {
+      if (tetrimino.rotate(1)) {
         pMoveVector.rotation--;
       } else {
         // the previous rotation cannot be executed. stop rotating anymore
@@ -73,7 +74,7 @@ class BotPlayer {
     if (Math.abs(horizontalMove) > 0) {
       // if the tetrimino need to move horizontally
       // shift right or left from one unit max
-      step = horizontalMove / math.abs(horizontalMove);
+      let step = horizontalMove / Math.abs(horizontalMove);
       if (tetrimino.moveHorizontally(step) == false) {
         // if the steptetrimino cannot be shift, stop shifting
         pMoveVector.col = 0;
@@ -88,7 +89,7 @@ class BotPlayer {
     }
 
     // When the tetrimino is at the right position Accelerateits  fall
-    if (pMoveVector.col == 0 && pMoveVector.rotation == 0) {
+    if (tetrimino.position.x == col && pMoveVector.rotation == 0) {
       // when the tetrimino is at the right position
       this.currentTetrimino.speed = cAccelerateDefaultSpeed;
     }
@@ -100,13 +101,12 @@ class BotPlayer {
   isValidMove(move) {
     // Simulate the move and check if it's valid on the current grid
     const { rotation, col } = move;
-    //const tetrimino = this.grid.getCurrentTetrimino();
-    const position = { x: col, y: this.currentTetrimino.position.y };
-    const tetrimino = this.currentTetrimino;
-    const isValidMove = tetrimino.rotate(rotation);
-    //const position = { x: col, y: this.grid.currentTetriminoPosition.y };
-
-    return isValidMove;
+    if (this.currentTetrimino.rotate(rotation)) {
+      if (this.currentTetrimino.moveHorizontally(col-this.currentTetrimino.position.x)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   // Evaluate a move by assigning a score
