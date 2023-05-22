@@ -140,14 +140,18 @@ class Tetrimino {
   }
 
   // Move horizontaly from pXVector (typically -1 or +1)
+  // return "false" if the move cannot be executed
   moveHorizontally(pXVector) {
     let newPosition = createVector(this.position.x + pXVector, this.position.y);
     if (this.grid.isValidPosition(this.shape, newPosition)) {
       this.position = newPosition;
-    }
+      return true;
+    } else { return false; }
   }
 
-  rotate(pRotationsNb = 1) {
+  // Rotate a tetrimino pRotationsNb times
+  // return "false" if the rotation 
+   rotate(pRotationsNb = 1) {
     for (let i = 0; i < pRotationsNb; i++) {
       const newShape = this.transpose(this.shape, true);
       if (this.grid.isValidPosition(newShape, this.position)) {
