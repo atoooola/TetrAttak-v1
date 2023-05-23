@@ -4,31 +4,43 @@ class BotPlayer {
     this.grid = pGrid;
     this.currentTetrimino = pCurrentTetrimino;
     this.onGoingMove = false; // By default no move have started
-    this.onGoingMoveVector = { rotation:0, col:0 }; // Move vector
+    this.onGoingMoveVector = { rotation:0, col:0, moveScore:0 }; // Move vector
   }
 
   // Make the bot move
   makeMove() {
+        
     if (this.onGoingMove == false) {
+      // Start processing a new movement
+      this.onGoingMove = true;      
       const possibleMoves = this.getPossibleMoves();
-
       // Randomly select move between all best move with the same score
       this.onGoingMoveVector = this.getBestMove(possibleMoves);
     }
 
     // Start executing the move
     this.executeMove(this.onGoingMoveVector);
+
+    // When the tetrimino is well oriented and reach its maximum down position, start a new move
+    if ( this.onGoingMoveVector.col == this.currentTetrimino.position.x && 
+         this.onGoingMoveVector.rotation == 0 &&
+         !this.grid.isValidPosition( this.currentTetrimino.shape, createVector(this.currentTetrimino.position.x, this.currentTetrimino.position.y + 1))) {
+      this.onGoingMove = false;        
+    }
+    
   }
 
-  // Get all possible moves
+  // Get all possible moves and score them
   getPossibleMoves() {
     const moves = [];
-
+    let moveScore = 0;
+  
     // Iterate over all possible rotations and positions
-    for (let rotation = 0; rotation <= 4; rotation++) {
+    for (let rotation = 0; rotation < 4; rotation++) {
       for (let col = 0; col < this.grid.columnsNb; col++) {
-        const move = { rotation, col };
+        let move = { rotation, col, moveScore };
         if (this.isValidMove(move)) {
+          moveScore = this.evaluateMove(move);
           moves.push(move);
         }
       }
@@ -36,22 +48,30 @@ class BotPlayer {
     return moves;
   }
 
-  // Get the best move based on a simple scoring algorithm
-  getBestMove(pMoves) {
-    let bestScore = -Infinity;
-    let bestMove = null;
-
-    // Evaluate each move and select the one with the highest score
-    for (const move of pMoves) {
-      const score = this.evaluateMove(move);
-      if (score > bestScore) {
-        bestScore = score;
-        bestMove = move;
-      }
+// Get the best move based on a simple scoring algorithm
+// If there are several equal best moves, randomly select one
+getBestMove(pMoves) {
+  let bestScore = -Infinity;
+  let bestMoves = [];
+  
+  // Evaluate each move and find the best score
+  for (const move of pMoves) {
+    
+    if (move.moveScore > bestScore) {
+      bestScore = move.moveScore;
+      bestMoves = [move]; // Start with a new array containing only the current move
+    } else if (move.moveScore === bestScore) {
+      bestMoves.push(move); // Add the move to the array of best moves with equal scores
     }
-
-    return bestMove;
   }
+
+  // Randomly select one move from the best moves array
+  //const randomIndex = Math.floor(Math.random() * bestMoves.length);
+  const randomIndex = 0;
+  const selectedMove = bestMoves[randomIndex];
+
+  return selectedMove;
+}
 
   // Execute the best move on the grid one step per screen refresh cycle
   executeMove(pMoveVector) {
@@ -79,7 +99,7 @@ class BotPlayer {
         // if the steptetrimino cannot be shift, stop shifting
         pMoveVector.col = 0;
         moveExecutionError = true;
-      }
+      } else { pMoveVector.col = tetrimino.position.x; } //keep new position
     }
 
     if (moveExecutionError == true) {
@@ -88,7 +108,7 @@ class BotPlayer {
       return false;
     }
 
-    // When the tetrimino is at the right position Accelerateits  fall
+    // When the tetrimino is at the right position Accelerate its fall
     if (tetrimino.position.x == col && pMoveVector.rotation == 0) {
       // when the tetrimino is at the right position
       this.currentTetrimino.speed = cAccelerateDefaultSpeed;
@@ -97,12 +117,13 @@ class BotPlayer {
     return true;
   }
 
-  // Check if a move is valid
+  // Simulate the move and check if it's valid on the current grid
   isValidMove(move) {
-    // Simulate the move and check if it's valid on the current grid
-    const { rotation, col } = move;
-    if (this.currentTetrimino.rotate(rotation)) {
-      if (this.currentTetrimino.moveHorizontally(col-this.currentTetrimino.position.x)) {
+    const { rotation, col, score } = move;
+    const clonedTetrimino = this.currentTetrimino.clone();
+
+    if (clonedTetrimino.rotate(rotation)) {
+      if (clonedTetrimino.moveHorizontally(col-clonedTetrimino.position.x)) {
         return true;
       }
     }
@@ -110,9 +131,9 @@ class BotPlayer {
   }
 
   // Evaluate a move by assigning a score
-  evaluateMove(move) {
+  evaluateMove(pMove) {
     // Simulate the move on a copy of the grid and calculate a score based on various factors
-    const { rotation, col } = move;
+    const { rotation, col, score } = pMove;
     const clonedGrid = this.grid.clone();
     //const tetrimino = clonedGrid.getCurrentTetrimino();
     const clonedTetrimino = this.currentTetrimino.clone();
@@ -131,49 +152,45 @@ class BotPlayer {
     const holesScore = this.calculateHolesScore(clonedGrid);
 
     // Calculate the overall score based on the factors and their respective weights
-    const score = completedLines + heightScore * 10 + holesScore * 10;
-    return score;
+    pMove.moveScore = completedLines + heightScore * 10 + holesScore * 10;
+        
+    return pMove.moveScore;
   }
 
-  // Calculate the height score between 0 and 1, 1 being the best
-  calculateHeightScore(grid) {
-    // Calculate the sum of column heights
-    const columnHeights = [];
-    for (let col = 0; col < grid.columnsNb; col++) {
-      const height = grid.getHighestOccupiedRowInColumn(col);
-      columnHeights.push(height);
-    }
-
-    // Calculate the average height
-    // reduce() an array to a single value with "sum" being the accumulator and "height" current value and initial sum  set to 0
-    const totalHeight = columnHeights.reduce((sum, height) => sum + height, 0);
-    const averageHeight = totalHeight / grid.columnsNb;
-
-    // Calculate the height score based on the average height
-    const maxHeight = grid.rowsNb;
-    const heightScore = averageHeight / maxHeight;
-
-    return heightScore;
+// Calculate the height score between 0 and 1, 1 being the best
+calculateHeightScore(pClonedGrid) {
+  // Calculate the lowest height among all columns
+  // The lowest the tetrimino assembly the best
+  let minHeight = pClonedGrid.rowsNb;
+  for (let col = 0; col < pClonedGrid.columnsNb; col++) {
+    const height = pClonedGrid.getHighestOccupiedRowInColumn(col);
+    minHeight = Math.min(minHeight, height);
   }
+
+  // Calculate the height score based on the maximum height
+  const heightScore = minHeight / pClonedGrid.rowsNb;
+
+  return heightScore;
+}
 
   // Calculate the holes score. 0 being the worst and 1 the best
   // If an empty cell is found below a filled cell (indicating a hole), the holesCount variable is incremented.
-  calculateHolesScore(pGrid) {
+  calculateHolesScore(pClonedGrid) {
     let holesCount = 0;
 
     // Iterate over each column and count the number of holes
-    for (let col = 0; col < pGrid.columnsNb; col++) {
+    for (let col = 0; col < pClonedGrid.columnsNb; col++) {
       let topCellFound = false;
-      for (let row = 0; row < pGrid.rowsNb; row++) {
-        if (!pGrid.isCellEmpty(row, col) && !topCellFound) {
+      for (let row = 0; row < pClonedGrid.rowsNb; row++) {
+        if (!pClonedGrid.isCellEmpty(row, col) && !topCellFound) {
           topCellFound = true;
-        } else if (pGrid.isCellEmpty(row, col) && topCellFound) {
+        } else if (pClonedGrid.isCellEmpty(row, col) && topCellFound) {
           holesCount++;
         }
       }
     }
 
-    let score = (holesCount / pGrid.rowsNb) * pGrid.columnsNb;
+    let score = 1 - ( holesCount / ( pClonedGrid.rowsNb * pClonedGrid.columnsNb));
     return score;
   }
 }
