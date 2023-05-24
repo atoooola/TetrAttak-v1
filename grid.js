@@ -2,7 +2,7 @@ class Grid {
   //Manage of grid of pNbRows and pNbColumns with each cell of pCellSize pixels
   //Start level is setup at the beginning
   //Level will impact tetrimino speed
-  constructor(pNbRows, pNbColumns, pCellSize, pPlayerID, pEventbus) {
+  constructor(pNbRows, pNbColumns, pCellSize, pPlayerID, pEventbus, pSimulationMode = false) {
     this.rowsNb = pNbRows;
     this.columnsNb = pNbColumns;
     this.cellSize = pCellSize;
@@ -11,6 +11,7 @@ class Grid {
     this.cells = [];                // Array containing grid cells
     this.eventBus = pEventbus;
     this.isWaiting = false;         // prevent code to be executed several time while waiting async delay
+    this.simulationMode = pSimulationMode;  // Simulation mode enable to bloc event management when simulating bot move
 
     // Setup an array of arrays with this.rowsNb  rows and this.columnsNb  columns.
     // initialized each cell with the value cEmptyPos
@@ -89,7 +90,8 @@ class Grid {
       }
       else { row--; }
     }
-    if ( linesToBeCleared > 0) {
+    if ( linesToBeCleared && this.simulationMode==false) { 
+        // if not in simulation mode and more than a line have been cleared
         // Update score calculation & metrics
         this.eventBus.emit( cEventLinesCleared, this.playerID, linesToBeCleared );   
     }
@@ -208,7 +210,7 @@ class Grid {
 
   // creates a new instance of the Grid class with the same properties as the original grid
   // usefull for the PlayerBot that need a copy of the grid to simulate moves
-    clone() {
+  clone() {
     const clonedGrid = new Grid(
       this.rowsNb,
       this.columnsNb,

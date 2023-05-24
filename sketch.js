@@ -13,10 +13,16 @@
 // > (done) Change levels and speed of fall
 // > (done) configure keys for each player (code conf, not menu)
 //          BasicBot >  
-//                drop piece before score calculation, 
-//                avoid player score updatewhen simulating moves
-//                random select best move if several moves have the same score
-//                decompose move execution considering move delay/speed
+//   (done) BasicBot > drop piece before score calculation, 
+//   (done) BasicBot > avoid player score updatewhen simulating moves
+//          BasicBot > random select best move if several moves have the same score
+//   (done) BasicBot > decompose move execution considering move delay/speed
+//          BasicBot > implement gravity instead of lowest column
+//          BasicBot > implement malus if canyon and no bar in the next three pieces
+//          BasicBot > implement different weigthing after passing 66% of the hight
+//          BasicBot > bug / a line is scored even if there should not be...
+//          AdvancedBot considering n next moves
+
 // > (done) bug gameOver not detected as long as the drop key is pressed                     
  
 // > Add color to tetromino for each shape falling & in next preview

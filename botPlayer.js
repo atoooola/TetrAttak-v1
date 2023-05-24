@@ -20,13 +20,6 @@ class BotPlayer {
 
     // Start executing the move
     this.executeMove(this.onGoingMoveVector);
-
-    // When the tetrimino is well oriented and reach its maximum down position, start a new move
-    if ( this.onGoingMoveVector.col == this.currentTetrimino.position.x && 
-         this.onGoingMoveVector.rotation == 0 &&
-         !this.grid.isValidPosition( this.currentTetrimino.shape, createVector(this.currentTetrimino.position.x, this.currentTetrimino.position.y + 1))) {
-      this.onGoingMove = false;        
-    }
     
   }
 
@@ -77,6 +70,18 @@ getBestMove(pMoves) {
   const randomIndex = 0;
   const selectedMove = bestMoves[randomIndex];
 
+  // Current shape to be evaluated
+  if (cScoringDebug) {
+    console.log(
+        "EVAL_BEST_MOVE:",  
+        "sco:", Number(selectedMove.moveScore).toFixed(1).toString().padStart(2, '0'),
+        "rot:", selectedMove.rotation.toString().padStart(2, '0'),
+        "col:", selectedMove.col.toString().padStart(2, '0'),
+      );
+
+  } 
+
+
   return selectedMove;
 }
 
@@ -106,7 +111,8 @@ getBestMove(pMoves) {
         // if the steptetrimino cannot be shift, stop shifting
         pMoveVector.col = 0;
         moveExecutionError = true;
-      } else { pMoveVector.col = tetrimino.position.x; } //keep new position
+      } else { //pMoveVector.col = tetrimino.position.x;  //keep new position
+      } 
     }
 
     if (moveExecutionError == true) {
@@ -128,6 +134,7 @@ getBestMove(pMoves) {
   isValidMove(move) {
     const { rotation, col, score } = move;
     const clonedTetrimino = this.currentTetrimino.clone();
+    clonedTetrimino.simulationMode = true;      // block event generation (score, attack...)
 
     if (clonedTetrimino.rotate(rotation)) {
       if (clonedTetrimino.moveHorizontally(col-clonedTetrimino.position.x)) {
@@ -139,17 +146,20 @@ getBestMove(pMoves) {
 
   // Evaluate a move by assigning a score
   evaluateMove(pMove) {
+
     // Simulate the move on a copy of the grid and calculate a score based on various factors
     const { rotation, col, score } = pMove;
     const clonedGrid = this.grid.clone();
-    //const tetrimino = clonedGrid.getCurrentTetrimino();
+    clonedGrid.simulationMode = true;           // block event generation (score, attack...)
+
+    // Drop tetrino to the end position to be eble to evaluate the position
     const clonedTetrimino = this.currentTetrimino.clone();
+    clonedTetrimino.simulationMode = true;      // block event generation (score, attack...)
     clonedTetrimino.grid = clonedGrid;
     clonedTetrimino.rotate(rotation);
     // MoveHorizontally works with a vector application on current pos
     clonedTetrimino.moveHorizontally(col - clonedTetrimino.position.x);
-    // Drop tetrimino to evaluate impact on this position
-    clonedTetrimino.drop();
+    clonedTetrimino.drop();                      // Drop tetrimino to evaluate impact on this position
 
     // scoring factor 1 : number of completed lines, 4 best and 0 worse
     const completedLines = clonedGrid.removeCompletedLines();
@@ -157,51 +167,55 @@ getBestMove(pMoves) {
     const heightScore = this.calculateHeightScore(clonedGrid);
     // scoring factor 3 : number of holes
     const holesScore = this.calculateHolesScore(clonedGrid);
+    // scoring factor 4 : avoid doing canyon
+    // ---------------------------------------<<<
 
     // Calculate the overall score based on the factors and their respective weights
-<<<<<<< HEAD
-    pMove.moveScore = ( completedLines * completedLines ) * 2   // from 0 to 32
-                    + heightScore * 10                          // 0-10
-                    + holesScore * 10;                          // 2-3 to 10
-=======
-    pMove.moveScore = (completedLines * completedLines)*2  + heightScore * 10 + holesScore * 10;
+    pMove.moveScore = ( completedLines * completedLines )       // from 0 to 16
+                    + heightScore                               // 0-20
+                    + (holesScore * 2);                         // one hole worth at least two lines raise
 
     // Calculate the overall score based on the factors and their respective weights
     if (cScoringDebug) {
+      const holesScoreDebug = holesScore * 2;
+      const completedLinesDebug = completedLines * completedLines ;
       console.log(
         "EVAL_MOVE:", rotation.toString().padStart(2, '0'),
-        "sco:", pMove.moveScore.toFixed(1),
+        "sco:", Number(pMove.moveScore).toFixed(1).toString().padStart(2, '0'),
         "rot:", rotation.toString().padStart(2, '0'),
         "col:", col.toString().padStart(2, '0'),
-        "linS:", completedLines.toFixed(3),
+        "linS:", completedLinesDebug.toFixed(3),
         "heiS:", heightScore.toFixed(3),
-        "holS:", holesScore.toFixed(3),
+        "holS:", holesScoreDebug.toFixed(3),
         "grid:", clonedGrid.cells[19], clonedGrid.cells[18], clonedGrid.cells[17], clonedGrid.cells[16], clonedGrid.cells[15]
       );
     }
->>>>>>> f4fb26a04026af33a471575f55e1dd9b02e81ba1
         
     return pMove.moveScore;
   }
 
-// Calculate the height score between 0 and 1, 1 being the best
-calculateHeightScore(pClonedGrid) {
-  // Calculate the lowest height among all columns
-  // The lowest the tetrimino assembly the best
-  let minHeight = pClonedGrid.rowsNb;
-  for (let col = 0; col < pClonedGrid.columnsNb; col++) {
-    const height = pClonedGrid.getHighestOccupiedRowInColumn(col);
-    minHeight = Math.min(minHeight, height);
+  // Calculate the height score between 0 and rowNb. The higher, the better
+  // deprecated : Calculate the height score between 0 and 1, 1 being the best
+  calculateHeightScore(pClonedGrid) {
+    // Calculate the lowest height among all columns
+    // The lowest the tetrimino assembly the best
+    let minHeight = pClonedGrid.rowsNb;
+    for (let col = 0; col < pClonedGrid.columnsNb; col++) {
+      const height = pClonedGrid.getHighestOccupiedRowInColumn(col);
+      minHeight = Math.min(minHeight, height);
+    }
+
+    // Calculate the height score based on the maximum height
+    // deprecated : const heightScore = minHeight / pClonedGrid.rowsNb;
+    const heightScore = minHeight;
+
+    return heightScore;
   }
 
-  // Calculate the height score based on the maximum height
-  const heightScore = minHeight / pClonedGrid.rowsNb;
-
-  return heightScore;
-}
-
-  // Calculate the holes score. 0 being the worst and 1 the best
-  // If an empty cell is found below a filled cell (indicating a hole), the holesCount variable is incremented.
+  // Calculate the holes score counting the "holes"
+  // between 0 and -((rowNb-1) * columnsNb)
+  // the lower the better
+  // a hole is an  empty cell is found below a filled cell (indicating a hole), the holesCount variable is incremented.
   calculateHolesScore(pClonedGrid) {
     let holesCount = 0;
 
@@ -217,7 +231,8 @@ calculateHeightScore(pClonedGrid) {
       }
     }
 
-    let score = 1 - ( holesCount / ( pClonedGrid.rowsNb * pClonedGrid.columnsNb));
-    return score;
+    // deprecated : let score = 1 - ( holesCount / ( pClonedGrid.rowsNb * pClonedGrid.columnsNb));
+    // return score;
+    return (holesCount * -1);
   }
 }

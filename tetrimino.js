@@ -1,11 +1,12 @@
 class Tetrimino {
   constructor(
-    pGrid,
-    pTetriminoQueue,
-    pEventBus,
-    pPlayerID,
-    pShapeID,
-    pPlayerLevel
+    pGrid,                        // Grid handler
+    pTetriminoQueue,              // Shared tetrimino queue handler
+    pEventBus,                    // Shared bus event handler
+    pPlayerID,                    // ID of the player
+    pShapeID,                     // ID of the tetrimino
+    pPlayerLevel,                 // Current player level
+    pSimulationMode = false       // Optional simulation mode for Not desabling events
   ) {
     this.grid = pGrid;
     this.tetriminoQueue = pTetriminoQueue;
@@ -13,7 +14,8 @@ class Tetrimino {
     this.playerID = pPlayerID;
     this.speed = pPlayerLevel;
     this.position;
-    this.timeCounter;           // Time counter controlling tetrimino fall to the next row
+    this.timeCounter;             // Time counter controlling tetrimino fall to the next row
+    this.simulationMode = pSimulationMode;
     this.shape = [];
     this.shapes = [
       // I
@@ -66,8 +68,8 @@ class Tetrimino {
 
   // Check if tetrimino is in end-game situation
   isEndGameTetriminoPosition() {
-    // check end of game situation where new tetrimino is invalid
-    if ( !this.grid.isValidPosition(this.shape,this.position))
+    // check end of game situation where new tetrimino is invalid and we not in simulation mode
+    if ( !this.grid.isValidPosition(this.shape,this.position) && this.simulationMode==false )
      { this.eventBus.emit(cEventGameOver, this.playerID);
        return true;
      } else { return false }
@@ -135,8 +137,11 @@ class Tetrimino {
     }
     this.grid.addTetriminoToGrid(this);
     this.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
-    this.eventBus.emit(cEventTetriminoAdded, this.playerID); // Emit event for updating score       
-    this.isEndGameTetriminoPosition(); // check end of game situation where new tetrimino is invalid
+    if (this.simulationMode==false) { 
+      // if not in simulation mode generate event for player metrics update and sending attack events
+      this.eventBus.emit(cEventTetriminoAdded, this.playerID); // Emit event for updating score       
+      this.isEndGameTetriminoPosition(); // check end of game situation where new tetrimino is invalid
+    }
   }
 
   // Move horizontaly from pXVector (typically -1 or +1)

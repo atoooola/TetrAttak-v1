@@ -40,6 +40,7 @@ class Player {
     if (pClearingPlayerID == this.playerID ) {
       // checks if the player who cleared the lines is the current player
       this.playerScore += cPointPerTetrimino * this.gamelevel;
+      this.bot.onGoingMove = false;           // if bot player, start evaluating a new move
     }
   }  
 
