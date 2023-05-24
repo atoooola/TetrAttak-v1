@@ -54,6 +54,9 @@
 // Note pretty print : ctrl k + ctrl f or shift alt f
 
 
+const cScoringDebug             = true;     // DebudFlag
+
+
 // Sizing 
 const cQueueBatchSize           = 10;       // #Tetrino batch size for the queue
 const cNbTetriminoShapes        = 7;        // #of different tetrimino shaped
