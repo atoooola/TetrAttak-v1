@@ -34,6 +34,13 @@ class BotPlayer {
   getPossibleMoves() {
     const moves = [];
     let moveScore = 0;
+
+    // Current shape to be evaluated
+    if (cScoringDebug) {
+      console.log(
+        "EVAL_MOVE_TETR:", this.currentTetrimino.shape[0], this.currentTetrimino.shape[1], this.currentTetrimino.shape[2] 
+      );
+    } 
   
     // Iterate over all possible rotations and positions
     for (let rotation = 0; rotation < 4; rotation++) {
@@ -53,7 +60,7 @@ class BotPlayer {
 getBestMove(pMoves) {
   let bestScore = -Infinity;
   let bestMoves = [];
-  
+
   // Evaluate each move and find the best score
   for (const move of pMoves) {
     
@@ -152,7 +159,21 @@ getBestMove(pMoves) {
     const holesScore = this.calculateHolesScore(clonedGrid);
 
     // Calculate the overall score based on the factors and their respective weights
-    pMove.moveScore = completedLines + heightScore * 10 + holesScore * 10;
+    pMove.moveScore = (completedLines * completedLines)*2  + heightScore * 10 + holesScore * 10;
+
+    // Calculate the overall score based on the factors and their respective weights
+    if (cScoringDebug) {
+      console.log(
+        "EVAL_MOVE:", rotation.toString().padStart(2, '0'),
+        "sco:", pMove.moveScore.toFixed(1),
+        "rot:", rotation.toString().padStart(2, '0'),
+        "col:", col.toString().padStart(2, '0'),
+        "linS:", completedLines.toFixed(3),
+        "heiS:", heightScore.toFixed(3),
+        "holS:", holesScore.toFixed(3),
+        "grid:", clonedGrid.cells[19], clonedGrid.cells[18], clonedGrid.cells[17], clonedGrid.cells[16], clonedGrid.cells[15]
+      );
+    }
         
     return pMove.moveScore;
   }
