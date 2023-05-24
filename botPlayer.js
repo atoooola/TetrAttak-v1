@@ -152,7 +152,9 @@ getBestMove(pMoves) {
     const holesScore = this.calculateHolesScore(clonedGrid);
 
     // Calculate the overall score based on the factors and their respective weights
-    pMove.moveScore = completedLines + heightScore * 10 + holesScore * 10;
+    pMove.moveScore = ( completedLines * completedLines ) * 2   // from 0 to 32
+                    + heightScore * 10                          // 0-10
+                    + holesScore * 10;                          // 2-3 to 10
         
     return pMove.moveScore;
   }
