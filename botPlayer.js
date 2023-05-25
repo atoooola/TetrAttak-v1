@@ -1,4 +1,7 @@
 // Bot class
+
+const cTopGrid  = 0.25;                  // Top of grid = 25% of the top rows. Factor used to scor grid configuration        
+
 class BotPlayer {
   constructor(pGrid, pCurrentTetrimino) {
     this.grid = pGrid;
@@ -167,18 +170,23 @@ getBestMove(pMoves) {
     const heightScore = this.calculateHeightScore(clonedGrid);
     // scoring factor 3 : number of holes
     const holesScore = this.calculateHolesScore(clonedGrid);
-    // scoring factor 4 : avoid doing canyon
-    // ---------------------------------------<<<
+    // scoring factor 4 : calculate weigth of the full grid organization encouraging the lowest position and discouraging the top grid
+    const gridScore = this.calculateGridConfigurationtScore(clonedGrid);
+    // scoring factor 5 : avoid doing canyon
+    const canyonScore = this.calculateCanyonScore(clonedGrid);
 
     // Calculate the overall score based on the factors and their respective weights
     pMove.moveScore = ( completedLines * completedLines )       // from 0 to 16
                     + heightScore                               // 0-20
-                    + (holesScore * 2);                         // one hole worth at least two lines raise
+                    + (holesScore * 2)                          // one hole worth at least two lines raise
+                    + gridScore                                 // 4-20
+                    - canyonScore;                              // 0 or 5+ based on canyon number and depth
 
     // Calculate the overall score based on the factors and their respective weights
     if (cScoringDebug) {
       const holesScoreDebug = holesScore * 2;
       const completedLinesDebug = completedLines * completedLines ;
+      const canyonScoreDebug = canyonScore * -1 ;
       console.log(
         "EVAL_MOVE:", rotation.toString().padStart(2, '0'),
         "sco:", Number(pMove.moveScore).toFixed(1).toString().padStart(2, '0'),
@@ -187,7 +195,9 @@ getBestMove(pMoves) {
         "linS:", completedLinesDebug.toFixed(3),
         "heiS:", heightScore.toFixed(3),
         "holS:", holesScoreDebug.toFixed(3),
-        "grid:", clonedGrid.cells[19], clonedGrid.cells[18], clonedGrid.cells[17], clonedGrid.cells[16], clonedGrid.cells[15]
+        "grdS:", gridScore.toFixed(3),
+        "canS:", canyonScoreDebug.toFixed(3),
+        "grid:", clonedGrid.cells[19], clonedGrid.cells[18], clonedGrid.cells[17], clonedGrid.cells[16]
       );
     }
         
@@ -234,5 +244,86 @@ getBestMove(pMoves) {
     // deprecated : let score = 1 - ( holesCount / ( pClonedGrid.rowsNb * pClonedGrid.columnsNb));
     // return score;
     return (holesCount * -1);
+  }
+
+  // Calculate a global weight for the grid configuration
+  // Encourage to play a the lowest possible row by having a higher weight for the bottom cells
+  // Discourage to play in the top part of the grid with negative weigth
+  calculateGridConfigurationtScore(pClonedGrid) {
+    // Calculate top row weigth as the lowest
+    let rowWeight = Math.floor(pClonedGrid.rowsNb * (1-cTopGrid)) - pClonedGrid.rowsNb;
+    let totalRowWeight = 0;
+
+    for (let row = 0; row < pClonedGrid.rowsNb; row++) {
+      for (let col =0; col < pClonedGrid.columnsNb; col++) {
+        if (!pClonedGrid.isCellEmpty(row, col)) {      
+          totalRowWeight += rowWeight;
+        }
+      }
+
+      rowWeight++; // decrease the row weight for the next row
+    }
+
+    // Calculate the average weigth
+    const rowWeightScore = totalRowWeight / (pClonedGrid.rowsNb * pClonedGrid.columnsNb);
+
+    return rowWeightScore;
+  }
+
+  // Detect canyon and return a negative score based on thei depth
+  // a canyon is set from at least 4 or more empty consecutive rows with either grid border or non empty cells on each of their side
+  calculateCanyonScore(pClonedGrid) {
+      let canyonScore = 0;
+    
+      for (let col = 0; col < pClonedGrid.columnsNb; col++) {
+        let canyonDepth = 0;
+    
+        for (let row = pClonedGrid.rowsNb - 1; row >= 0; row--) {
+          const cell = pClonedGrid.cells[row][col];
+          const hasNonEmptyNeighbors = this.hasNonEmptyNeighbors(pClonedGrid, col, row);
+    
+          if (pClonedGrid.isCellEmpty(row, col) && hasNonEmptyNeighbors) {
+            canyonDepth++;
+          } else {
+            // Calculate canyon score based on the canyon depth
+            if (canyonDepth >= 5) {
+              canyonScore += canyonDepth;
+            }
+
+            // Current cell is not empty, exit the canyon
+            canyonDepth=0;
+          }
+        }
+      }
+        return canyonScore;
+    }
+
+    hasNonEmptyNeighbors(pClonedGrid, pCol, pRow) {
+    //  const rowsNb = pClonedGrid.rowsNb;
+    //  const columnsNb = pClonedGrid.columnsNb;
+    let rightNeighbour;
+    let leftNeighbour;
+
+    if (pCol == 0) {
+      // left border, check if  right cell is empty
+      if (pClonedGrid.isCellEmpty(pRow, pCol+1)) { 
+        return false;
+      }
+      else { return true;}
+    }
+    else if (pCol == (pClonedGrid.columnsNb-1)) {
+      // right  border, check if left  cell is empty
+      if (pClonedGrid.isCellEmpty(pRow, pCol-1)) { 
+        return false;
+      }
+      else { return true;}
+    }
+    else {
+      // check both sides
+      if (pClonedGrid.isCellEmpty(pRow, pCol-1) || pClonedGrid.isCellEmpty(pRow, pCol+1)) { 
+        return false;
+      }
+      else { return true;}
+    }
   }
 }
