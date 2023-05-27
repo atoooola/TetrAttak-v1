@@ -1,15 +1,17 @@
 // Feature List
 // > (done) Detect end of game
 // > (done) same shape order for all players
-// > (done) Display player score MVP
 // > (done) manage events when line is done or tetrimino placed for updating score 
 // > (done) manage game over event
 // > (done) Enable variable number of players up to 10
 // > (done) send line to opponents
 // > (done) Display next three shapes
 // > (done) Game over blinking on the screen screen
-// > (done) Line(s) cleared blink a few moment on the screen before being removed
-// > (done) Improve text layout
+// > (done) Rendering > Line(s) cleared blink a few moment on the screen before being removed
+// > (done) Metrics > Improve text layout
+// >        Metrics > nb lines played  
+// >        Metrics > pieces per second
+// > (done) Metrics > Display player score MVP (score & level)
 // > (done) Change levels and speed of fall
 // > (done) configure keys for each player (code conf, not menu)
 //          BasicBot >  
@@ -17,14 +19,17 @@
 //   (done) BasicBot > avoid player score updatewhen simulating moves
 //          BasicBot > random select best move if several moves have the same score
 //   (done) BasicBot > decompose move execution considering move delay/speed
-//          BasicBot > implement gravity instead of lowest column
-//          BasicBot > implement malus if canyon and no bar in the next three pieces
-//          BasicBot > implement different weigthing after passing 66% of the hight
-//          BasicBot > bug / a line is scored even if there should not be...
+//   (done) BasicBot > implement gravity instead of lowest column
+//   (done) BasicBot > implement malus if canyon and no bar in the next n pieces
+//   (done) BasicBot > implement different weigthing after passing 66% of the hight
+//   (done) BasicBot > bug / a line is scored even if there should not be...
+//          BasicBot > go-down & shift left or right a piece to place it
+//          BasicBot > reduce canyon malus by 4x2 units for each of the next bars 
+//          BasicBot > acceleration speed account of current level
 //          AdvancedBot considering n next moves
 
+
 // > (done) bug gameOver not detected as long as the drop key is pressed                     
- 
 // > Add color to tetromino for each shape falling & in next preview
 // > hold & release one piece
 // > Adapt grid size to screen size with minimum size 
@@ -60,8 +65,10 @@
 // Note pretty print : ctrl k + ctrl f or shift alt f
 
 
+// Debug
 const cScoringDebug             = true;     // DebudFlag
-
+const cScoringDebugSamePiece    = false;     // only use one piece (no random)
+const cScoringDebugPieceNum     = 5;        // L
 
 // Sizing 
 const cQueueBatchSize           = 10;       // #Tetrino batch size for the queue
@@ -89,7 +96,7 @@ const cRemovedLineDelay         = 200;      // Delay before removing the lines c
 const cFrameRate                = 60;
 const cStartLevel               = 2;        // player starting level
 const cKeyRepeatThreshold       = 8;        // threesold for trigerring left-right key repeatition
-const cAccelerateDefaultSpeed   = 10;       // when presseing accelerate key, the default speed is level 10 (but can be more depending on active level)
+const cAccelerateDefaultSpeed   = 20;       // when presseing accelerate key, the default speed is level 10 (but can be more depending on active level)
 
 // Grid Cells values
 const cHighLightedCell          = 20;       // Cells to be highlightd before removed
@@ -166,7 +173,7 @@ function setup() {
       cellSize = cCellSize;
       inputSettings = cP2iInputSettings;
       playerType = cLocalBotPlayer;
-//      playerType = cLocalPlayer;
+//      playerType = cLocalPlayer;    
 
     } else {
       cellSize = cCellSizeSmall;

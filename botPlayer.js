@@ -1,9 +1,9 @@
 // Bot class
 
-const cTopGrid  = 0.25;                  // Top of grid = 25% of the top rows. Factor used to scor grid configuration        
+const cTopGrid  = 0.33;                  // Top of grid = 25% of the top rows. Factor used to scor grid configuration        
 
 class BotPlayer {
-  constructor(pGrid, pCurrentTetrimino) {
+  constructor(pGrid, pCurrentTetrimino ) {
     this.grid = pGrid;
     this.currentTetrimino = pCurrentTetrimino;
     this.onGoingMove = false; // By default no move have started
@@ -36,6 +36,7 @@ class BotPlayer {
       console.log(
         "EVAL_MOVE_TETR:", this.currentTetrimino.shape[0], this.currentTetrimino.shape[1], this.currentTetrimino.shape[2] 
       );
+      console.log("EVAL_MOVE| score |rot|col|linS|heiS| holS  | grdS  | canS | grid");
     } 
   
     // Iterate over all possible rotations and positions
@@ -69,8 +70,8 @@ getBestMove(pMoves) {
   }
 
   // Randomly select one move from the best moves array
-  //const randomIndex = Math.floor(Math.random() * bestMoves.length);
-  const randomIndex = 0;
+  const randomIndex = Math.floor(Math.random() * bestMoves.length);
+  if (cScoringDebug) { const randomIndex = 0; }     // always select the same for easier debug 
   const selectedMove = bestMoves[randomIndex];
 
   // Current shape to be evaluated
@@ -154,6 +155,7 @@ getBestMove(pMoves) {
     const { rotation, col, score } = pMove;
     const clonedGrid = this.grid.clone();
     clonedGrid.simulationMode = true;           // block event generation (score, attack...)
+    clonedGrid.removeCompletedLines();          // remove pending completed lines from previous move (wait time for display highlight)
 
     // Drop tetrino to the end position to be eble to evaluate the position
     const clonedTetrimino = this.currentTetrimino.clone();
@@ -179,26 +181,40 @@ getBestMove(pMoves) {
     pMove.moveScore = ( completedLines * completedLines )       // from 0 to 16
                     + heightScore                               // 0-20
                     + (holesScore * 2)                          // one hole worth at least two lines raise
-                    + gridScore                                 // 4-20
+                    + (gridScore * 10)                          // 
                     - canyonScore;                              // 0 or 5+ based on canyon number and depth
 
     // Calculate the overall score based on the factors and their respective weights
     if (cScoringDebug) {
-      const holesScoreDebug = holesScore * 2;
-      const completedLinesDebug = completedLines * completedLines ;
-      const canyonScoreDebug = canyonScore * -1 ;
-      console.log(
-        "EVAL_MOVE:", rotation.toString().padStart(2, '0'),
-        "sco:", Number(pMove.moveScore).toFixed(1).toString().padStart(2, '0'),
-        "rot:", rotation.toString().padStart(2, '0'),
-        "col:", col.toString().padStart(2, '0'),
-        "linS:", completedLinesDebug.toFixed(3),
-        "heiS:", heightScore.toFixed(3),
-        "holS:", holesScoreDebug.toFixed(3),
-        "grdS:", gridScore.toFixed(3),
-        "canS:", canyonScoreDebug.toFixed(3),
-        "grid:", clonedGrid.cells[19], clonedGrid.cells[18], clonedGrid.cells[17], clonedGrid.cells[16]
-      );
+      const moveScoreDebug = Math.abs(pMove.moveScore);
+      const holesScoreDebug = Math.abs(holesScore * 2);
+      const completedLinesDebug = completedLines * completedLines;
+      const canyonScoreDebug = canyonScore * -1;
+      const gridScoreDebug = Math.abs(gridScore * 10);
+      const tableSeparator = "| ";
+      const tableData = [
+        "EVAL_MOVE",
+//        pMove.moveScore < 0 ? '-' + pMove.moveScore.toFixed(2).padStart(5, ' ') : pMove.moveScore.toFixed(2).padStart(6, ' '),
+        pMove.moveScore < 0 ? '-' + moveScoreDebug.toFixed(3).padStart(5, ' ') : moveScoreDebug.toFixed(3).padStart(6, ' '),
+        rotation.toString().padStart(2, ' '),
+        col.toString().padStart(2, '0'),
+        completedLinesDebug.toFixed(1),
+        heightScore.toString().padStart(2, '0'),
+        holesScore < 0 ? '-' + holesScoreDebug.toFixed(1).padStart(5, ' ') : holesScoreDebug.toFixed(1).padStart(6, ' '),
+        gridScore < 0 ? '-' + gridScoreDebug.toFixed(2).padStart(5, ' ') : gridScoreDebug.toFixed(2).padStart(6, ' '),
+        canyonScoreDebug < 0 ? '-' + canyonScore.toFixed(1).padStart(3, ' ') : canyonScore.toFixed(1).padStart(4, ' '),
+
+      ];
+    
+      // For better grid lisibility, 
+      // replace 0 by spaces and 1 by X
+      // concatenate each columns into a single string
+      // const logGridCells = clonedGrid.cells.map(row => row.map(cell => (cell === 0 ? ' ' : 'X')).join(''));
+      const logGridCells = clonedGrid.cells.map(row => row.map(cell => (cell === 0 ? ' ' : 'X')));
+      
+      // add separator between columns & log message
+      const logMessage = tableData.join(tableSeparator);  
+      console.log(logMessage, "|", logGridCells);
     }
         
     return pMove.moveScore;
@@ -246,18 +262,20 @@ getBestMove(pMoves) {
     return (holesCount * -1);
   }
 
-  // Calculate a global weight for the grid configuration
+  // Calculate an  average grid cell weight for the grid configuration
   // Encourage to play a the lowest possible row by having a higher weight for the bottom cells
   // Discourage to play in the top part of the grid with negative weigth
   calculateGridConfigurationtScore(pClonedGrid) {
     // Calculate top row weigth as the lowest
     let rowWeight = Math.floor(pClonedGrid.rowsNb * (1-cTopGrid)) - pClonedGrid.rowsNb;
     let totalRowWeight = 0;
+    let activeCell = 0;
 
     for (let row = 0; row < pClonedGrid.rowsNb; row++) {
       for (let col =0; col < pClonedGrid.columnsNb; col++) {
         if (!pClonedGrid.isCellEmpty(row, col)) {      
           totalRowWeight += rowWeight;
+          activeCell++;
         }
       }
 
@@ -265,9 +283,9 @@ getBestMove(pMoves) {
     }
 
     // Calculate the average weigth
-    const rowWeightScore = totalRowWeight / (pClonedGrid.rowsNb * pClonedGrid.columnsNb);
+    const gridConfigScore = totalRowWeight / activeCell;
 
-    return rowWeightScore;
+    return gridConfigScore;
   }
 
   // Detect canyon and return a negative score based on thei depth
@@ -286,7 +304,7 @@ getBestMove(pMoves) {
             canyonDepth++;
           } else {
             // Calculate canyon score based on the canyon depth
-            if (canyonDepth >= 5) {
+            if (canyonDepth >= 3) {
               canyonScore += canyonDepth;
             }
 

@@ -139,7 +139,7 @@ class Tetrimino {
     this.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
     if (this.simulationMode==false) { 
       // if not in simulation mode generate event for player metrics update and sending attack events
-      this.eventBus.emit(cEventTetriminoAdded, this.playerID); // Emit event for updating score       
+      this.jjjjeventBus.emit(cEventTetriminoAdded, this.playerID); // Emit event for updating score       
       this.isEndGameTetriminoPosition(); // check end of game situation where new tetrimino is invalid
     }
   }

@@ -6,6 +6,7 @@ class Player {
     this.tetriminoQueue = pTetriminoQueue;
     this.eventBus = pEventBus;
     this.gamelevel = pStartLevel;
+    this.nbTetriminoPlayed = 0;
     this.nbLinesCleared = 0;
     this.playerScore = 0;
     this.gameOver = false;
@@ -40,6 +41,7 @@ class Player {
     if (pClearingPlayerID == this.playerID ) {
       // checks if the player who cleared the lines is the current player
       this.playerScore += cPointPerTetrimino * this.gamelevel;
+      this.nbTetriminoPlayed++;
       this.bot.onGoingMove = false;           // if bot player, start evaluating a new move
     }
   }  
@@ -68,12 +70,13 @@ class Player {
   displayScore(pXOffset, pYOffset, pTextSize) {
     // Display scores
     textStyle(NORMAL);
-    textSize(pTextSize);
+    textSize(pTextSize*.7);
     fill(0);
 
     // Write Lines & Score
     textAlign(RIGHT);
     const textRightXOffset = pXOffset + (this.grid.columnsNb * this.cellSize) - 5;
+    text(`Pieces ${this.nbTetriminoPlayed}`, textRightXOffset, pYOffset - pTextSize * 2 - 5);
     text(`Lines ${this.nbLinesCleared}`, textRightXOffset, pYOffset - pTextSize - 5);
     text(`Score ${this.playerScore}`, textRightXOffset, pYOffset - 5);
 
@@ -81,9 +84,7 @@ class Player {
     textAlign(LEFT);
     textSize(pTextSize*1.3);
     const textXOffsetLeft = pXOffset;
-    text(`Level ${this.gamelevel}`, textXOffsetLeft, pYOffset - 5 );
-    
- 
+    text(`Level ${this.gamelevel}`, textXOffsetLeft, pYOffset - 5 );  
       
     if (this.gameOver == true) {
       textStyle(BOLD);

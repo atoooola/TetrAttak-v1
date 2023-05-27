@@ -17,9 +17,10 @@ class TetriminoQueue {
   
   // Generate batchSize tetrimino shapes in the queue
   generateBatch() {
-    for (let i = 0; i < this.batchSize; i++) {
-//      this.tetriminoQueue.push((Math.floor(Math.random() * this.nbTetriminoShapes)));
-      this.tetriminoQueue.push(5);
+    for (let i = 0; i < this.batchSize; i++) {     
+        if (cScoringDebug && cScoringDebugSamePiece ) {
+          this.tetriminoQueue.push(cScoringDebugPieceNum);    // always the same piece for easier debug purpose
+        } else { this.tetriminoQueue.push((Math.floor(Math.random() * this.nbTetriminoShapes))); }  
 
     }
   }
