@@ -27,11 +27,13 @@
 //          BasicBot > reduce canyon malus by 4x2 units for each of the next bars 
 //          BasicBot > acceleration speed account of current level
 //          AdvancedBot considering n next moves
+// >        gameplay > hold & release one piece
+// >                 > bug. store shape instead of shapeID but shapeID is needed for display not shape
 
 
 // > (done) bug gameOver not detected as long as the drop key is pressed                     
 // > Add color to tetromino for each shape falling & in next preview
-// > hold & release one piece
+
 // > Adapt grid size to screen size with minimum size 
 // > Display bottom shadow of falling tetrimino
 // > Display number of tetrimino placed
@@ -124,6 +126,7 @@ const cPointPerLine             = 10;       // 100 points for the first line
 const cEventLinesCleared        = "cEventLinesCleared";
 const cEventTetriminoAdded      = "cEventTetriminoAdded";
 const cEventGameOver            = "cEventGameOver";
+const cEventHoldTetrimino       = "cEventHoldTetrimino";
 
 // Player 1 default keyboard setting
 const cP1InputSettings = {
@@ -132,7 +135,8 @@ const cP1InputSettings = {
   rotateLeft: 75, // Keycode for "k"
   rotateRight: 73, // Keycode for "i"  
   drop: 32, // space
-  accelerate: 17 // CTRL
+  accelerate: 17, // CTRL
+  hold : 72 //h
 };
 
 // Player 2 default keyboard setting
@@ -142,7 +146,8 @@ const cP2iInputSettings = {
   rotateLeft: 98, // Keycode for numpad 2
   rotateRight: 101, // Keycode for numpad 5
   drop: 40,      // down arrow
-  accelerate: 38 // up arrow
+  accelerate: 38, // up arrow
+  hold : 39 // right arrow
 };
 
 function setup() {
@@ -224,6 +229,12 @@ function draw() {
         cNbNextTetriminoToDisplay,
         cTextSize
       );
+      pPlayerContext.displayHoldTetrimino(
+        xOffset,
+        yOffset,
+        cTextSize
+      );
+
     }
 
     // Determine next move
@@ -263,7 +274,8 @@ function handleInput(pPlayerContext) {
     keyIsDown(pPlayerContext.inputSettings.rotateRight) ||
     keyIsDown(pPlayerContext.inputSettings.rotateLeft) ||
     keyIsDown(pPlayerContext.inputSettings.drop) ||
-    keyIsDown(pPlayerContext.inputSettings.accelerate)
+    keyIsDown(pPlayerContext.inputSettings.accelerate) ||
+    keyIsDown(pPlayerContext.inputSettings.hold) 
   ) {
     // Handle inputs for the player
     if (pPlayerContext.keyMoveDelay >= cKeyRepeatThreshold) {
@@ -284,6 +296,9 @@ function handleInput(pPlayerContext) {
           cAccelerateDefaultSpeed,
           pPlayerContext.gamelevel
         );
+      } else if (keyIsDown(pPlayerContext.inputSettings.hold) && pPlayerContext.tetrimino.canHoldTetrimino) {
+        pPlayerContext.hholdTetrimino();
+        pPlayerContext.tetrimino.canHoldTetrimino = false;
       }
     }
   }
