@@ -14,6 +14,7 @@ class Player {
     this.cellSize = pCellSize;
     this.grid = new Grid(cNbRows, cNbColumns, pCellSize, pPlayerID, pEventBus);
     this.tetrimino = new Tetrimino(this.grid, pTetriminoQueue, pEventBus, pPlayerID, this.tetriminoQueue.getNext(this.playerID), this.gamelevel); 
+    this.holdTetriminoShape = NaN;                               // nothing in the holdTetrimino position by default
     this.playerType = pPlayerType;                               // player type between Bot, Local & network
     this.bot = new BotPlayer(this.grid, this.tetrimino);         // Store tetris bot context
 
@@ -24,6 +25,7 @@ class Player {
     this.eventBus.subscribe(cEventLinesCleared, this.eventLinesCleared.bind(this));
     this.eventBus.subscribe(cEventTetriminoAdded, this.eventTetriminoAdded.bind(this));
     this.eventBus.subscribe(cEventGameOver, this.eventGameOver.bind(this));
+    this.eventBus.subscribe(cEventHoldTetrimino, this.eventHoldTetrimino.bind(this));
   }
   
   eventLinesCleared(pClearingPlayerID, pNbLinesCleared) {
@@ -52,6 +54,14 @@ class Player {
       this.gameOver = true;
     }  
   }
+
+  eventHoldTetrimino(pHoldingPlayerID){
+    if (pHoldingPlayerID == this.playerID ) {
+      // checks if the player who cleared the lines is the current player
+    }  
+  }
+
+
   // Update the score based on the number of lines that have been cleated
   updateScoreForLinesCleared(pNbLinesCleared) {
     if (pNbLinesCleared > 0) {
@@ -64,6 +74,33 @@ class Player {
         this.gamelevel = minGamelevel;
       }
     }
+  }
+
+  // Hold the current Tetrimino in player "hold" area 
+  // if the hold position is empty, the next tetrimino is used 
+  // if the hold position is occupied, the tetrimino in the hold position is switch with active tetrimino
+  // hold command can only be used once for each tetrimino
+  holdTetrimino() {
+
+    if (isNaN(this.holdTetrimino)) {
+      // If there is no held Tetrimino, put the current Tetrimino in hold
+      this.holdTetriminoShape = this.tetrimino.shape;
+      this.tetrimino.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
+    } else {
+      // If there is already a held Tetrimino, swap it with the current Tetrimino
+      const tempShape = this.tetrimino.shape;
+      this.tetrimino.shape = this.holdTetriminoShape;
+      this.holdTetriminoShape = tempShape;
+      // if the new shape is not at a valid position, add it to the grid
+      this.updatePosition(0, pNoTimeCounterControl = false)
+    }
+
+    // Reset the time counter and prevent holding again until the current Tetrimino is placed
+    this.tetrimino.timeCounter = 0;
+    this.canHoldTetrimino = false;    // no more tetrimino holding for this shape
+
+    // Emit an event for updating the hold display
+    this.eventBus.emit(cEventHoldTetrimino, this.playerID, this.holdTetrimino);
   }
 
   // Update the score based on the number of lines that have been cleated
@@ -130,6 +167,29 @@ class Player {
       const yOffset = pYOffset + (index * this.cellSize * cNextTetriminoZoomFactor * 2.5) ;
       tetrimino.display(xOffset, yOffset, this.cellSize * cNextTetriminoZoomFactor); // Pass an additional parameter to the display function to indicate preview mode
     });
+  }
+
+  displayHoldTetrimino(pXOffset, pYOffset, pTextSize) {
+    // Display Hold
+    textStyle(NORMAL);
+    textSize(pTextSize * 0.8);
+    fill(0);
+
+    // calculate X offset to be positionned on the right of the grid as for NextTetriminos
+    const xOffset = pXOffset + (this.grid.columnsNb * this.cellSize) + cNextTetriminoGridXOffset;
+    // Calculate Y from the bottum minus the height of a shape plus the text label
+    const yOffset = pYOffset + (this.grid.rowsNb * this.cellSize ) - (pTextSize + 5) - ( this.cellSize * cNextTetriminoZoomFactor * 2.5) ;
+
+    // Write Hold
+    textAlign(LEFT);
+    text(`HOLD`, xOffset, yOffset);  
+
+    // Display the held tetrimino
+    if (Array.isArray(this.holdTetriminoShape)) {
+      const holdTetrimino = new Tetrimino(this.grid, this.tetriminoQueue, this.eventBus, this.playerID, this.holdTetriminoShape, this.gamelevel);
+      holdTetrimino.position.x = 0; //by default, the hold tetrimino is centered
+      holdTetrimino.display(xOffset, yOffset, this.cellSize * cNextTetriminoZoomFactor);
+    }
   }
 }
   

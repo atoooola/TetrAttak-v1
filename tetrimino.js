@@ -15,6 +15,7 @@ class Tetrimino {
     this.speed = pPlayerLevel;
     this.position;
     this.timeCounter;             // Time counter controlling tetrimino fall to the next row
+    this.canHoldTetrimino = true; // a tetrimno can be park in the "hold" area once per new tetrimino
     this.simulationMode = pSimulationMode;
     this.shape = [];
     this.shapes = [
@@ -64,6 +65,7 @@ class Tetrimino {
     //this.shape = this.shapes[floor(random(this.shapes.length))];
     this.position = createVector(floor(this.grid.columnsNb / 2) - 1, 0);
     this.timeCounter = 0;
+    this.canHoldTetrimino = true; // Enable tetrimino holdind at each new shape
   }
 
   // Check if tetrimino is in end-game situation
@@ -99,11 +101,14 @@ class Tetrimino {
   }
 
   // Update active tetrimino position every pFrameBetweenUpdate frames
-  updatePosition(pFrameBetweenUpdate) {
-    this.timeCounter += this.speed;
+  // pSkipTimeCounterControl boolean enable to by-pass wait cycle for simulation purpose
+  updatePosition(pFrameBetweenUpdate, pSkipTimeCounterControl = false) {
+    
+    // Update wait cycle counter
+    if ( !pSkipTimeCounterControl ) { this.timeCounter += this.speed; }
 
     // If the time/frame interval have been passed then move the shape one line down
-    if (this.timeCounter >= pFrameBetweenUpdate) {
+    if (this.timeCounter >= pFrameBetweenUpdate || pSkipTimeCounterControl == true ) {
       if (
         this.grid.isValidPosition(
           this.shape,
@@ -139,7 +144,7 @@ class Tetrimino {
     this.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
     if (this.simulationMode==false) { 
       // if not in simulation mode generate event for player metrics update and sending attack events
-      this.jjjjeventBus.emit(cEventTetriminoAdded, this.playerID); // Emit event for updating score       
+      this.eventBus.emit(cEventTetriminoAdded, this.playerID); // Emit event for updating score       
       this.isEndGameTetriminoPosition(); // check end of game situation where new tetrimino is invalid
     }
   }
