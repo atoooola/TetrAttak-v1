@@ -14,7 +14,7 @@ class Player {
     this.cellSize = pCellSize;
     this.grid = new Grid(cNbRows, cNbColumns, pCellSize, pPlayerID, pEventBus);
     this.tetrimino = new Tetrimino(this.grid, pTetriminoQueue, pEventBus, pPlayerID, this.tetriminoQueue.getNext(this.playerID), this.gamelevel); 
-    this.holdTetriminoShape = NaN;                               // nothing in the holdTetrimino position by default
+    this.holdedTetrimino = null;                                  // nothing in the holdTetrimino position by default
     this.playerType = pPlayerType;                               // player type between Bot, Local & network
     this.bot = new BotPlayer(this.grid, this.tetrimino);         // Store tetris bot context
 
@@ -82,22 +82,26 @@ class Player {
   // hold command can only be used once for each tetrimino
   holdTetrimino() {
 
-    if (isNaN(this.holdTetrimino)) {
-      // If there is no held Tetrimino, put the current Tetrimino in hold
-      this.holdTetriminoShape = this.tetrimino.shape;
+    if (this.holdedTetrimino === null) {
+      // If there is no held Tetrimino, put a copy of the current Tetrimino in hold
+      this.holdedTetrimino = this.tetrimino.clone();;
       this.tetrimino.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
     } else {
-      // If there is already a held Tetrimino, swap it with the current Tetrimino
+      // If there is already an held Tetrimino, swap it with the current Tetrimino
       const tempShape = this.tetrimino.shape;
-      this.tetrimino.shape = this.holdTetriminoShape;
-      this.holdTetriminoShape = tempShape;
+      const tempShapeID = this.tetrimino.shapeID;
+      this.tetrimino.shapeID = this.holdedTetrimino.shapeID;
+      this.tetrimino.shape = this.holdedTetrimino.shape;
+      this.holdedTetrimino.shape = tempShape;
+      this.holdedTetrimino.shapeID = tempShapeID;
+      
       // if the new shape is not at a valid position, add it to the grid
-      this.updatePosition(0, pNoTimeCounterControl = false)
+      //this.tetrimino.updatePosition(0, false); 
     }
 
     // Reset the time counter and prevent holding again until the current Tetrimino is placed
-    this.tetrimino.timeCounter = 0;
-    this.canHoldTetrimino = false;    // no more tetrimino holding for this shape
+    //this.tetrimino.timeCounter = 0;
+    //ithis.canHoldTetrimino = false;    // no more tetrimino holding for this shape
 
     // Emit an event for updating the hold display
     this.eventBus.emit(cEventHoldTetrimino, this.playerID, this.holdTetrimino);
@@ -185,10 +189,11 @@ class Player {
     text(`HOLD`, xOffset, yOffset);  
 
     // Display the held tetrimino
-    if (Array.isArray(this.holdTetriminoShape)) {
-      const holdTetrimino = new Tetrimino(this.grid, this.tetriminoQueue, this.eventBus, this.playerID, this.holdTetriminoShape, this.gamelevel);
-      holdTetrimino.position.x = 0; //by default, the hold tetrimino is centered
-      holdTetrimino.display(xOffset, yOffset, this.cellSize * cNextTetriminoZoomFactor);
+    if (typeof this.holdedTetrimino === 'object' && this.holdedTetrimino !== null) {
+
+      //const holdTetrimino = new Tetrimino(this.grid, this.tetriminoQueue, this.eventBus, this.playerID, this.holdedTetrimino.shapeID, this.gamelevel);
+      this.holdedTetrimino.position.x = 0; //by default, the hold tetrimino is centered
+      this.holdedTetrimino.display(xOffset, yOffset, this.cellSize * cNextTetriminoZoomFactor);
     }
   }
 }

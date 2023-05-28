@@ -17,8 +17,9 @@ class Tetrimino {
     this.timeCounter;             // Time counter controlling tetrimino fall to the next row
     this.canHoldTetrimino = true; // a tetrimno can be park in the "hold" area once per new tetrimino
     this.simulationMode = pSimulationMode;
-    this.shape = [];
-    this.shapes = [
+    this.shapeID = [];            // Current ShapeID
+    this.shape = [];              // current shape (cells and rotations applied)
+    this.shapes = [               // List of all tretrimino shapes
       // I
       [[1, 1, 1, 1]],
       // O
@@ -61,6 +62,7 @@ class Tetrimino {
   // sets the initial position at the top center of the grid,
   // and initializes the speed and elapsedTime properties.
   spawnNewTetrimino(pShapeID) {
+    this.shapeID = pShapeID;
     this.shape = this.shapes[pShapeID];
     //this.shape = this.shapes[floor(random(this.shapes.length))];
     this.position = createVector(floor(this.grid.columnsNb / 2) - 1, 0);
@@ -116,7 +118,7 @@ class Tetrimino {
         )
       ) {
         // Valid position on the next row => Move one line down
-        this.position.y++;
+        if ( !pSkipTimeCounterControl ) { this.position.y++; }
       } else {
         // no valid position on the next line
         // Add to shape to the grid then generate a new tetrimino on the top
@@ -125,7 +127,7 @@ class Tetrimino {
         this.eventBus.emit(cEventTetriminoAdded, this.playerID); // Emit event for updating score       
         this.isEndGameTetriminoPosition(); // check end of game situation where new tetrimino is invalid
       }
-      this.timeCounter = 0;
+      if ( !pSkipTimeCounterControl ) { this.timeCounter = 0; }
     }
   }
 
@@ -193,7 +195,7 @@ class Tetrimino {
     return transposed;
   }
 
-  // show current tetromino
+  // show current tetrimino
   display(xOffset, yOffset, pCellSize) {
     for (let row = 0; row < this.shape.length; row++) {
       for (let col = 0; col < this.shape[row].length; col++) {

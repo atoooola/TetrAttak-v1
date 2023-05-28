@@ -68,7 +68,7 @@
 
 
 // Debug
-const cScoringDebug             = true;     // DebudFlag
+const cScoringDebug             = false;     // DebudFlag
 const cScoringDebugSamePiece    = false;     // only use one piece (no random)
 const cScoringDebugPieceNum     = 5;        // L
 
@@ -261,6 +261,24 @@ function draw() {
   }
 }
 
+
+function keyReleased() {
+  console.log("keyReleased",keyCode);
+  if (keyCode === pPlayerContext.inputSettings.hold) {
+    isHoldKeyReleased = true;
+    // Your other key release handling code here
+  }
+}
+
+function keyPressed() {
+  console.log("keyPressed",keyCode);
+  if (keyCode === pPlayerContext.inputSettings.hold) {
+    isHoldKeyReleased = false;
+    // Your other key press handling code here
+  }
+}
+
+
 //keyIsDown() checks if a specific key down and support continuous input when moving Tetrimino left, right, or down.
 function handleInput(pPlayerContext) {
   // Increment the move delay counters
@@ -277,9 +295,15 @@ function handleInput(pPlayerContext) {
     keyIsDown(pPlayerContext.inputSettings.accelerate) ||
     keyIsDown(pPlayerContext.inputSettings.hold) 
   ) {
+    
+    //console.log ("h",keyIsDown(pPlayerContext.inputSettings.hold), pPlayerContext.keyMoveDelay);
+
+    
     // Handle inputs for the player
     if (pPlayerContext.keyMoveDelay >= cKeyRepeatThreshold) {
       pPlayerContext.keyMoveDelay = 0;
+      console.log ("h2",keyIsDown(pPlayerContext.inputSettings.hold), pPlayerContext.keyMoveDelay);
+      //console.log ("j",keyIsDown(pPlayerContext.inputSettings.left));
 
       if (keyIsDown(pPlayerContext.inputSettings.left)) {
         pPlayerContext.tetrimino.moveHorizontally(-1);
@@ -296,9 +320,10 @@ function handleInput(pPlayerContext) {
           cAccelerateDefaultSpeed,
           pPlayerContext.gamelevel
         );
-      } else if (keyIsDown(pPlayerContext.inputSettings.hold) && pPlayerContext.tetrimino.canHoldTetrimino) {
-        pPlayerContext.hholdTetrimino();
-        pPlayerContext.tetrimino.canHoldTetrimino = false;
+//      } else if (keyIsDown(pPlayerContext.inputSettings.hold) && pPlayerContext.tetrimino.canHoldTetrimino) {
+      } else if (keyIsDown(pPlayerContext.inputSettings.hold)) {
+        pPlayerContext.holdTetrimino();
+//        pPlayerContext.tetrimino.canHoldTetrimino = false;
       }
     }
   }
