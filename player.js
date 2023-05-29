@@ -94,14 +94,9 @@ class Player {
       this.tetrimino.shape = this.holdedTetrimino.shape;
       this.holdedTetrimino.shape = tempShape;
       this.holdedTetrimino.shapeID = tempShapeID;
-      
-      // if the new shape is not at a valid position, add it to the grid
-      //this.tetrimino.updatePosition(0, false); 
     }
-
     // Reset the time counter and prevent holding again until the current Tetrimino is placed
-    //this.tetrimino.timeCounter = 0;
-    //ithis.canHoldTetrimino = false;    // no more tetrimino holding for this shape
+    this.tetrimino.timeCounter = 0;
 
     // Emit an event for updating the hold display
     this.eventBus.emit(cEventHoldTetrimino, this.playerID, this.holdTetrimino);
@@ -168,10 +163,12 @@ class Player {
       const tetrimino = new Tetrimino(this.grid, this.triminoQueue, this.eventBus, this.playerID,tetriminoShapeID, this.gamelevel );
       tetrimino.position.x = 0; //by default, new tetrimino are centered
       const xOffset = pXOffset + (this.grid.columnsNb * this.cellSize) + cNextTetriminoGridXOffset;
-      const yOffset = pYOffset + (index * this.cellSize * cNextTetriminoZoomFactor * 2.5) ;
+      const yOffset = pYOffset + (index * cNextTetriminoHeight) ;
       tetrimino.display(xOffset, yOffset, this.cellSize * cNextTetriminoZoomFactor); // Pass an additional parameter to the display function to indicate preview mode
     });
   }
+
+  const       = cCellSize * 2.5; // Plan two rows per tetrimino
 
   displayHoldTetrimino(pXOffset, pYOffset, pTextSize) {
     // Display Hold
@@ -182,18 +179,18 @@ class Player {
     // calculate X offset to be positionned on the right of the grid as for NextTetriminos
     const xOffset = pXOffset + (this.grid.columnsNb * this.cellSize) + cNextTetriminoGridXOffset;
     // Calculate Y from the bottum minus the height of a shape plus the text label
-    const yOffset = pYOffset + (this.grid.rowsNb * this.cellSize ) - (pTextSize + 5) - ( this.cellSize * cNextTetriminoZoomFactor * 2.5) ;
+    const yOffset = pYOffset + (this.grid.rowsNb * this.cellSize ) - cHoldTetriminoHeight - (pTextSize*0.8 );
 
     // Write Hold
     textAlign(LEFT);
-    text(`HOLD`, xOffset, yOffset);  
+    text(`HOLD`, xOffset, yOffset +5 );  
 
     // Display the held tetrimino
     if (typeof this.holdedTetrimino === 'object' && this.holdedTetrimino !== null) {
 
       //const holdTetrimino = new Tetrimino(this.grid, this.tetriminoQueue, this.eventBus, this.playerID, this.holdedTetrimino.shapeID, this.gamelevel);
       this.holdedTetrimino.position.x = 0; //by default, the hold tetrimino is centered
-      this.holdedTetrimino.display(xOffset, yOffset, this.cellSize * cNextTetriminoZoomFactor);
+      this.holdedTetrimino.display(xOffset, yOffset + pTextSize*0.8, this.cellSize * cNextTetriminoZoomFactor);
     }
   }
 }
