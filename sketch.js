@@ -1,20 +1,32 @@
 // Feature List
-// > (done) Detect end of game
-// > (done) same shape order for all players
-// > (done) manage events when line is done or tetrimino placed for updating score 
-// > (done) manage game over event
-// > (done) Enable variable number of players up to 10
-// > (done) send line to opponents
-// > (done) Display next three shapes
-// > (done) Game over blinking on the screen screen
+// > (done) gameplay > same shape order for all players
+// > (done) gameplay > manage events when line is done or tetrimino placed for updating score 
+// > (done) gameplay > manage game over event
+// > (done) gameplay > Enable variable number of players up to 10
+// > (done) gameplay > send line to opponents when making two lines or more
+// > (done) gameplay > Display next three shapes
+// > (done) gameplay > Change levels and speed of fall
+// >        Core > Event Handler, check player applicability at event handler level rather than in the functions called
 // > (done) Rendering > Line(s) cleared blink a few moment on the screen before being removed
+// >        Rendering > Add color to tetromino for each shape falling & in next preview
+// >        Rendering > Adapt grid size to screen size with minimum size 
+// >        Rendering > Display bottom shadow of falling tetrimino
+// > (done) Rendering > Game over blinking on the screen screen
+// >        Rendering > Place opponent grid depending on their ranking before or after the active player
+// >        Rendering > Display Grid number / Player name
 // > (done) Metrics > Improve text layout
 // >        Metrics > nb lines played  
-// >        Metrics > pieces per second
 // > (done) Metrics > Display player score MVP (score & level)
-// > (done) Change levels and speed of fall
-// > (done) configure keys for each player (code conf, not menu)
-//          BasicBot >  
+// >        Metrics > time since beginning of play & pieces per second
+// >        Metrics > Bonus for combo
+// >        Matrics > Consider speed of fall in each tetrimino score -> Score higher when dropped
+// > (done) UI&Setting >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> 
+// >        UI&Setting > configure player profile
+// > (done) UI&Setting > configure keys for each player (code conf, not menu)
+// >        UI&Setting > Menu to select number of players
+// >        UI&Setting > control menu to manage constants
+// >        UI&Setting > Hall of fame with 10 best scores
+//          BasicBot >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>  
 //   (done) BasicBot > drop piece before score calculation, 
 //   (done) BasicBot > avoid player score updatewhen simulating moves
 //          BasicBot > random select best move if several moves have the same score
@@ -25,49 +37,49 @@
 //   (done) BasicBot > bug / a line is scored even if there should not be...
 //          BasicBot > go-down & shift left or right a piece to place it
 //          BasicBot > reduce canyon malus by 4x2 units for each of the next bars 
+//          BasicBot > simulate the use of the hold (or next if empty) tetrimino and select best of the two
 //          BasicBot > acceleration speed account of current level
 //          AdvancedBot considering n next moves
-// >        gameplay > hold & release one piece
-// >                 > bug. store shape instead of shapeID but shapeID is needed for display not shape
-
-
-// > (done) bug gameOver not detected as long as the drop key is pressed                     
-// > Add color to tetromino for each shape falling & in next preview
-
-// > Adapt grid size to screen size with minimum size 
-// > Display bottom shadow of falling tetrimino
-// > Display number of tetrimino placed
-// > Display time from beginning & piece per second stats
-// > Bonus for combo
-// > Menu to select number of players
-// > control menu to manage constants
-// > Consider speed of fall in each tetrimino score -> Score higher when dropped
-// > Event Handler, check player applicability at event handler level rather than in the functions called
-// > pause  
-// > Hall of fame with 10 best scores
-// > Host game on http server
-// > Host game on container on NAS
-// > Lan multiplayer mode
-// > Unit test automation for grid class
-// > Place opponent grid depending on their ranking before or after the active player
-// > Computer bot
-// > A (Add Line) : Empile une ligne en bas du terrain du joueur ciblé. Cette ligne comporte deux trous (ou plus) placés aléatoirement.
-// > B (Special Blocks Clear) : Transforme les blocs spéciaux sur le terrain de la cible en blocs normaux. N'affecte pas les blocs de l'inventaire.
-// > C (Clear Line) : Supprime la ligne la plus basse du terrain de la cible.
-// > G (Block Gravity) : Fait tomber les blocs en porte-à-faux du terrain ciblé.
-// > N (Nuke Field) : Efface tous les blocs du terrain ciblé.
-// > O (Block Bomb) : Fait exploser les blocs O du terrain ciblé. Si le bloc O est au milieu d'autres blocs, il créera simplement un trou de 3x3. S'il est situé dans les lignes supérieures, certains blocs "voleront" plusieurs lignes au-dessus, isolés.
-// > Q (Block Quake) : Crée une sorte de tremblement de terre sur le terrain ciblé. Les différentes lignes sont décalées d'un ou plusieurs blocs.
-// > R (Random Blocks Clear) : Supprime des blocs aléatoirement sur le terrain ciblé, laissant des trous à la place.
-// > S (Switch Fields) : Echange votre terrain avec celui de l'adversaire ciblé. Si l'un des deux terrains est trop haut (à moins de six lignes de la limite supérieure), les blocs correspondant seront supprimés avant l'échange...
-// > L (Left Gravity) : Même effet que Block Gravity, sauf que les pièces "tombent" sur le côté gauche du terrain au lieu de tomber sur le bas.
-// > P (Piece Change) : Change la pièce qui est en train de tomber sur le terrain de la cible en une autre pièce (choisie aléatoirement).
-// > Z (Zebra Field) : Supprime une colonne sur deux dans le terrain ciblé. Il ne reste après que des lignes.
+// >        Controls >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+// > (done) left&right > left & right control
+// > (done) rotate&accelerate > rotate & accelerate controls
+// > (done) hold&release > Implement hold feature with display on bottom right of the grid
+// > (done) hold&release > bug. store shape instead of shapeID but shapeID is needed for display not shape
+// > (done) hold&release > bug. hold keys keeps being down even when released
+// > (done) hold&release > bug. hold keys keeps being down even when released
+// > (done) hold&release > bug. released piece is added in the middle left or right border if larger than the current tetrimino (=> prevent releasing)
+// > (done) drop     > drop tetrimino to the bottom of the grid
+// > (done) drop     > bug. gameOver not detected as long as the drop key is pressed                     
+// >        pause > pause mode  for all players
+// >        sendBonus > send bonus to the specified grid
+// >        Multiplayer >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+// >        Multiplayer > Multiplayer back-end logic on node.js
+// >        bonus mode >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+// >        bonus mode > generate bonus when making 2+ lines
+// >        bonus mode > display bonus pipe bellow the grid
+// >        bonus mode > send bonus to play
+// >        bonus mode > A (Add Line) : Empile une ligne en bas du terrain du joueur ciblé. Cette ligne comporte deux trous (ou plus) placés aléatoirement.
+// >        bonus mode > B (Special Blocks Clear) : Transforme les blocs spéciaux sur le terrain de la cible en blocs normaux. N'affecte pas les blocs de l'inventaire.
+// >        bonus mode > C (Clear Line) : Supprime la ligne la plus basse du terrain de la cible.
+// >        bonus mode > G (Block Gravity) : Fait tomber les blocs en porte-à-faux du terrain ciblé.
+// >        bonus mode > N (Nuke Field) : Efface tous les blocs du terrain ciblé.
+// >        bonus mode > O (Block Bomb) : Fait exploser les blocs O du terrain ciblé. Si le bloc O est au milieu d'autres blocs, il créera simplement un trou de 3x3. S'il est situé dans les lignes supérieures, certains blocs "voleront" plusieurs lignes au-dessus, isolés.
+// >        bonus mode > Q (Block Quake) : Crée une sorte de tremblement de terre sur le terrain ciblé. Les différentes lignes sont décalées d'un ou plusieurs blocs.
+// >        bonus mode > R (Random Blocks Clear) : Supprime des blocs aléatoirement sur le terrain ciblé, laissant des trous à la place.
+// >        bonus mode > S (Switch Fields) : Echange votre terrain avec celui de l'adversaire ciblé. Si l'un des deux terrains est trop haut (à moins de six lignes de la limite supérieure), les blocs correspondant seront supprimés avant l'échange...
+// >        bonus mode > L (Left Gravity) : Même effet que Block Gravity, sauf que les pièces "tombent" sur le côté gauche du terrain au lieu de tomber sur le bas.
+// >        bonus mode > P (Piece Change) : Change la pièce qui est en train de tomber sur le terrain de la cible en une autre pièce (choisie aléatoirement).
+// >        bonus mode > Z (Zebra Field) : Supprime une colonne sur deux dans le terrain ciblé. Il ne reste après que des lignes.
+// ---------------------------------------------------------------------------------------
+// >        hosting > Host game on Nodejs container on NAS
+// >        workflow > Unit test automation for grid class
+// ---------------------------------------------------------------------------------------
 
 // Note pretty print : ctrl k + ctrl f or shift alt f
 
 
 // Debug
+const cInputEventsDebug         = true;
 const cScoringDebug             = false;     // DebudFlag
 const cScoringDebugSamePiece    = false;     // only use one piece (no random)
 const cScoringDebugPieceNum     = 5;        // L
@@ -82,6 +94,7 @@ const cNbNextTetriminoToDisplay = 3;
 const cNbRows                   = 20;       // Grid is 20 lines
 const cNbColumns                = 10;       // Per 10 Columns
 
+
 // Display control
 const cWidth                    = 800;
 const cHeight                   = 500;
@@ -92,6 +105,8 @@ const cTextSize                 = 20;       // Y offset for playes grid
 const cGameOverTextSize         = 28;       // Y offset for playes grid
 const cNextTetriminoGridXOffset = 15;       // 15 pixels between grid and next tetriminos
 const cNextTetriminoZoomFactor  = 0.75; 
+const cNextTetriminoHeight      = cCellSize * 2.5 * cNextTetriminoZoomFactor; // Plan two rows per tetrimino
+const cHoldTetriminoHeight      = cCellSize * 4.0 * cNextTetriminoZoomFactor; // Up to fout rows for the bat when rotated vertically
 
 // Speed control
 const cRemovedLineDelay         = 200;      // Delay before removing the lines cleared in ms
@@ -262,20 +277,14 @@ function draw() {
 }
 
 
+// KeyReleased() and keyPressed need to be implemented to avoid porblem witk KeyIsDonw()
+// If not implemented, it seems that the key events are not properly consumed and keys stays down even after being released
 function keyReleased() {
-  console.log("keyReleased",keyCode);
-  if (keyCode === pPlayerContext.inputSettings.hold) {
-    isHoldKeyReleased = true;
-    // Your other key release handling code here
-  }
+  if ( cInputEventsDebug ) {console.log("KEY_RELEASED:",keyCode); }
 }
 
 function keyPressed() {
-  console.log("keyPressed",keyCode);
-  if (keyCode === pPlayerContext.inputSettings.hold) {
-    isHoldKeyReleased = false;
-    // Your other key press handling code here
-  }
+  if ( cInputEventsDebug ) {console.log("KEY_PRESSED:",keyCode); }
 }
 
 
@@ -295,15 +304,10 @@ function handleInput(pPlayerContext) {
     keyIsDown(pPlayerContext.inputSettings.accelerate) ||
     keyIsDown(pPlayerContext.inputSettings.hold) 
   ) {
-    
-    //console.log ("h",keyIsDown(pPlayerContext.inputSettings.hold), pPlayerContext.keyMoveDelay);
-
-    
     // Handle inputs for the player
     if (pPlayerContext.keyMoveDelay >= cKeyRepeatThreshold) {
-      pPlayerContext.keyMoveDelay = 0;
-      console.log ("h2",keyIsDown(pPlayerContext.inputSettings.hold), pPlayerContext.keyMoveDelay);
-      //console.log ("j",keyIsDown(pPlayerContext.inputSettings.left));
+
+      pPlayerContext.keyMoveDelay = 0;      // init keyboatd wait cycle
 
       if (keyIsDown(pPlayerContext.inputSettings.left)) {
         pPlayerContext.tetrimino.moveHorizontally(-1);
@@ -320,10 +324,10 @@ function handleInput(pPlayerContext) {
           cAccelerateDefaultSpeed,
           pPlayerContext.gamelevel
         );
-//      } else if (keyIsDown(pPlayerContext.inputSettings.hold) && pPlayerContext.tetrimino.canHoldTetrimino) {
       } else if (keyIsDown(pPlayerContext.inputSettings.hold)) {
+//    } else if (keyIsDown(pPlayerContext.inputSettings.hold) && pPlayerContext.tetrimino.canHoldTetrimino) {
+//        pPlayerContext.tetrimino.canHoldTetrimino = false;  // Prevent multiple swap on the same pieces
         pPlayerContext.holdTetrimino();
-//        pPlayerContext.tetrimino.canHoldTetrimino = false;
       }
     }
   }

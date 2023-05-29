@@ -8,6 +8,7 @@ class Tetrimino {
     pPlayerLevel,                 // Current player level
     pSimulationMode = false       // Optional simulation mode for Not desabling events
   ) {
+    //no more needed// this.canHoldTetrimino = true; // a tetrimno can be park in the "hold" area once per new tetrimino
     this.grid = pGrid;
     this.tetriminoQueue = pTetriminoQueue;
     this.eventBus = pEventBus;
@@ -15,7 +16,6 @@ class Tetrimino {
     this.speed = pPlayerLevel;
     this.position;
     this.timeCounter;             // Time counter controlling tetrimino fall to the next row
-    this.canHoldTetrimino = true; // a tetrimno can be park in the "hold" area once per new tetrimino
     this.simulationMode = pSimulationMode;
     this.shapeID = [];            // Current ShapeID
     this.shape = [];              // current shape (cells and rotations applied)
@@ -67,7 +67,7 @@ class Tetrimino {
     //this.shape = this.shapes[floor(random(this.shapes.length))];
     this.position = createVector(floor(this.grid.columnsNb / 2) - 1, 0);
     this.timeCounter = 0;
-    this.canHoldTetrimino = true; // Enable tetrimino holdind at each new shape
+    //this.canHoldTetrimino = true; // Enable tetrimino holdind at each new shape
   }
 
   // Check if tetrimino is in end-game situation
