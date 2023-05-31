@@ -10,7 +10,7 @@
 // > (done) Rendering > Line(s) cleared blink a few moment on the screen before being removed
 // >        Rendering > Add color to tetromino for each shape falling & in next preview
 // >        Rendering > Adapt grid size to screen size with minimum size 
-// >        Rendering > Display bottom shadow of falling tetrimino
+// > (done) Rendering > Display shadow of bottom position for active  tetrimino
 // > (done) Rendering > Game over blinking on the screen screen
 // >        Rendering > Place opponent grid depending on their ranking before or after the active player
 // >        Rendering > Display Grid number / Player name
@@ -80,53 +80,57 @@
 
 // Debug
 const cInputEventsDebug         = true;
-const cScoringDebug             = false;     // DebudFlag
-const cScoringDebugSamePiece    = false;     // only use one piece (no random)
-const cScoringDebugPieceNum     = 5;        // L
+const cScoringDebug             = false;        // DebudFlag
+const cScoringDebugSamePiece    = false;        // only use one piece (no random)
+const cScoringDebugPieceNum     = 5;            // L
 
 // Sizing 
-const cQueueBatchSize           = 10;       // #Tetrino batch size for the queue
-const cNbTetriminoShapes        = 7;        // #of different tetrimino shaped
+const cQueueBatchSize           = 10;           // #Tetrino batch size for the queue
+const cNbTetriminoShapes        = 7;            // #of different tetrimino shaped
 const cQueueIDPlayers           = Array.from({ length: 8 }, (_, i) => i); //Setup Players IDs with numbers from 1 to 8
 const cNbNextTetriminoToDisplay = 3;
 
 // Game sizing  
-const cNbRows                   = 20;       // Grid is 20 lines
-const cNbColumns                = 10;       // Per 10 Columns
+const cNbRows                   = 20;           // Grid is 20 lines
+const cNbColumns                = 10;           // Per 10 Columns
 
 
 // Display control
 const cWidth                    = 800;
 const cHeight                   = 500;
-const cCellSize                 = 20;       // 20 pixels by default
+const cCellSize                 = 20;           // 20 pixels by default
 const cCellSizeSmall            = 7;
-const cGridYOffset              = 75;       // Y offset for playes grid
-const cTextSize                 = 20;       // Y offset for playes grid
-const cGameOverTextSize         = 28;       // Y offset for playes grid
-const cNextTetriminoGridXOffset = 15;       // 15 pixels between grid and next tetriminos
+const cGridYOffset              = 75;           // Y offset for playes grid
+const cTextSize                 = 20;           // Y offset for playes grid
+const cGameOverTextSize         = 28;           // Y offset for playes grid
+const cNextTetriminoGridXOffset = 15;           // 15 pixels between grid and next tetriminos
 const cNextTetriminoZoomFactor  = 0.75; 
 const cNextTetriminoHeight      = cCellSize * 2.5 * cNextTetriminoZoomFactor; // Plan two rows per tetrimino
 const cHoldTetriminoHeight      = cCellSize * 4.0 * cNextTetriminoZoomFactor; // Up to fout rows for the bat when rotated vertically
 
 // Speed control
-const cRemovedLineDelay         = 200;      // Delay before removing the lines cleared in ms
+const cRemovedLineDelay         = 200;          // Delay before removing the lines cleared in ms
 const cFrameRate                = 60;
-const cStartLevel               = 2;        // player starting level
-const cKeyRepeatThreshold       = 8;        // threesold for trigerring left-right key repeatition
-const cAccelerateDefaultSpeed   = 20;       // when presseing accelerate key, the default speed is level 10 (but can be more depending on active level)
+const cStartLevel               = 2;            // player starting level
+const cKeyRepeatThreshold       = 8;            // threesold for trigerring left-right key repeatition
+const cAccelerateDefaultSpeed   = 20;           // when presseing accelerate key, the default speed is level 10 (but can be more depending on active level)
 
 // Grid Cells values
-const cHighLightedCell          = 20;       // Cells to be highlightd before removed
-const cEmptyPos                 = 0;        // cell grid not filled with  a tetrimino
-const cColorDarkGrey            = 80;       // dark grey color for the tetrimino placed in the grid
-const cWhiteColor               = 255;      // white color
-const cMediumGrey               = 128;      // Medium Grey color
+const cHighLightedCell          = 20;           // Cells to be highlightd before removed
+const cEmptyPos                 = 0;            // cell grid not filled with  a tetrimino
+const cColorDarkGrey            = 80;           // dark grey color for the tetrimino placed in the grid
+const cWhiteColor               = 255;          // white color
+const cMediumGrey               = 128;          // Medium Grey color
+const cColorRed                 = [128,0,0];    // red color
+const cTetriminoDefaultColor    = cColorRed;    // default red for falling te
+const cTetriminoShadowColor     = [250,200,200];    // default light red color for falling te
+
 
 // Player accounts
 const cDefaultPlayersNb         = 2;
-let gPlayerContexts             = [];       // Store reference for each player context objetc
+let gPlayerContexts             = [];           // Store reference for each player context objetc
 let gActiveNbOfPlayers          = cDefaultPlayersNb;        // Nb of active players
-let gLocalPlayers               = 2;        // #Local players with wide grid
+let gLocalPlayers               = 2;            // #Local players with wide grid
 
 // player type
 const cLocalPlayer              = "local";
@@ -136,8 +140,8 @@ const cNetworkPlayer            = "network";
 
 
 // holds player data and provides functions to update the score
-const cPointPerTetrimino        = 1;        // 10 points for each valid tetrimino placed
-const cPointPerLine             = 10;       // 100 points for the first line
+const cPointPerTetrimino        = 1;            // 10 points for each valid tetrimino placed
+const cPointPerLine             = 10;           // 100 points for the first line
 const cEventLinesCleared        = "cEventLinesCleared";
 const cEventTetriminoAdded      = "cEventTetriminoAdded";
 const cEventGameOver            = "cEventGameOver";
@@ -230,26 +234,16 @@ function draw() {
     // Refresh grid
     pPlayerContext.grid.removeCompletedLinesAndDisplayBlink();
     pPlayerContext.grid.display(xOffset, yOffset, pPlayerContext.cellSize);
-    pPlayerContext.tetrimino.display(xOffset, yOffset, pPlayerContext.cellSize);
-
+    pPlayerContext.tetrimino.display(xOffset, yOffset, pPlayerContext.cellSize, cTetriminoDefaultColor);
+    pPlayerContext.tetrimino.displayShadow( xOffset, yOffset, pPlayerContext.cellSize, cTetriminoShadowColor);
     // Display context
     if (
       pPlayerContext.playerType == cLocalPlayer ||
       pPlayerContext.playerType == cLocalBotPlayer
     ) {
       pPlayerContext.displayScore(xOffset, yOffset, cTextSize);
-      pPlayerContext.displayNextTetriminos(
-        xOffset,
-        yOffset,
-        cNbNextTetriminoToDisplay,
-        cTextSize
-      );
-      pPlayerContext.displayHoldTetrimino(
-        xOffset,
-        yOffset,
-        cTextSize
-      );
-
+      pPlayerContext.displayNextTetriminos(xOffset, yOffset, cNbNextTetriminoToDisplay,cTextSize );
+      pPlayerContext.displayHoldTetrimino(xOffset, yOffset, cTextSize);
     }
 
     // Determine next move
