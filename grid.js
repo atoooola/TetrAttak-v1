@@ -276,32 +276,4 @@ class Grid {
       }
     }
   }
-
-  // Display the shadow of the current tetrimino where it will  fall if dropped
-  displayShadow(xOffset, yOffset, pCellSize) {
-    let shadowPosition = this.position.copy();
-    while (
-      this.grid.isValidPosition(this.shape, {
-        x: shadowPosition.x,
-        y: shadowPosition.y + 1,
-      })
-    ) {
-      shadowPosition.y++;
-    }
-
-    for (let row = 0; row < this.shape.length; row++) {
-      for (let col = 0; col < this.shape[row].length; col++) {
-        if (this.shape[row][col] !== 0) {
-          fill(64); // Shadow color
-          rect(
-            (shadowPosition.x + col) * pCellSize + xOffset,
-            (shadowPosition.y + row) * pCellSize + yOffset,
-            pCellSize,
-            pCellSize
-          );
-        }
-      }
-    }
-  }
-
 }

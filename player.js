@@ -13,7 +13,7 @@ class Player {
     this.keyMoveDelay = 8;                                       // #frames count before considering next key input (to control auto-repeat). 
     this.cellSize = pCellSize;
     this.grid = new Grid(cNbRows, cNbColumns, pCellSize, pPlayerID, pEventBus);
-    this.tetrimino = new Tetrimino(this.grid, pTetriminoQueue, pEventBus, pPlayerID, this.tetriminoQueue.getNext(this.playerID), this.gamelevel); 
+    this.tetrimino = new Tetrimino(this.grid, pTetriminoQueue, pEventBus, pPlayerID, this.tetriminoQueue.getNext(this.playerID), this.gamelevel, cTetriminoDefaultColor); 
     this.holdedTetrimino = null;                                  // nothing in the holdTetrimino position by default
     this.playerType = pPlayerType;                               // player type between Bot, Local & network
     this.bot = new BotPlayer(this.grid, this.tetrimino);         // Store tetris bot context
@@ -160,11 +160,12 @@ class Player {
     const nextTetriminos = this.tetriminoQueue.readNext(this.playerID, pNbTetriminoToDisplay);
 
     nextTetriminos.forEach((tetriminoShapeID, index) => {
-      const tetrimino = new Tetrimino(this.grid, this.triminoQueue, this.eventBus, this.playerID,tetriminoShapeID, this.gamelevel );
+      const tetrimino = new Tetrimino(this.grid, this.tetriminoQueue, this.eventBus, this.playerID, tetriminoShapeID, this.gamelevel, cTetriminoDefaultColor );
       tetrimino.position.x = 0; //by default, new tetrimino are centered
       const xOffset = pXOffset + (this.grid.columnsNb * this.cellSize) + cNextTetriminoGridXOffset;
       const yOffset = pYOffset + (index * cNextTetriminoHeight) ;
-      tetrimino.display(xOffset, yOffset, this.cellSize * cNextTetriminoZoomFactor); // Pass an additional parameter to the display function to indicate preview mode
+
+      tetrimino.display(xOffset, yOffset, this.cellSize * cNextTetriminoZoomFactor, this.tetrimino.color); 
     });
   }
 
@@ -190,7 +191,7 @@ class Player {
 
       //const holdTetrimino = new Tetrimino(this.grid, this.tetriminoQueue, this.eventBus, this.playerID, this.holdedTetrimino.shapeID, this.gamelevel);
       this.holdedTetrimino.position.x = 0; //by default, the hold tetrimino is centered
-      this.holdedTetrimino.display(xOffset, yOffset + pTextSize*0.8, this.cellSize * cNextTetriminoZoomFactor);
+      this.holdedTetrimino.display(xOffset, yOffset + pTextSize*0.8, this.cellSize * cNextTetriminoZoomFactor, this.holdedTetrimino.color);
     }
   }
 }
