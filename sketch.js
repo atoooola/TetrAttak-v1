@@ -115,15 +115,17 @@ const cStartLevel               = 2;            // player starting level
 const cKeyRepeatThreshold       = 8;            // threesold for trigerring left-right key repeatition
 const cAccelerateDefaultSpeed   = 20;           // when presseing accelerate key, the default speed is level 10 (but can be more depending on active level)
 
-// Grid Cells values
-const cHighLightedCell          = 20;           // Cells to be highlightd before removed
-const cEmptyPos                 = 0;            // cell grid not filled with  a tetrimino
+// Grid Cells values & color
 const cColorDarkGrey            = 80;           // dark grey color for the tetrimino placed in the grid
 const cWhiteColor               = 255;          // white color
 const cMediumGrey               = 128;          // Medium Grey color
+const cGreyBackground           = 200;
 const cColorRed                 = [128,0,0];    // red color
 const cTetriminoDefaultColor    = cColorRed;    // default red for falling te
-const cTetriminoShadowColor     = [250,200,200];    // default light red color for falling te
+const cTetriminoShadowColor     = [250,200,200];// default light red color for falling te
+const cHighLightedCell          = 20;           // Cells to be highlightd before removed
+const cEmptyPos                 = 0;            // cell grid not filled with  a tetrimino
+const cStandardFilledCell       = "F";          // medium grey
 
 
 // Player accounts
@@ -176,7 +178,7 @@ function setup() {
   let playerType = cLocalPlayer; // local player by default
   let inputSettings = cP1InputSettings; // Defauylt input setting for local players
 
-  gActiveNbOfPlayers = cDefaultPlayersNb; // -------------> Should be dynamic later
+  llljjjjgActiveNbOfPlayers = cDefaultPlayersNb; // -------------> Should be dynamic later
 
   // Create a TetriminoQueue with a batch size of 10
   const cTetriminoQueue = new TetriminoQueue(
@@ -234,8 +236,9 @@ function draw() {
     // Refresh grid
     pPlayerContext.grid.removeCompletedLinesAndDisplayBlink();
     pPlayerContext.grid.display(xOffset, yOffset, pPlayerContext.cellSize);
-    pPlayerContext.tetrimino.display(xOffset, yOffset, pPlayerContext.cellSize, cTetriminoDefaultColor);
     pPlayerContext.tetrimino.displayShadow( xOffset, yOffset, pPlayerContext.cellSize, cTetriminoShadowColor);
+    // display tetrimino after its shadow to be on front layer
+    pPlayerContext.tetrimino.display(xOffset, yOffset, pPlayerContext.cellSize, cTetriminoDefaultColor);
     // Display context
     if (
       pPlayerContext.playerType == cLocalPlayer ||
