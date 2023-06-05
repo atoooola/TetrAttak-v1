@@ -266,6 +266,10 @@ class Grid {
   
     if ( (firstNonEmptyRow+1) == this.rowsNb ) { return false; }   // no bonus can be added if there is no filled cells
     
+    ////////////////////////////////////////////////////////////
+    // Detect when there are less blocs available then needed //
+    ////////////////////////////////////////////////////////////
+
     // Process each bonus to be added to player grid
     for (let i = 0; i < pNbBonus; i++) {
       let validPositionFound = false;
@@ -275,8 +279,8 @@ class Grid {
       // Check if random position is filled annd so, available for a bonus
       while ( validPositionFound == false) {
         // Generate a random position within the grid
-        randomRow = firstNonEmptyRow + Math.floor(Math.random() * ((this.rowsNb-1) - firstNonEmptyRow));
-        randomCol = Math.floor(Math.random() * (this.columnsNb-1));
+        randomRow = firstNonEmptyRow + Math.floor(Math.random() * ((this.rowsNb) - firstNonEmptyRow));
+        randomCol = Math.floor(Math.random() * (this.columnsNb));
         if (this.cells[randomRow][randomCol] == cStandardFilledCell) { validPositionFound = true; }
       }
           
@@ -398,7 +402,7 @@ class Grid {
           const bonusType =  cellValue;
           const bonusColor = this.getBonusColor(bonusType);
           //const bonusLetter = this.getBonusLetter(bonusType);
-          const bonusLetter = this.jjjcells[row][col];
+          const bonusLetter = this.cells[row][col];
 
           // Calculate the position and size of the bonus pastille
           const bonusSize = pCellsize;
@@ -425,7 +429,7 @@ class Grid {
           fill(255);
 
           // Draw the bonus letter at the center of the pastille
-          text(bonusLetter, bonusX, bonusY);
+          text(bonusLetter, bonusX, bonusY + 1);
         }
       }
     }
