@@ -56,9 +56,11 @@
 // >        Multiplayer > Multiplayer back-end logic on node.js
 // >        bonus mode >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 // >        bonus mode > generate bonus when making 2+ lines
+// > (done) bonus mode > bug. addBonus() never address line 19  
+// >        bonus mode > avoid endless loop when less bloc availables than needed
 // >        bonus mode > display bonus pipe bellow the grid
 // >        bonus mode > send bonus to play
-// >        bonus mode > A (Add Line) : Empile une ligne en bas du terrain du joueur ciblé. Cette ligne comporte deux trous (ou plus) placés aléatoirement.
+// > (inpr) bonus mode > A (Add Line) : Empile une ligne en bas du terrain du joueur ciblé. Cette ligne comporte deux trous (ou plus) placés aléatoirement.
 // >        bonus mode > B (Special Blocks Clear) : Transforme les blocs spéciaux sur le terrain de la cible en blocs normaux. N'affecte pas les blocs de l'inventaire.
 // >        bonus mode > C (Clear Line) : Supprime la ligne la plus basse du terrain de la cible.
 // >        bonus mode > G (Block Gravity) : Fait tomber les blocs en porte-à-faux du terrain ciblé.
