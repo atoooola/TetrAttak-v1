@@ -14,9 +14,10 @@ class Player {
     this.cellSize = pCellSize;
     this.grid = new Grid(cNbRows, cNbColumns, pCellSize, pPlayerID, pEventBus);
     this.tetrimino = new Tetrimino(this.grid, pTetriminoQueue, pEventBus, pPlayerID, this.tetriminoQueue.getNext(this.playerID), this.gamelevel, cTetriminoDefaultColor); 
-    this.holdedTetrimino = null;                                  // nothing in the holdTetrimino position by default
+    this.holdedTetrimino = null;                                 // nothing in the holdTetrimino position by default
     this.playerType = pPlayerType;                               // player type between Bot, Local & network
     this.bot = new BotPlayer(this.grid, this.tetrimino);         // Store tetris bot context
+    this.bonusFifoQueue = []; // new player attribute to store received bonuses in FIFO mode
 
     // Input settings
     this.inputSettings = pInputSettings;
@@ -26,6 +27,7 @@ class Player {
     this.eventBus.subscribe(cEventTetriminoAdded, this.eventTetriminoAdded.bind(this));
     this.eventBus.subscribe(cEventGameOver, this.eventGameOver.bind(this));
     this.eventBus.subscribe(cEventHoldTetrimino, this.eventHoldTetrimino.bind(this));
+    this.eventBus.subscribe(cEventBonusesWon, this.eventBonusesWon.bind(this));   
   }
   
   eventLinesCleared(pClearingPlayerID, pNbLinesCleared) {
@@ -59,6 +61,13 @@ class Player {
     if (pHoldingPlayerID == this.playerID ) {
       // checks if the player who cleared the lines is the current player
     }  
+  }
+
+  eventBonusesWon(pHoldingPlayerID, pBonusQueue) {
+    if (pHoldingPlayerID == this.playerID) {
+      // checks if the player who won the bonuses is the current player
+      this.bonusFifoQueue.push(...pBonusQueue); // add the received bonuses to the player's bonus queue
+    }
   }
 
 
@@ -192,6 +201,32 @@ class Player {
       //const holdTetrimino = new Tetrimino(this.grid, this.tetriminoQueue, this.eventBus, this.playerID, this.holdedTetrimino.shapeID, this.gamelevel);
       this.holdedTetrimino.position.x = 0; //by default, the hold tetrimino is centered
       this.holdedTetrimino.display(xOffset, yOffset + pTextSize*0.8, this.cellSize * cNextTetriminoZoomFactor, this.holdedTetrimino.color);
+    }
+  }
+
+  // display bellow the grid the cNbColumns first bonus from left to right
+  displayBonusQueue(pXOffset, pYOffset, pTextSize) {
+    textStyle(NORMAL);
+    textSize(pTextSize * 0.8);
+    fill(0);
+  
+    // Calculate the starting position for the bonus queue display
+    const bonusXOffset = pXOffset;
+    const bonusYOffset = pYOffset + (this.grid.rowsNb * this.cellSize);
+  
+    textAlign(LEFT);
+    for (let i = 0; i < this.grid.columnsNb; i++) {
+      const bonusIndex = i < this.bonusFifoQueue.length ? i : null;
+      const bonus = bonusIndex !== null ? this.bonusFifoQueue[bonusIndex] : null;
+      fill(cMediumGrey); // Fill the empty cells with white
+      rect(bonusXOffset + i * (this.cellSize + 2), bonusYOffset, this.cellSize, this.cellSize);
+  
+      if (bonus !== null) {
+
+        const bonusColor = bonus !== null ? cBonusTypes[bonus].color : color(0); // retrieve bonus color from cBonusTypes or default to black
+        fill(bonusColor);
+        ellipse(bonusXOffset, bonusYOffset, this.cellSize, this.cellSize);
+      }
     }
   }
 }

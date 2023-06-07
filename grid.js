@@ -111,23 +111,41 @@ class Grid {
     let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
   
     for (let row = this.rowsNb - 1; row >= 0; ) {
-      if (this.isLineComplete(row) == true) {
+      if (this.isLineComplete(row)) {
+        // remove the line in the grid & increase removedline
         this.removeLine(row);
-        //do not decrease row because .removeline shift up
         linesToBeCleared++;
+      } else {
+        row--;
       }
-      else { row--; }
     }
-    if ( linesToBeCleared && this.simulationMode==false) { 
-      // if not in simulation mode and more than a line have been cleared
-      // Update score calculation & metrics
-      this.eventBus.emit( cEventLinesCleared, this.playerID, linesToBeCleared );   
-    }
+  
     return linesToBeCleared;
   }
+  
+  // Return the an array with the list of bonuses in hte specified row# of the grid
+  getLineBonuses(row) {
+    const bonuses = [];
+    for (let col = 0; col < this.columnsNb; col++) {
+      const cellValue = this.cells[row][col];
+      if (cellValue in cBonusTypes) {
+        bonuses.push(cellValue);
+      }
+    }
+    return bonuses;
+  }
 
+  // Check for completed lines, remove them and shift the remaining lines down
+  // Set completed line to dark gray in the grid for brief display before removal
+  // if at least two lines are cleared, generate bonus in the player grid
+  // Emit "cEventLinesCleared" event with the number of lines cleared
+  // If not in simulation mode, Emit "cEventBonusesWon" event with the Bonus that were presents in the lines cleared
+  // return the  number of lines deleted between 0 and 4
   async removeCompletedLinesAndDisplayBlink(pDisplay = true) {
+
     let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
+    const bonusesWon = []; // array to store the bonuses won in the completed lines
+
     // If the code is already waiting, return immediately
     if (this.isWaiting == true && pDisplay == true) {
       return linesToBeCleared;
@@ -137,6 +155,14 @@ class Grid {
     for (let row = this.rowsNb - 1; row >= 0; row-- ) {
       // Highlight all the rows completed and count the nb
       if (this.isLineComplete(row) == true) {
+
+        if ( this.simulationMode == false ) {
+          const lineBonuses = this.getLineBonuses(row); // get the bonuses present in the completed line
+          if (lineBonuses.length > 0) {
+            bonusesWon. push(...lineBonuses); // add the line bonuses to the overall bonuses won
+          }
+        }
+
         this.highlightLine(row);
         linesToBeCleared++;
       }
@@ -155,9 +181,17 @@ class Grid {
       }
       linesToBeCleared = this.removeCompletedLines();
 
+      // if at least two lines are cleared, generate bonus in the player grid
       if (linesToBeCleared>1) {
         // Generate bonux when two lines or more are cleared
         this.addBonus( linesToBeCleared-1 );   
+      }
+
+      if (this.simulationMode === false) {
+        this.eventBus.emit(cEventLinesCleared, this.playerID, linesToBeCleared);
+        if (bonusesWon.length > 0 ) {
+          this.eventBus.emit(cEventBonusesWon, this.playerID, bonusesWon);
+        }
       }
 
     }

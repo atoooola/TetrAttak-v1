@@ -58,7 +58,10 @@
 // >        bonus mode > generate bonus when making 2+ lines
 // > (done) bonus mode > bug. addBonus() never address line 19  
 // >        bonus mode > avoid endless loop when less bloc availables than needed
+// > (done) bonus mode > capture Bonus in completed lines in a player fifo queue 
 // >        bonus mode > display bonus pipe bellow the grid
+// >        bonus mode > (bug) Bonus not won when four lines are made with bar
+// >        bonus mode > (bug) Bonus list not properly displayed => add a method to display a bonus with its text
 // >        bonus mode > send bonus to play
 // > (inpr) bonus mode > A (Add Line) : Empile une ligne en bas du terrain du joueur ciblé. Cette ligne comporte deux trous (ou plus) placés aléatoirement.
 // >        bonus mode > B (Special Blocks Clear) : Transforme les blocs spéciaux sur le terrain de la cible en blocs normaux. N'affecte pas les blocs de l'inventaire.
@@ -83,8 +86,8 @@
 // Debug
 const cInputEventsDebug         = true;
 const cScoringDebug             = false;        // DebudFlag
-const cScoringDebugSamePiece    = false;        // only use one piece (no random)
-const cScoringDebugPieceNum     = 5;            // L
+const cDebugSamePiece           = true;        // only use one piece (no random)
+const cDebugPieceNum            = 0;            // L
 
 // Sizing 
 const cQueueBatchSize           = 10;           // #Tetrino batch size for the queue
@@ -99,7 +102,7 @@ const cNbColumns                = 10;           // Per 10 Columns
 
 // Display control
 const cWidth                    = 800;
-const cHeight                   = 500;
+const cHeight                   = 550;
 const cCellSize                 = 20;           // 20 pixels by default
 const cCellSizeSmall            = 7;
 const cGridYOffset              = 75;           // Y offset for playes grid
@@ -150,6 +153,7 @@ const cEventLinesCleared        = "cEventLinesCleared";
 const cEventTetriminoAdded      = "cEventTetriminoAdded";
 const cEventGameOver            = "cEventGameOver";
 const cEventHoldTetrimino       = "cEventHoldTetrimino";
+const cEventBonusesWon          = "cEventBonusesWon";
 
 // Player 1 default keyboard setting
 const cP1InputSettings = {
@@ -180,7 +184,7 @@ function setup() {
   let playerType = cLocalPlayer; // local player by default
   let inputSettings = cP1InputSettings; // Defauylt input setting for local players
 
-  llljjjjgActiveNbOfPlayers = cDefaultPlayersNb; // -------------> Should be dynamic later
+  ActiveNbOfPlayers = cDefaultPlayersNb; // -------------> Should be dynamic later
 
   // Create a TetriminoQueue with a batch size of 10
   const cTetriminoQueue = new TetriminoQueue(
@@ -249,6 +253,7 @@ function draw() {
       pPlayerContext.displayScore(xOffset, yOffset, cTextSize);
       pPlayerContext.displayNextTetriminos(xOffset, yOffset, cNbNextTetriminoToDisplay,cTextSize );
       pPlayerContext.displayHoldTetrimino(xOffset, yOffset, cTextSize);
+      pPlayerContext.displayBonusQueue(xOffset + (pPlayerContext.cellSize * pPlayerContext.grid.columnsNb +1) , yOffset, cTextSize);
     }
 
     // Determine next move
