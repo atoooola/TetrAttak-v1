@@ -59,10 +59,10 @@
 // > (done) bonus mode > bug. addBonus() never address line 19  
 // >        bonus mode > avoid endless loop when less bloc availables than needed
 // > (done) bonus mode > capture Bonus in completed lines in a player fifo queue 
-// >        bonus mode > display bonus pipe bellow the grid
-// >        bonus mode > (bug) Bonus not won when four lines are made with bar
-// >        bonus mode > (bug) Bonus list not properly displayed => add a method to display a bonus with its text
-// >        bonus mode > send bonus to play
+// > (done) bonus mode > display bonus pipe bellow the grid
+// > (done) bonus mode > (bug) Bonus not won when four lines are made with bar
+// > (done) bonus mode > (bug) Bonus list not properly displayed => add a method to display a bonus with its text
+// >        bonus mode > send bonus to player N
 // > (inpr) bonus mode > A (Add Line) : Empile une ligne en bas du terrain du joueur ciblé. Cette ligne comporte deux trous (ou plus) placés aléatoirement.
 // >        bonus mode > B (Special Blocks Clear) : Transforme les blocs spéciaux sur le terrain de la cible en blocs normaux. N'affecte pas les blocs de l'inventaire.
 // >        bonus mode > C (Clear Line) : Supprime la ligne la plus basse du terrain de la cible.
@@ -99,7 +99,6 @@ const cNbNextTetriminoToDisplay = 3;
 const cNbRows                   = 20;           // Grid is 20 lines
 const cNbColumns                = 10;           // Per 10 Columns
 
-
 // Display control
 const cWidth                    = 800;
 const cHeight                   = 550;
@@ -123,15 +122,15 @@ const cAccelerateDefaultSpeed   = 20;           // when presseing accelerate key
 // Grid Cells values & color
 const cColorDarkGrey            = 80;           // dark grey color for the tetrimino placed in the grid
 const cWhiteColor               = 255;          // white color
-const cMediumGrey               = 128;          // Medium Grey color
+const cMediumGrey               = [128,128,128];// Medium Grey color
 const cGreyBackground           = 200;
 const cColorRed                 = [128,0,0];    // red color
 const cTetriminoDefaultColor    = cColorRed;    // default red for falling te
 const cTetriminoShadowColor     = [250,200,200];// default light red color for falling te
+const cBonusQueueColor          = [200,200,200];//  
 const cHighLightedCell          = 20;           // Cells to be highlightd before removed
 const cEmptyPos                 = 0;            // cell grid not filled with  a tetrimino
 const cStandardFilledCell       = "F";          // medium grey
-
 
 // Player accounts
 const cDefaultPlayersNb         = 2;
@@ -144,6 +143,9 @@ const cLocalPlayer              = "local";
 const cLocalBotPlayer           = "localBot";
 const cBotPlayer                = "bot";
 const cNetworkPlayer            = "network";
+
+// Bot config
+const cRandomSelectOneOfBestMove= false;        // when several move have the same score, randomly select one
 
 
 // holds player data and provides functions to update the score
@@ -241,7 +243,7 @@ function draw() {
 
     // Refresh grid
     pPlayerContext.grid.removeCompletedLinesAndDisplayBlink();
-    pPlayerContext.grid.display(xOffset, yOffset, pPlayerContext.cellSize);
+    pPlayerContext.grid.displayGrid(xOffset, yOffset, pPlayerContext.cellSize);
     pPlayerContext.tetrimino.displayShadow( xOffset, yOffset, pPlayerContext.cellSize, cTetriminoShadowColor);
     // display tetrimino after its shadow to be on front layer
     pPlayerContext.tetrimino.display(xOffset, yOffset, pPlayerContext.cellSize, cTetriminoDefaultColor);
@@ -253,7 +255,7 @@ function draw() {
       pPlayerContext.displayScore(xOffset, yOffset, cTextSize);
       pPlayerContext.displayNextTetriminos(xOffset, yOffset, cNbNextTetriminoToDisplay,cTextSize );
       pPlayerContext.displayHoldTetrimino(xOffset, yOffset, cTextSize);
-      pPlayerContext.displayBonusQueue(xOffset + (pPlayerContext.cellSize * pPlayerContext.grid.columnsNb +1) , yOffset, cTextSize);
+      pPlayerContext.displayBonusQueue(xOffset, yOffset, cTextSize);
     }
 
     // Determine next move
