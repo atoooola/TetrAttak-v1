@@ -14,6 +14,8 @@
 // > (done) Rendering > Game over blinking on the screen screen
 // >        Rendering > Place opponent grid depending on their ranking before or after the active player
 // >        Rendering > Display Grid number / Player name
+// >        Rendering > (bug) Display bug after Tetris and bonus generated. The grid color on bonus bar + text shift from 3/5 pix
+//                      console.log all display parameters. Text size ? Text bold ?                
 // > (done) Metrics > Improve text layout
 // >        Metrics > nb lines played  
 // > (done) Metrics > Display player score MVP (score & level)
@@ -62,6 +64,7 @@
 // > (done) bonus mode > display bonus pipe bellow the grid
 // > (done) bonus mode > (bug) Bonus not won when four lines are made with bar
 // > (done) bonus mode > (bug) Bonus list not properly displayed => add a method to display a bonus with its text
+// >        bonus mode > Limit bonus Queue to grid width
 // >        bonus mode > send bonus to player N
 // > (inpr) bonus mode > A (Add Line) : Empile une ligne en bas du terrain du joueur ciblé. Cette ligne comporte deux trous (ou plus) placés aléatoirement.
 // >        bonus mode > B (Special Blocks Clear) : Transforme les blocs spéciaux sur le terrain de la cible en blocs normaux. N'affecte pas les blocs de l'inventaire.

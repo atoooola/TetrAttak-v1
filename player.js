@@ -113,6 +113,7 @@ class Player {
 
   // Update the score based on the number of lines that have been cleated
   displayScore(pXOffset, pYOffset, pTextSize) {
+
     // Display scores
     textStyle(NORMAL);
     textSize(pTextSize*.7);
@@ -131,7 +132,7 @@ class Player {
     textSize(pTextSize*1.3);
     const textXOffsetLeft = pXOffset;
     text(`Level ${this.gamelevel}`, textXOffsetLeft, pYOffset - 5 );  
-      
+          
     if (this.gameOver == true) {
       textStyle(BOLD);
       textSize(pTextSize*1.3);

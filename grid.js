@@ -15,7 +15,7 @@ const cBonusTypes = {
     probability: 0.2,
   },
   G: {
-    color: [255, 255, 0], // Yellow
+    color: [200, 200, 0], // Yellow
     name: "Block Gravity",
     probability: 0.1,
   },
@@ -421,6 +421,7 @@ class Grid {
 
   // Display the grid on the canvas
   displayGrid(pxOffset, pyOffset, pCellsize) {
+
     // Draw a grey background for the grid
     fill(cColorDarkGrey);
     strokeWeight(1);
