@@ -70,9 +70,12 @@ getBestMove(pMoves) {
   }
 
   // Randomly select one move from the best moves array
-  const randomIndex = Math.floor(Math.random() * bestMoves.length);
-  if (cScoringDebug) { const randomIndex = 0; }     // always select the same for easier debug 
-  const selectedMove = bestMoves[randomIndex];
+  let selectedMove = bestMoves[0];    // by default always the first move
+  if (cRandomSelectOneOfBestMove==true) {
+    // randomly select one of the best
+    const randomIndex = Math.floor(Math.random() * bestMoves.length);
+    selectedMove = bestMoves[randomIndex];
+  }
 
   // Current shape to be evaluated
   if (cScoringDebug) {

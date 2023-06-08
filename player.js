@@ -117,6 +117,7 @@ class Player {
     textStyle(NORMAL);
     textSize(pTextSize*.7);
     fill(0);
+    strokeWeight(1);
 
     // Write Lines & Score
     textAlign(RIGHT);
@@ -157,6 +158,7 @@ class Player {
     textStyle(NORMAL);
     textSize(pTextSize * 0.8);
     fill(0);
+    strokeWeight(1);
 
     // Write Lines & Score
     textAlign(LEFT);
@@ -184,6 +186,7 @@ class Player {
     // Display Hold
     textStyle(NORMAL);
     textSize(pTextSize * 0.8);
+    strokeWeight(1);
     fill(0);
 
     // calculate X offset to be positionned on the right of the grid as for NextTetriminos
@@ -206,28 +209,43 @@ class Player {
 
   // display bellow the grid the cNbColumns first bonus from left to right
   displayBonusQueue(pXOffset, pYOffset, pTextSize) {
+
+    // Display BonusQueue description
     textStyle(NORMAL);
     textSize(pTextSize * 0.8);
     fill(0);
-  
-    // Calculate the starting position for the bonus queue display
-    const bonusXOffset = pXOffset;
-    const bonusYOffset = pYOffset + (this.grid.rowsNb * this.cellSize);
-  
     textAlign(LEFT);
-    for (let i = 0; i < this.grid.columnsNb; i++) {
-      const bonusIndex = i < this.bonusFifoQueue.length ? i : null;
-      const bonus = bonusIndex !== null ? this.bonusFifoQueue[bonusIndex] : null;
-      fill(cMediumGrey); // Fill the empty cells with white
-      rect(bonusXOffset + i * (this.cellSize + 2), bonusYOffset, this.cellSize, this.cellSize);
+    text(`BONUS`, pXOffset, pYOffset + ((this.grid.rowsNb +1) * this.cellSize ) );  
   
-      if (bonus !== null) {
+    // Draw the bonus bar and active bonuses
+    stroke(cBonusQueueColor);
+    strokeWeight(1);
 
-        const bonusColor = bonus !== null ? cBonusTypes[bonus].color : color(0); // retrieve bonus color from cBonusTypes or default to black
-        fill(bonusColor);
-        ellipse(bonusXOffset, bonusYOffset, this.cellSize, this.cellSize);
-      }
+    let bonusIndex = 0;
+
+    for (let i = (this.grid.columnsNb-1); i >= 0; i--) {
+      const bonusXOffset = pXOffset + i * this.cellSize;
+      const bonusYOffset = pYOffset + (this.grid.rowsNb * this.cellSize) + 3;  
+
+      fill(cBonusQueueColor); // Fill the empty cells with white
+      rect(bonusXOffset, bonusYOffset + pTextSize * 1.2, this.cellSize, this.cellSize);
+  
+      // set index to i when smaller than nb of bonus in queue, otherwise null
+      // const bonusIndex = i < this.bonusFifoQueue.length ? i : null;
+      if ( bonusIndex < this.bonusFifoQueue.length) {
+        const bonusID = this.bonusFifoQueue[bonusIndex];
+        //const bonusColor = bonus !== null ? cBonusTypes[bonus].color : color(0); // retrieve bonus color from cBonusTypes or default to black
+        this.grid.drawBonus(bonusID, bonusXOffset + this.cellSize / 2 , bonusYOffset + pTextSize * 1.2 + this.cellSize / 2, this.cellSize)
+      }    
+   
+      bonusIndex++; // get next available bonus
     }
+  // Draw bold square around active bonus
+  stroke(cColorRed);
+  strokeWeight(3);
+  noFill();
+  rect(pXOffset+((this.grid.columnsNb-1)*this.cellSize), pYOffset + (this.grid.rowsNb * this.cellSize) + pTextSize * 1.2, this.cellSize, this.cellSize);
+
   }
 }
   

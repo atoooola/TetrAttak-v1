@@ -298,7 +298,7 @@ class Grid {
     const bonusKeys = Object.keys(cBonusTypes);
     const firstNonEmptyRow = this.firstNonEmptyRow();  // limit bad allocation by limiting search to nonEmpty rows
   
-    if ( (firstNonEmptyRow+1) == this.rowsNb ) { return false; }   // no bonus can be added if there is no filled cells
+    if ( (firstNonEmptyRow) == this.rowsNb ) { return false; }   // no bonus can be added if there is no filled cells
     
     ////////////////////////////////////////////////////////////
     // Detect when there are less blocs available then needed //
@@ -393,10 +393,37 @@ class Grid {
     return cDefaultBonusColor;
   }
 
+  // Draw a bonus at the defined position with its letter in the middle
+  drawBonus(pBonusID, pX, pY, pBonusSize) {
+    if (pBonusID in cBonusTypes) {
+      const bonusColor = this.getBonusColor(pBonusID);
+
+      // Set the fill and stroke properties for the bonus pastille
+      fill(bonusColor);
+      stroke(255);
+      strokeWeight(1);
+
+      // Draw the bonus pastille
+      ellipse(pX, pY, pBonusSize, pBonusSize);
+
+      // Set the text properties for the bonus letter
+      textSize(pBonusSize * 0.8);
+      textAlign(CENTER, CENTER);
+      textStyle(BOLD);
+
+      // Set the fill color for the bonus letter to white
+      fill(255);
+
+      // Draw the bonus letter at the center of the pastille
+      text(pBonusID, pX, pY + 1);
+    }
+  }
+
   // Display the grid on the canvas
-  display(pxOffset, pyOffset, pCellsize) {
+  displayGrid(pxOffset, pyOffset, pCellsize) {
     // Draw a grey background for the grid
     fill(cColorDarkGrey);
+    strokeWeight(1);
     rect(pxOffset, pyOffset, this.columnsNb * pCellsize, this.rowsNb * pCellsize);
 
     // Draw the grid cells
@@ -419,52 +446,17 @@ class Grid {
           fill(cMediumGrey); // Fill the empty cells with white
         }
         rect(x, y, this.cellSize, this.cellSize);
-
-        // Draw an outline for the cell
-        //stroke(128); // Change the stroke color to white for better visibility
-        //noFill();
-        //rect(x, y, 20, 20);
       }
     }
 
     // Draw the bonuses
     for (let row = 0; row < this.rowsNb; row++) {
       for (let col = 0; col < this.columnsNb; col++) {
-        const cellValue = this.cells[row][col];
-        
-        if (cellValue in cBonusTypes) {
-          const bonusType =  cellValue;
-          const bonusColor = this.getBonusColor(bonusType);
-          //const bonusLetter = this.getBonusLetter(bonusType);
-          const bonusLetter = this.cells[row][col];
+        const cellValue = this.cells[row][col];      
+        const bonusX = col * pCellsize + pCellsize / 2 + pxOffset ;
+        const bonusY = row * pCellsize + pCellsize / 2 + pyOffset ;
+        this.drawBonus(cellValue, bonusX, bonusY, pCellsize);
 
-          // Calculate the position and size of the bonus pastille
-          const bonusSize = pCellsize;
-          //const bonusX = col * pCellsize + pxOffset + pCellsize / 2 - bonusSize / 2;
-          //const bonusY = row * pCellsize + pyOffset + pCellsize / 2 - bonusSize / 2;
-          const bonusX = col * pCellsize + pCellsize / 2 + pxOffset ;
-          const bonusY = row * pCellsize + pCellsize / 2 + pyOffset ;
-
-
-          // Set the fill and stroke properties for the bonus pastille
-          fill(bonusColor);
-          stroke(255);
-          strokeWeight(1);
-
-          // Draw the bonus pastille
-          ellipse(bonusX, bonusY, bonusSize, bonusSize);
-
-          // Set the text properties for the bonus letter
-          textSize(bonusSize * 0.8);
-          textAlign(CENTER, CENTER);
-          textStyle(BOLD);
-
-          // Set the fill color for the bonus letter to white
-          fill(255);
-
-          // Draw the bonus letter at the center of the pastille
-          text(bonusLetter, bonusX, bonusY + 1);
-        }
       }
     }
   }
