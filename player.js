@@ -3,6 +3,7 @@ class Player {
   constructor(pPlayerID, pPlayerType, pTetriminoQueue, pEventBus, pStartLevel, pCellSize, pInputSettings) {
     //super();   
     this.playerID = pPlayerID;
+    this.playerName = "pName";
     this.tetriminoQueue = pTetriminoQueue;
     this.eventBus = pEventBus;
     this.gamelevel = pStartLevel;
@@ -66,10 +67,12 @@ class Player {
   eventBonusesWon(pHoldingPlayerID, pBonusQueue) {
     if (pHoldingPlayerID == this.playerID) {
       // checks if the player who won the bonuses is the current player
-      this.bonusFifoQueue.push(...pBonusQueue); // add the received bonuses to the player's bonus queue
+      const remainingSpace = this.grid.columnsNb - this.bonusFifoQueue.length;
+      const bonusesToAdd = pBonusQueue.slice(0, remainingSpace); // Slice the received bonuses to fit the available space
+  
+      this.bonusFifoQueue.push(...bonusesToAdd); // Add the received bonuses to the player's bonus queue
     }
   }
-
 
   // Update the score based on the number of lines that have been cleated
   updateScoreForLinesCleared(pNbLinesCleared) {
@@ -114,6 +117,8 @@ class Player {
   // Update the score based on the number of lines that have been cleated
   displayScore(pXOffset, pYOffset, pTextSize) {
 
+    push(); // Save current drawing context
+    
     // Display scores
     textStyle(NORMAL);
     textSize(pTextSize*.7);
@@ -127,12 +132,25 @@ class Player {
     text(`Lines ${this.nbLinesCleared}`, textRightXOffset, pYOffset - pTextSize - 5);
     text(`Score ${this.playerScore}`, textRightXOffset, pYOffset - 5);
 
+    // Write Player ID
+    textAlign(LEFT);
+    textStyle(BOLD);
+    textSize(pTextSize*1.8);
+    const textXOffsetLeft = pXOffset;
+    text(`${this.playerID}`, textXOffsetLeft, pYOffset -5);
+    
     // Write Level
     textAlign(LEFT);
+    textStyle(NORMAL);
+    textSize(pTextSize*1.1);
+    text(`Level ${this.gamelevel}`, textXOffsetLeft + pTextSize*1.1, pYOffset - 5 );  
+
+    // write player name
+    textStyle(NORMAL);
     textSize(pTextSize*1.3);
-    const textXOffsetLeft = pXOffset;
-    text(`Level ${this.gamelevel}`, textXOffsetLeft, pYOffset - 5 );  
-          
+    const textYOffsetLeft = pYOffset - pTextSize*1.1 -5 ;
+    text(`${this.playerName}`, textXOffsetLeft + pTextSize*1.1, textYOffsetLeft  );
+         
     if (this.gameOver == true) {
       textStyle(BOLD);
       textSize(pTextSize*1.3);
@@ -152,9 +170,14 @@ class Player {
         text(gameOverText, gameOverX, gridCenterY);
       }
     }
+
+    pop(); // restore context
   }
 
   displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize) {
+
+    push(); // Save current drawing context
+
     // Display Next 
     textStyle(NORMAL);
     textSize(pTextSize * 0.8);
@@ -179,11 +202,16 @@ class Player {
 
       tetrimino.display(xOffset, yOffset, this.cellSize * cNextTetriminoZoomFactor, this.tetrimino.color); 
     });
+
+    pop(); // restore context
   }
 
   const       = cCellSize * 2.5; // Plan two rows per tetrimino
 
   displayHoldTetrimino(pXOffset, pYOffset, pTextSize) {
+
+    push(); // Save current drawing context
+
     // Display Hold
     textStyle(NORMAL);
     textSize(pTextSize * 0.8);
@@ -206,10 +234,14 @@ class Player {
       this.holdedTetrimino.position.x = 0; //by default, the hold tetrimino is centered
       this.holdedTetrimino.display(xOffset, yOffset + pTextSize*0.8, this.cellSize * cNextTetriminoZoomFactor, this.holdedTetrimino.color);
     }
+
+    pop(); // restore context
   }
 
   // display bellow the grid the cNbColumns first bonus from left to right
   displayBonusQueue(pXOffset, pYOffset, pTextSize) {
+
+    push(); // Save current drawing context
 
     // Display BonusQueue description
     textStyle(NORMAL);
@@ -245,8 +277,11 @@ class Player {
   stroke(cColorRed);
   strokeWeight(3);
   noFill();
-  rect(pXOffset+((this.grid.columnsNb-1)*this.cellSize), pYOffset + (this.grid.rowsNb * this.cellSize) + pTextSize * 1.2, this.cellSize, this.cellSize);
+  rect(pXOffset+((this.grid.columnsNb-1)*this.cellSize), pYOffset + (this.grid.rowsNb * this.cellSize) + pTextSize * 1.2 +2, this.cellSize, this.cellSize+2);
+
+  pop(); // restore context
 
   }
+
 }
   

@@ -13,8 +13,8 @@
 // > (done) Rendering > Display shadow of bottom position for active  tetrimino
 // > (done) Rendering > Game over blinking on the screen screen
 // >        Rendering > Place opponent grid depending on their ranking before or after the active player
-// >        Rendering > Display Grid number / Player name
-// >        Rendering > (bug) Display bug after Tetris and bonus generated. The grid color on bonus bar + text shift from 3/5 pix
+// > (done) Rendering > Display Grid number / Player name
+// > (done) Rendering > (bug) Display bug after Tetris and bonus generated. The grid color on bonus bar + text shift from 3/5 pix
 //                      console.log all display parameters. Text size ? Text bold ?                
 // > (done) Metrics > Improve text layout
 // >        Metrics > nb lines played  
@@ -57,15 +57,19 @@
 // >        Multiplayer >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 // >        Multiplayer > Multiplayer back-end logic on node.js
 // >        bonus mode >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-// >        bonus mode > generate bonus when making 2+ lines
+// > (done) bonus mode > generate bonus when making 2+ lines
 // > (done) bonus mode > bug. addBonus() never address line 19  
-// >        bonus mode > avoid endless loop when less bloc availables than needed
+// > (done) bonus mode > (bug) avoid endless loop when less bloc availables than needed
 // > (done) bonus mode > capture Bonus in completed lines in a player fifo queue 
 // > (done) bonus mode > display bonus pipe bellow the grid
 // > (done) bonus mode > (bug) Bonus not won when four lines are made with bar
 // > (done) bonus mode > (bug) Bonus list not properly displayed => add a method to display a bonus with its text
-// >        bonus mode > Limit bonus Queue to grid width
-// >        bonus mode > send bonus to player N
+// > (done) bonus mode > Limit bonus Queue to grid width
+// >        bonus mode > Display an alert when there is the event "Limit bonus Queue to grid width"
+// >        bonus mode > send bonus to player N. Bonus are sent in a queue
+// >        bonus mode > display the queue of attack on the left of the grid
+// >        bones mode > after n seconds the next available attack becomes active and is removed from the queue
+// >        bonus mode > when doing 2+ cEventLinesCleared, the next attack is neutralized
 // > (inpr) bonus mode > A (Add Line) : Empile une ligne en bas du terrain du joueur ciblé. Cette ligne comporte deux trous (ou plus) placés aléatoirement.
 // >        bonus mode > B (Special Blocks Clear) : Transforme les blocs spéciaux sur le terrain de la cible en blocs normaux. N'affecte pas les blocs de l'inventaire.
 // >        bonus mode > C (Clear Line) : Supprime la ligne la plus basse du terrain de la cible.

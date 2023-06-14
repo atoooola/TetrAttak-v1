@@ -300,9 +300,18 @@ class Grid {
   
     if ( (firstNonEmptyRow) == this.rowsNb ) { return false; }   // no bonus can be added if there is no filled cells
     
-    ////////////////////////////////////////////////////////////
-    // Detect when there are less blocs available then needed //
-    ////////////////////////////////////////////////////////////
+    // Limit the number of bonus to be added to the number of standard filled blocks available
+    let availableBlocks = 0;
+    for (let row = firstNonEmptyRow; row < this.rowsNb; row++) {
+      for (let col = 0; col < this.columnsNb; col++) {
+        if (this.cells[row][col] === cStandardFilledCell) {
+          availableBlocks++;
+        }
+      }
+    }
+    if (availableBlocks < pNbBonus) {
+      pNbBonus = availableBlocks;
+    }
 
     // Process each bonus to be added to player grid
     for (let i = 0; i < pNbBonus; i++) {
@@ -395,8 +404,11 @@ class Grid {
 
   // Draw a bonus at the defined position with its letter in the middle
   drawBonus(pBonusID, pX, pY, pBonusSize) {
+    
     if (pBonusID in cBonusTypes) {
       const bonusColor = this.getBonusColor(pBonusID);
+      
+      push(); // Save current drawing context
 
       // Set the fill and stroke properties for the bonus pastille
       fill(bonusColor);
@@ -416,6 +428,8 @@ class Grid {
 
       // Draw the bonus letter at the center of the pastille
       text(pBonusID, pX, pY + 1);
+
+      pop();    // restore context
     }
   }
 
