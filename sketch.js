@@ -106,9 +106,16 @@ const cNbNextTetriminoToDisplay = 3;
 const cNbRows                   = 20;           // Grid is 20 lines
 const cNbColumns                = 10;           // Per 10 Columns
 
-// Display control
+// Display control - Global
 const cWidth                    = 800;
 const cHeight                   = 550;
+const cGameMenuScreen           = "GameMenuScreen";
+const cGameBoardScreen          = "GameBoardScreen";
+let   gActiveScreen             = cGameMenuScreen;
+const cFrameRate                = 60;
+
+
+// Display control - Tetris game screen
 const cCellSize                 = 20;           // 20 pixels by default
 const cCellSizeSmall            = 7;
 const cGridYOffset              = 75;           // Y offset for playes grid
@@ -121,7 +128,6 @@ const cHoldTetriminoHeight      = cCellSize * 4.0 * cNextTetriminoZoomFactor; //
 
 // Speed control
 const cRemovedLineDelay         = 200;          // Delay before removing the lines cleared in ms
-const cFrameRate                = 60;
 const cStartLevel               = 2;            // player starting level
 const cKeyRepeatThreshold       = 8;            // threesold for trigerring left-right key repeatition
 const cAccelerateDefaultSpeed   = 20;           // when presseing accelerate key, the default speed is level 10 (but can be more depending on active level)
@@ -172,7 +178,10 @@ const cP1InputSettings = {
   rotateRight: 73, // Keycode for "i"  
   drop: 32, // space
   accelerate: 17, // CTRL
-  hold : 72 //h
+  hold : 72, //h
+  leftAttack : 81, //q
+  ownAttack : 83, //s
+  rightAttack : 68 //d
 };
 
 // Player 2 default keyboard setting
@@ -183,7 +192,10 @@ const cP2iInputSettings = {
   rotateRight: 101, // Keycode for numpad 5
   drop: 40,      // down arrow
   accelerate: 38, // up arrow
-  hold : 39 // right arrow
+  hold : 39, // right arrow
+  leftAttack : 104, //7 for numpad
+  ownAttack : 105, //8
+  rightAttack : 106 //9
 };
 
 function setup() {
@@ -235,6 +247,77 @@ function setup() {
 }
 
 function draw() {
+  if (gActiveScreen == cGameMenuScreen ){ drawMenuScreen();}
+  else if (gActiveScreen == cGameBoardScreen ) { drawGameScreen(); }
+}
+  
+function drawMenuScreen(){
+
+  // Setup context
+  push();  // Store default draw context
+  background(220);  // Flush screen
+
+  // Title
+  fill(0);
+  textSize(32);
+  textAlign(CENTER, CENTER);
+    // ASCII art title
+    fill(0);
+    textSize(16);
+    textAlign(CENTER, TOP);
+    textFont('Courier New');
+    const asciiArt = `    ______    ___ ______  ____    ____  ______  ______   ____    __  __  _ 
+   |      |  /  _]      ||    \\  /    ||      ||      | /    |  /  ]|  |/ ]
+   |      | /  [_|      ||  D  ) |  o  ||      ||      ||  o  | /  / |  ' / 
+   |_|  |_||    _]_|  |_||    /  |     ||_|  |_||_|  |_||     |/  /  |    \\ 
+     |  |  |   [_  |  |  |    \\ |  _  |  |  |    |  |  |  _  /   \\_ |     |
+     |  |  |     | |  |  |  .  \\|  |  |  |  |    |  |  |  |  \\     ||  .  |
+     |__|  |_____| |__|  |__|\\_||__|__|  |__|    |__|  |__|__|\\____||__|\\_|
+                                                                           `;
+ 
+    
+    text(asciiArt, width/2, height/8);
+  
+  // Display the options
+  // Start game should be blinking every second
+  if (frameCount %cFrameRate < (cFrameRate / 2) ) {
+    fill(0);
+    textSize(20);
+    textAlign(CENTER, CENTER);
+    text("Start Game", width / 2, height / 4 * 3);
+  }
+
+  pop();  // restore default context
+  
+  // Check if "Start Game" option is clicked
+  if (
+    mouseIsPressed &&
+    mouseX >= width / 2 - 100 &&
+    mouseX <= width / 2 + 100 &&
+    mouseY >= (height / 4 * 3) - 20 &&
+    mouseY <= (height / 4 * 3) + 20
+  ) {
+    gActiveScreen = cGameBoardScreen; // Switch to the game state
+  }
+}
+
+function mouseClicked() {
+  // Handle mouse clicks based on the current game state
+  if (gActiveScreen === cGameMenuScreen) {
+    // Check if menu options are clicked
+    if (mouseX >= width / 2 - 100 && mouseX <= width / 2 + 100 &&
+        mouseY >= height / 2 - 20 && mouseY <= height / 2 + 20) {
+          gActiveScreen = cGameBoardScreen; // Switch to the game state
+    }
+  } else if (gActiveScreen === cGameBoardScreen) {
+    // Handle game-specific mouse interactions
+    // ...
+    // ...
+  }
+}
+
+function drawGameScreen(){
+  
   background(220);
 
   // Update and display the game for each player
