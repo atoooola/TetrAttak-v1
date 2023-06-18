@@ -1,3 +1,8 @@
+// Current
+// in player   sendAttack(pTargetType)
+// send to previous or next player based on scoring
+
+
 // Feature List
 // > (done) gameplay > same shape order for all players
 // > (done) gameplay > manage events when line is done or tetrimino placed for updating score 
@@ -22,6 +27,9 @@
 // >        Metrics > time since beginning of play & pieces per second
 // >        Metrics > Bonus for combo
 // >        Matrics > Consider speed of fall in each tetrimino score -> Score higher when dropped
+// >        Core >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> 
+// >        Tetrimino > Add color & gravity attributes
+// >        Grid > Add color attribute, Add display effect attribute
 // > (done) UI&Setting >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> 
 // >        UI&Setting > configure player profile
 // > (done) UI&Setting > configure keys for each player (code conf, not menu)
@@ -52,6 +60,7 @@
 // > (done) hold&release > bug. released piece is added in the middle left or right border if larger than the current tetrimino (=> prevent releasing)
 // > (done) drop     > drop tetrimino to the bottom of the grid
 // > (done) drop     > bug. gameOver not detected as long as the drop key is pressed                     
+// >        controller > support xBox360 controller
 // >        pause > pause mode  for all players
 // >        sendBonus > send bonus to the specified grid
 // >        Multiplayer >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -66,7 +75,7 @@
 // > (done) bonus mode > (bug) Bonus list not properly displayed => add a method to display a bonus with its text
 // > (done) bonus mode > Limit bonus Queue to grid width
 // >        bonus mode > Display an alert when there is the event "Limit bonus Queue to grid width"
-// >        bonus mode > send bonus to player N. Bonus are sent in a queue
+// >        bonus mode > send active bonus in queue to player N. receivedAttack queue (based on keyboard) 
 // >        bonus mode > display the queue of attack on the left of the grid
 // >        bones mode > after n seconds the next available attack becomes active and is removed from the queue
 // >        bonus mode > when doing 2+ cEventLinesCleared, the next attack is neutralized
@@ -74,6 +83,8 @@
 // >        bonus mode > B (Special Blocks Clear) : Transforme les blocs spéciaux sur le terrain de la cible en blocs normaux. N'affecte pas les blocs de l'inventaire.
 // >        bonus mode > C (Clear Line) : Supprime la ligne la plus basse du terrain de la cible.
 // >        bonus mode > G (Block Gravity) : Fait tomber les blocs en porte-à-faux du terrain ciblé.
+// >        bonus mode > + (plus shape) : send plus shape (8th shape) in hold or active tetrimino
+// >        bonus mode > > (speed) : accelerate speed for 10 seconds
 // >        bonus mode > N (Nuke Field) : Efface tous les blocs du terrain ciblé.
 // >        bonus mode > O (Block Bomb) : Fait exploser les blocs O du terrain ciblé. Si le bloc O est au milieu d'autres blocs, il créera simplement un trou de 3x3. S'il est situé dans les lignes supérieures, certains blocs "voleront" plusieurs lignes au-dessus, isolés.
 // >        bonus mode > Q (Block Quake) : Crée une sorte de tremblement de terre sur le terrain ciblé. Les différentes lignes sont décalées d'un ou plusieurs blocs.
@@ -83,18 +94,36 @@
 // >        bonus mode > P (Piece Change) : Change la pièce qui est en train de tomber sur le terrain de la cible en une autre pièce (choisie aléatoirement).
 // >        bonus mode > Z (Zebra Field) : Supprime une colonne sur deux dans le terrain ciblé. Il ne reste après que des lignes.
 // ---------------------------------------------------------------------------------------
-// >        hosting > Host game on Nodejs container on NAS
-// >        workflow > Unit test automation for grid class
+// > EPIC   hosting > Host game on Nodejs container on NAS
+// > EPIC   workflow > Unit test automation for grid class
+// > EPIC   typescript migration
+// > EPIC   hosting > CI-CD & cloud migration
+// > EPIC   observability with open
 // ---------------------------------------------------------------------------------------
 
 // Note pretty print : ctrl k + ctrl f or shift alt f
 
+// ///////////////////////////////////////////////////////////////////
+// Constant & parameters definition
+// ///////////////////////////////////////////////////////////////////
 
-// Debug
+// Debug & log
 const cInputEventsDebug         = true;
 const cScoringDebug             = false;        // DebudFlag
-const cDebugSamePiece           = true;        // only use one piece (no random)
+const cDebugSamePiece           = true;         // only use one piece (no random)
 const cDebugPieceNum            = 0;            // L
+const cDebugBotAttack           = true;         // activate keyboard to capture attack key
+
+const cLogError                 = true;         // Log error message
+const cLogWarning               = true;         // Log warning message
+const cLogInformation           = true;         // Log warning message
+
+// Log constants
+const cLogErrorText             = "ERRR";
+const cLogWarningText           = "WARN";
+const cLogInformationText       = "INFO";
+const cLogseparator             = ";"; 
+
 
 // Sizing 
 const cQueueBatchSize           = 10;           // #Tetrino batch size for the queue
@@ -105,6 +134,7 @@ const cNbNextTetriminoToDisplay = 3;
 // Game sizing  
 const cNbRows                   = 20;           // Grid is 20 lines
 const cNbColumns                = 10;           // Per 10 Columns
+const cDefaultPlayersNb         = 2;
 
 // Display control - Global
 const cWidth                    = 800;
@@ -113,7 +143,6 @@ const cGameMenuScreen           = "GameMenuScreen";
 const cGameBoardScreen          = "GameBoardScreen";
 let   gActiveScreen             = cGameMenuScreen;
 const cFrameRate                = 60;
-
 
 // Display control - Tetris game screen
 const cCellSize                 = 20;           // 20 pixels by default
@@ -145,12 +174,6 @@ const cHighLightedCell          = 20;           // Cells to be highlightd before
 const cEmptyPos                 = 0;            // cell grid not filled with  a tetrimino
 const cStandardFilledCell       = "F";          // medium grey
 
-// Player accounts
-const cDefaultPlayersNb         = 2;
-let gPlayerContexts             = [];           // Store reference for each player context objetc
-let gActiveNbOfPlayers          = cDefaultPlayersNb;        // Nb of active players
-let gLocalPlayers               = 2;            // #Local players with wide grid
-
 // player type
 const cLocalPlayer              = "local";
 const cLocalBotPlayer           = "localBot";
@@ -169,6 +192,13 @@ const cEventTetriminoAdded      = "cEventTetriminoAdded";
 const cEventGameOver            = "cEventGameOver";
 const cEventHoldTetrimino       = "cEventHoldTetrimino";
 const cEventBonusesWon          = "cEventBonusesWon";
+const cEventAttackReceived      = "cEventAttackReceived";
+
+// Attack target
+const cOwnAttack                = "own";            // send effect to own player
+const cPreviousAttack           = "previousAttack"; // send effect to player scoring before
+const cNextAttack               = "nextAttack";     // send effect to next  player
+
 
 // Player 1 default keyboard setting
 const cP1InputSettings = {
@@ -193,10 +223,23 @@ const cP2iInputSettings = {
   drop: 40,      // down arrow
   accelerate: 38, // up arrow
   hold : 39, // right arrow
-  leftAttack : 104, //7 for numpad
-  ownAttack : 105, //8
-  rightAttack : 106 //9
+  leftAttack : 103, //7 for numpad
+  ownAttack : 104, //8
+  rightAttack : 105 //9
 };
+
+// ///////////////////////////////////////////////////////////////////
+// Global variables
+// ///////////////////////////////////////////////////////////////////
+
+// Player accounts
+let gPlayerContexts             = [];           // Store reference for each player context objetc
+let gActiveNbOfPlayers          = cDefaultPlayersNb;        // Nb of active players
+let gLocalPlayers               = 2;            // #Local players with wide grid
+
+// ///////////////////////////////////////////////////////////////////
+// Game management
+// ///////////////////////////////////////////////////////////////////
 
 function setup() {
   // Setup canvas
@@ -246,6 +289,10 @@ function setup() {
   }
 }
 
+// ///////////////////////////////////////////////////////////////////
+// Display management
+// ///////////////////////////////////////////////////////////////////
+
 function draw() {
   if (gActiveScreen == cGameMenuScreen ){ drawMenuScreen();}
   else if (gActiveScreen == cGameBoardScreen ) { drawGameScreen(); }
@@ -266,14 +313,14 @@ function drawMenuScreen(){
     textSize(16);
     textAlign(CENTER, TOP);
     textFont('Courier New');
-    const asciiArt = `    ______    ___ ______  ____    ____  ______  ______   ____    __  __  _ 
-   |      |  /  _]      ||    \\  /    ||      ||      | /    |  /  ]|  |/ ]
-   |      | /  [_|      ||  D  ) |  o  ||      ||      ||  o  | /  / |  ' / 
-   |_|  |_||    _]_|  |_||    /  |     ||_|  |_||_|  |_||     |/  /  |    \\ 
-     |  |  |   [_  |  |  |    \\ |  _  |  |  |    |  |  |  _  /   \\_ |     |
-     |  |  |     | |  |  |  .  \\|  |  |  |  |    |  |  |  |  \\     ||  .  |
-     |__|  |_____| |__|  |__|\\_||__|__|  |__|    |__|  |__|__|\\____||__|\\_|
-                                                                           `;
+    const asciiArt = 
+`    ______    ___ ______  ____     ____  ______   ____  __  _ 
+   |      |  /  _]      ||    \\  /    ||      | /    ||  |/ ]
+    |      | /  [_|      ||  D  ) |  o  ||      ||  o  ||  ' / 
+    |_|  |_||    _]_|  |_||    /  |     ||_|  |_||     ||    \\ 
+      |  |  |   [_  |  |  |    \\ |  _  |  |  |  |  _  ||     |
+      |  |  |     | |  |  |  .  \\|  |  |  |  |  |  |  ||  .  |
+      |__|  |_____| |__|  |__|\\_||__|__|  |__|  |__|__||__|\_|'`;
  
     
     text(asciiArt, width/2, height/8);
@@ -298,21 +345,6 @@ function drawMenuScreen(){
     mouseY <= (height / 4 * 3) + 20
   ) {
     gActiveScreen = cGameBoardScreen; // Switch to the game state
-  }
-}
-
-function mouseClicked() {
-  // Handle mouse clicks based on the current game state
-  if (gActiveScreen === cGameMenuScreen) {
-    // Check if menu options are clicked
-    if (mouseX >= width / 2 - 100 && mouseX <= width / 2 + 100 &&
-        mouseY >= height / 2 - 20 && mouseY <= height / 2 + 20) {
-          gActiveScreen = cGameBoardScreen; // Switch to the game state
-    }
-  } else if (gActiveScreen === cGameBoardScreen) {
-    // Handle game-specific mouse interactions
-    // ...
-    // ...
   }
 }
 
@@ -357,6 +389,8 @@ function drawGameScreen(){
         pPlayerContext.playerType == cBotPlayer
       ) {
         pPlayerContext.bot.makeMove();
+        // Check if debug mode enabled to manually capture keyboard attack keys
+        if ( cDebugBotAttack == true) {handleInput(pPlayerContext);}
       }
     }
 
@@ -372,6 +406,25 @@ function drawGameScreen(){
   }
 }
 
+// ///////////////////////////////////////////////////////////////////
+// Input management
+// ///////////////////////////////////////////////////////////////////
+
+function mouseClicked() {
+  // Handle mouse clicks based on the current game state
+  if (gActiveScreen === cGameMenuScreen) {
+    // Check if menu options are clicked
+    if (mouseX >= width / 2 - 100 && mouseX <= width / 2 + 100 &&
+        mouseY >= height / 2 - 20 && mouseY <= height / 2 + 20) {
+          gActiveScreen = cGameBoardScreen; // Switch to the game state
+    }
+  } else if (gActiveScreen === cGameBoardScreen) {
+    // Handle game-specific mouse interactions
+    // ...
+    // ...
+  }
+}
+
 
 // KeyReleased() and keyPressed need to be implemented to avoid porblem witk KeyIsDonw()
 // If not implemented, it seems that the key events are not properly consumed and keys stays down even after being released
@@ -381,6 +434,11 @@ function keyReleased() {
 
 function keyPressed() {
   if ( cInputEventsDebug ) {console.log("KEY_PRESSED:",keyCode); }
+
+  //if (keyIsDown(pPlayerContext.inputSettings.ownAttack)) {
+  if (keyCode === pPlayerContext.inputSettings.ownAttack) {
+    pPlayerContext.sendAttack(cOwnAttack);
+  }
 }
 
 
@@ -399,6 +457,9 @@ function handleInput(pPlayerContext) {
     keyIsDown(pPlayerContext.inputSettings.drop) ||
     keyIsDown(pPlayerContext.inputSettings.accelerate) ||
     keyIsDown(pPlayerContext.inputSettings.hold) 
+    //keyIsDown(pPlayerContext.inputSettings.leftAttack) ||
+    //keyIsDown(pPlayerContext.inputSettings.ownAttack) ||
+    //keyIsDown(pPlayerContext.inputSettings.rightAttack) 
   ) {
     // Handle inputs for the player
     if (pPlayerContext.keyMoveDelay >= cKeyRepeatThreshold) {
@@ -421,10 +482,8 @@ function handleInput(pPlayerContext) {
           pPlayerContext.gamelevel
         );
       } else if (keyIsDown(pPlayerContext.inputSettings.hold)) {
-//    } else if (keyIsDown(pPlayerContext.inputSettings.hold) && pPlayerContext.tetrimino.canHoldTetrimino) {
-//        pPlayerContext.tetrimino.canHoldTetrimino = false;  // Prevent multiple swap on the same pieces
         pPlayerContext.holdTetrimino();
-      }
+      } 
     }
   }
 

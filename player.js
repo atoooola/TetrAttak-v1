@@ -18,7 +18,8 @@ class Player {
     this.holdedTetrimino = null;                                 // nothing in the holdTetrimino position by default
     this.playerType = pPlayerType;                               // player type between Bot, Local & network
     this.bot = new BotPlayer(this.grid, this.tetrimino);         // Store tetris bot context
-    this.bonusFifoQueue = []; // new player attribute to store received bonuses in FIFO mode
+    this.bonusFifoQueue = []; // Store bonus gathered on the grid in FIFO mode
+    this.receivedAttackQueue = []; // Store attacks received from other players
 
     // Input settings
     this.inputSettings = pInputSettings;
@@ -29,8 +30,18 @@ class Player {
     this.eventBus.subscribe(cEventGameOver, this.eventGameOver.bind(this));
     this.eventBus.subscribe(cEventHoldTetrimino, this.eventHoldTetrimino.bind(this));
     this.eventBus.subscribe(cEventBonusesWon, this.eventBonusesWon.bind(this));   
+    this.eventBus.subscribe(cEventAttackReceived, this.eventAttackReceived.bind(this));   
   }
   
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  // Player Events processing functions
+  // > eventLinesCleared(pClearingPlayerID, pNbLinesCleared)
+  // > eventTetriminoAdded(pClearingPlayerID)
+  // > eventGameOver(pClearingPlayerID)
+  // > eventHoldTetrimino(pHoldingPlayerID)
+  // > eventBonusesWon(pHoldingPlayerID, pBonusQueue)
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+
   eventLinesCleared(pClearingPlayerID, pNbLinesCleared) {
     if (pClearingPlayerID !== this.playerID && pNbLinesCleared >= 2) {
       // checks if the player who cleared the lines is not the current player
@@ -74,6 +85,26 @@ class Player {
     }
   }
 
+   eventAttackReceived(pHoldingPlayerID, pAttackQueue) {
+    if (pHoldingPlayerID == this.playerID) {
+      // checks if the player who won the bonuses is the current player
+      // Code in comment was to limit the received attack to the numver of rows with additionnal items being discarded
+      const remainingSpace = this.grid.rowsNb - this.receivedAttackQueue.length;
+      const attacksToAdd = pAttackQueue.slice(0, remainingSpace); // Slice the received bonuses to fit the available space
+      this.receivedAttackQueue.push(...attacksToAdd); // Add the received bonuses to the player's bonus queue
+
+      if ( cLogInformation == true && remainingSpace < pAttackQueue.length) {
+        console.log(cLogInformationText + cLogSeparator + cEventAttackReceived + cLogSeparator + pHoldingPlayerID + cLogSeparator + "Attack dropped. Queue already full" );
+      }
+    }
+  }
+
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  // Miscellanous functions
+  // > updateScoreForLinesCleared(pNbLinesCleared)
+  // > holdTetrimino() 
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+
   // Update the score based on the number of lines that have been cleated
   updateScoreForLinesCleared(pNbLinesCleared) {
     if (pNbLinesCleared > 0) {
@@ -113,6 +144,41 @@ class Player {
     // Emit an event for updating the hold display
     this.eventBus.emit(cEventHoldTetrimino, this.playerID, this.holdTetrimino);
   }
+
+
+  // Send current active attack to the target specified
+  sendAttack(pTargetType){
+
+    // check that there is an active bonus in current player queue
+    if ( this.bonusFifoQueue.length == 0 ) {
+      if ( cLogInformation == true ) {
+        console.log(cLogInformationText + cLogseparator + cEventAttackReceived + cLogseparator + this.playerID + cLogseparator + "Cannot send attack. Queue is empty" );
+      }
+      return false;
+    }
+
+    // get target playerID
+    let targetPlayerID;
+    if ( pTargetType == cOwnAttack ) { targetPlayerID = this.playerID; }
+        
+    // send active bonus & flush it from queue
+    const activeBonus = this.bonusFifoQueue.shift(); // Remove the first bonus from the player's bonus queue
+    this.eventBus.emit(cEventAttackReceived, targetPlayerID, activeBonus);
+
+    // send available attack & remove it from queue
+
+    // if sendPrevious but no player before, send to the last one in the queue
+    // if sendAfter but no player before, send to first one in the queue
+
+  }
+
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  // Player metrics & context display
+  // > displayScore(pXOffset, pYOffset, pTextSize)
+  // > displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize)
+  // > displayHoldTetrimino(pXOffset, pYOffset, pTextSize) 
+  // > displayBonusQueue(pXOffset, pYOffset, pTextSize)
+  // ////////////////////////////////////////////////////////////////////////////////////////////
 
   // Update the score based on the number of lines that have been cleated
   displayScore(pXOffset, pYOffset, pTextSize) {
