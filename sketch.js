@@ -2,6 +2,7 @@
 // in player   sendAttack(pTargetType)
 // send to previous or next player based on scoring
 
+// Add documentation module JSDoc ?
 
 // Feature List
 // > (done) gameplay > same shape order for all players
@@ -93,12 +94,15 @@
 // >        bonus mode > L (Left Gravity) : Même effet que Block Gravity, sauf que les pièces "tombent" sur le côté gauche du terrain au lieu de tomber sur le bas.
 // >        bonus mode > P (Piece Change) : Change la pièce qui est en train de tomber sur le terrain de la cible en une autre pièce (choisie aléatoirement).
 // >        bonus mode > Z (Zebra Field) : Supprime une colonne sur deux dans le terrain ciblé. Il ne reste après que des lignes.
+// >        Workflow >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+// >        Documentation > Game documentation using JDoc ?
 // ---------------------------------------------------------------------------------------
 // > EPIC   hosting > Host game on Nodejs container on NAS
 // > EPIC   workflow > Unit test automation for grid class
 // > EPIC   typescript migration
 // > EPIC   hosting > CI-CD & cloud migration
 // > EPIC   observability with open
+//
 // ---------------------------------------------------------------------------------------
 
 // Note pretty print : ctrl k + ctrl f or shift alt f
@@ -128,17 +132,18 @@ const cLogseparator             = ";";
 // Sizing 
 const cQueueBatchSize           = 10;           // #Tetrino batch size for the queue
 const cNbTetriminoShapes        = 7;            // #of different tetrimino shaped
-const cQueueIDPlayers           = Array.from({ length: 8 }, (_, i) => i); //Setup Players IDs with numbers from 1 to 8
 const cNbNextTetriminoToDisplay = 3;
 
 // Game sizing  
 const cNbRows                   = 20;           // Grid is 20 lines
 const cNbColumns                = 10;           // Per 10 Columns
 const cDefaultPlayersNb         = 2;
+const cMaxPlayersNb             = 2;            // 3 player max
 
 // Display control - Global
 const cWidth                    = 800;
 const cHeight                   = 550;
+const cBigGridsToDisplay        = 2;            // Number of large grids displayed on the screen
 const cGameMenuScreen           = "GameMenuScreen";
 const cGameBoardScreen          = "GameBoardScreen";
 let   gActiveScreen             = cGameMenuScreen;
@@ -179,6 +184,9 @@ const cLocalPlayer              = "local";
 const cLocalBotPlayer           = "localBot";
 const cBotPlayer                = "bot";
 const cNetworkPlayer            = "network";
+
+// PlayerIDs
+const cQueueIDPlayers = Array.from({ length: 8 }, (_, i) => i); //Setup Players IDs with numbers from 1 to 8
 
 // Bot config
 const cRandomSelectOneOfBestMove= false;        // when several move have the same score, randomly select one
@@ -233,9 +241,10 @@ const cP2iInputSettings = {
 // ///////////////////////////////////////////////////////////////////
 
 // Player accounts
-let gPlayerContexts             = [];           // Store reference for each player context objetc
-let gActiveNbOfPlayers          = cDefaultPlayersNb;        // Nb of active players
-let gLocalPlayers               = 2;            // #Local players with wide grid
+let gGame                       = [];           // Store all the game
+//let gPlayerContexts             = [];           // Store reference for each player context objetc
+//let gActiveNbOfPlayers          = cDefaultPlayersNb;        // Nb of active players
+//let gLocalPlayers               = 2;            // #Local players with wide grid
 
 // ///////////////////////////////////////////////////////////////////
 // Game management
@@ -244,49 +253,7 @@ let gLocalPlayers               = 2;            // #Local players with wide grid
 function setup() {
   // Setup canvas
   createCanvas(cWidth, cHeight);
-  frameRate(cFrameRate);
-  let playerType = cLocalPlayer; // local player by default
-  let inputSettings = cP1InputSettings; // Defauylt input setting for local players
-
-  ActiveNbOfPlayers = cDefaultPlayersNb; // -------------> Should be dynamic later
-
-  // Create a TetriminoQueue with a batch size of 10
-  const cTetriminoQueue = new TetriminoQueue(
-    cQueueBatchSize,
-    cNbTetriminoShapes,
-    gActiveNbOfPlayers
-  );
-  const cEventBus = new EventBus();
-
-  // Setup players' grids, tetriminos, and contexts
-  for (let i = 0; i < gActiveNbOfPlayers; i++) {
-    let cellsize;
-    if (i == 0) {
-      cellSize = cCellSize;
-      inputSettings = cP1InputSettings;
-      playerType = cLocalPlayer;
-    } else if (i == 1) {
-      cellSize = cCellSize;
-      inputSettings = cP2iInputSettings;
-      playerType = cLocalBotPlayer;
-//      playerType = cLocalPlayer;    
-
-    } else {
-      cellSize = cCellSizeSmall;
-      playerType = cBotPlayer;
-      inputSettings = null; // no input settings
-    }
-    const playerContext = new Player(
-      cQueueIDPlayers[i],
-      playerType,
-      cTetriminoQueue,
-      cEventBus,
-      cStartLevel,
-      cellSize,
-      inputSettings
-    );
-    gPlayerContexts.push(playerContext);
-  }
+  frameRate(cFrameRate);  
 }
 
 // ///////////////////////////////////////////////////////////////////
@@ -298,45 +265,51 @@ function draw() {
   else if (gActiveScreen == cGameBoardScreen ) { drawGameScreen(); }
 }
   
-function drawMenuScreen(){
-
+function drawMenuScreen() {
   // Setup context
-  push();  // Store default draw context
-  background(220);  // Flush screen
+  push(); // Store default draw context
+  background(220); // Flush screen
 
   // Title
   fill(0);
   textSize(32);
   textAlign(CENTER, CENTER);
-    // ASCII art title
-    fill(0);
-    textSize(16);
-    textAlign(CENTER, TOP);
-    textFont('Courier New');
-    const asciiArt = 
-`    ______    ___ ______  ____     ____  ______   ____  __  _ 
+  // ASCII art title
+  fill(0);
+  textSize(16);
+  textAlign(CENTER, TOP);
+  textFont('Courier New');
+  const asciiArt = `
+    ______    ___ ______  ____     ____  ______   ____  __  _ 
    |      |  /  _]      ||    \\  /    ||      | /    ||  |/ ]
     |      | /  [_|      ||  D  ) |  o  ||      ||  o  ||  ' / 
     |_|  |_||    _]_|  |_||    /  |     ||_|  |_||     ||    \\ 
       |  |  |   [_  |  |  |    \\ |  _  |  |  |  |  _  ||     |
       |  |  |     | |  |  |  .  \\|  |  |  |  |  |  |  ||  .  |
       |__|  |_____| |__|  |__|\\_||__|__|  |__|  |__|__||__|\_|'`;
- 
-    
-    text(asciiArt, width/2, height/8);
-  
+
+  text(asciiArt, width / 2, height / 8);
+
   // Display the options
-  // Start game should be blinking every second
-  if (frameCount %cFrameRate < (cFrameRate / 2) ) {
+  // Start one player game option
+  if (frameCount % cFrameRate < cFrameRate * .75) {
     fill(0);
     textSize(20);
     textAlign(CENTER, CENTER);
-    text("Start Game", width / 2, height / 4 * 3);
+    text("Start one player Game", width / 2, height / 4 * 3);
   }
 
-  pop();  // restore default context
-  
-  // Check if "Start Game" option is clicked
+  // Start two local players game option
+  if (frameCount % cFrameRate < cFrameRate * .75) {
+    fill(0);
+    textSize(20);
+    textAlign(CENTER, CENTER);
+    text("Start two local players Game", width / 2, height / 4 * 3 + 40);
+  }
+
+  pop(); // restore default context
+
+  // Check if any option is clicked
   if (
     mouseIsPressed &&
     mouseX >= width / 2 - 100 &&
@@ -344,66 +317,51 @@ function drawMenuScreen(){
     mouseY >= (height / 4 * 3) - 20 &&
     mouseY <= (height / 4 * 3) + 20
   ) {
-    gActiveScreen = cGameBoardScreen; // Switch to the game state
+    // Create a game & switch to game mode
+    game = new Game(cMaxPlayersNb, cBigGridsToDisplay);
+    gGame.push(game);
+
+    gActiveScreen = cGameBoardScreen;
+    // There is always player 1
+    game.addPlayer(cQueueIDPlayers[0], cLocalPlayer,cStartLevel,cCellSize, cP1InputSettings);
+
+    if (mouseY <= height / 4 * 3) {
+    } else {
+      // Start a new two local players game
+      // Set the number of local players to 2
+      game.addPlayer(cQueueIDPlayers[1], cLocalPlayer,cStartLevel,cCellSize, cP2iInputSettings);
+
+    }
+
+    // Add bot players at the remaining seats
+    for (i=1;i<cMaxPlayersNb;i++){
+      let cellSize = cCellSizeSmall;
+      let inputSettings  = null;   // by default no keys for bots
+
+      // Bot debug mode where we used player 2 keyboards to generate events
+      if (cDebugBotAttack == true) { inputSettings = cP2iInputSettings; }
+
+      // By default bots have small grids except for the 1st bot in two local player mode
+      if (i < game.bigGridsToDisplay){ cellSize = cCellSize ;}
+      
+      game.addPlayer(cQueueIDPlayers[gGame.activeNbOfPlayers], cLocalBotPlayer,cStartLevel, cellSize, inputSettings); 
+    }
   }
 }
 
+
+// Draw current frame and capture inputs
 function drawGameScreen(){
   
-  background(220);
+  // Draw active game
+  gGame[0].drawGameFrame();
 
-  // Update and display the game for each player
-  xOffset = 0;
-  yOffset = cGridYOffset;
-  for (let i = 0; i < gPlayerContexts.length; i++) {
-    pPlayerContext = gPlayerContexts[i];
-
-    // Update player position
-    if (!pPlayerContext.gameOver) {
-      pPlayerContext.tetrimino.updatePosition(cFrameRate);
+  // handle input of every player with keyboard
+  for (let i = 0; i < gGame[0].playerContexts.length; i++) {
+    if (gGame[0].playerContexts[i].inputSettings !== null) {
+      gGame[0].playerContexts[i].handleInput(gGame[0].playerContexts[i]);
     }
-
-    // Refresh grid
-    pPlayerContext.grid.removeCompletedLinesAndDisplayBlink();
-    pPlayerContext.grid.displayGrid(xOffset, yOffset, pPlayerContext.cellSize);
-    pPlayerContext.tetrimino.displayShadow( xOffset, yOffset, pPlayerContext.cellSize, cTetriminoShadowColor);
-    // display tetrimino after its shadow to be on front layer
-    pPlayerContext.tetrimino.display(xOffset, yOffset, pPlayerContext.cellSize, cTetriminoDefaultColor);
-    // Display context
-    if (
-      pPlayerContext.playerType == cLocalPlayer ||
-      pPlayerContext.playerType == cLocalBotPlayer
-    ) {
-      pPlayerContext.displayScore(xOffset, yOffset, cTextSize);
-      pPlayerContext.displayNextTetriminos(xOffset, yOffset, cNbNextTetriminoToDisplay,cTextSize );
-      pPlayerContext.displayHoldTetrimino(xOffset, yOffset, cTextSize);
-      pPlayerContext.displayBonusQueue(xOffset, yOffset, cTextSize);
-    }
-
-    // Determine next move
-    if (!pPlayerContext.gameOver) {
-      if (pPlayerContext.playerType == cLocalPlayer) {
-        handleInput(pPlayerContext);
-      } else if (
-        pPlayerContext.playerType == cLocalBotPlayer ||
-        pPlayerContext.playerType == cBotPlayer
-      ) {
-        pPlayerContext.bot.makeMove();
-        // Check if debug mode enabled to manually capture keyboard attack keys
-        if ( cDebugBotAttack == true) {handleInput(pPlayerContext);}
-      }
-    }
-
-    // Update display Offset
-    if (
-      pPlayerContext.playerType == cLocalPlayer ||
-      pPlayerContext.playerType == cLocalBotPlayer
-    ) {
-      xOffset += 300;
-    } else {
-      xOffset += 100;
-    }
-  }
+  } 
 }
 
 // ///////////////////////////////////////////////////////////////////
