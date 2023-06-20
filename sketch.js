@@ -112,7 +112,7 @@
 // ///////////////////////////////////////////////////////////////////
 
 // Debug & log
-const cInputEventsDebug         = true;
+const cInputEventsDebug         = false;        // Debug Keyboard detection
 const cScoringDebug             = false;        // DebudFlag
 const cDebugSamePiece           = true;         // only use one piece (no random)
 const cDebugPieceNum            = 0;            // L
@@ -203,9 +203,9 @@ const cEventBonusesWon          = "cEventBonusesWon";
 const cEventAttackReceived      = "cEventAttackReceived";
 
 // Attack target
-const cOwnAttack                = "own";            // send effect to own player
-const cPreviousAttack           = "previousAttack"; // send effect to player scoring before
-const cNextAttack               = "nextAttack";     // send effect to next  player
+const cAttackOwn                = "own";            // send effect to own player
+const cAttackPreviousPlayer     = "AttackPrevious"; // send effect to player scoring before
+const cAttackNextPlayer         = "AttackNext";     // send effect to next  player
 
 
 // Player 1 default keyboard setting
@@ -217,9 +217,9 @@ const cP1InputSettings = {
   drop: 32, // space
   accelerate: 17, // CTRL
   hold : 72, //h
-  leftAttack : 81, //q
-  ownAttack : 83, //s
-  rightAttack : 68 //d
+  attackLeft : 81, //q
+  attackOwn : 83, //s
+  attackRight : 68 //d
 };
 
 // Player 2 default keyboard setting
@@ -231,9 +231,9 @@ const cP2iInputSettings = {
   drop: 40,      // down arrow
   accelerate: 38, // up arrow
   hold : 39, // right arrow
-  leftAttack : 103, //7 for numpad
-  ownAttack : 104, //8
-  rightAttack : 105 //9
+  attackLeft : 103, //7 for numpad
+  attackOwn : 104, //8
+  attackRight : 105 //9
 };
 
 // ///////////////////////////////////////////////////////////////////
@@ -272,11 +272,11 @@ function drawMenuScreen() {
 
   // Title
   fill(0);
-  textSize(32);
+  textSize(cTextSize*1.6);    //32
   textAlign(CENTER, CENTER);
   // ASCII art title
   fill(0);
-  textSize(16);
+  textSize(cTextSize*.8);     //16
   textAlign(CENTER, TOP);
   textFont('Courier New');
   const asciiArt = `
@@ -294,7 +294,7 @@ function drawMenuScreen() {
   // Start one player game option
   if (frameCount % cFrameRate < cFrameRate * .75) {
     fill(0);
-    textSize(20);
+    textSize(cTextSize);
     textAlign(CENTER, CENTER);
     text("Start one player Game", width / 2, height / 4 * 3);
   }
@@ -302,9 +302,9 @@ function drawMenuScreen() {
   // Start two local players game option
   if (frameCount % cFrameRate < cFrameRate * .75) {
     fill(0);
-    textSize(20);
+    textSize(cTextSize);
     textAlign(CENTER, CENTER);
-    text("Start two local players Game", width / 2, height / 4 * 3 + 40);
+    text("Start two local players Game", width / 2, height / 4 * 3 + cTextSize * 2 );
   }
 
   pop(); // restore default context
@@ -314,8 +314,8 @@ function drawMenuScreen() {
     mouseIsPressed &&
     mouseX >= width / 2 - 100 &&
     mouseX <= width / 2 + 100 &&
-    mouseY >= (height / 4 * 3) - 20 &&
-    mouseY <= (height / 4 * 3) + 20
+    mouseY >= (height / 4 * 3) - cTextSize &&
+    mouseY <= (height / 4 * 3) + cTextSize * 3
   ) {
     // Create a game & switch to game mode
     game = new Game(cMaxPlayersNb, cBigGridsToDisplay);
@@ -334,7 +334,7 @@ function drawMenuScreen() {
     }
 
     // Add bot players at the remaining seats
-    for (i=1;i<cMaxPlayersNb;i++){
+    for (i=game.playerContexts.length; i<cMaxPlayersNb; i++){
       let cellSize = cCellSizeSmall;
       let inputSettings  = null;   // by default no keys for bots
 
@@ -344,7 +344,7 @@ function drawMenuScreen() {
       // By default bots have small grids except for the 1st bot in two local player mode
       if (i < game.bigGridsToDisplay){ cellSize = cCellSize ;}
       
-      game.addPlayer(cQueueIDPlayers[gGame.activeNbOfPlayers], cLocalBotPlayer,cStartLevel, cellSize, inputSettings); 
+      game.addPlayer(cQueueIDPlayers[game.activeNbOfPlayers], cLocalBotPlayer,cStartLevel, cellSize, inputSettings); 
     }
   }
 }
@@ -359,7 +359,8 @@ function drawGameScreen(){
   // handle input of every player with keyboard
   for (let i = 0; i < gGame[0].playerContexts.length; i++) {
     if (gGame[0].playerContexts[i].inputSettings !== null) {
-      gGame[0].playerContexts[i].handleInput(gGame[0].playerContexts[i]);
+      //gGame[0].playerContexts[i].handleInput(gGame[0].playerContexts[i]);
+      handleInput(gGame[0].playerContexts[i]);
     }
   } 
 }
@@ -389,13 +390,25 @@ function mouseClicked() {
 function keyReleased() {
   if ( cInputEventsDebug ) {console.log("KEY_RELEASED:",keyCode); }
 }
-
 function keyPressed() {
-  if ( cInputEventsDebug ) {console.log("KEY_PRESSED:",keyCode); }
-
-  //if (keyIsDown(pPlayerContext.inputSettings.ownAttack)) {
-  if (keyCode === pPlayerContext.inputSettings.ownAttack) {
-    pPlayerContext.sendAttack(cOwnAttack);
+  if (cInputEventsDebug) { console.log("KEY_PRESSED:", keyCode); }
+  // Check if gGame is defined and contans at least one element
+  if (typeof gGame !== 'undefined' && gGame.length > 0) {
+    for (let i = 0; i < gGame[0].playerContexts.length; i++) {
+      const cPlayerContext = gGame[0].playerContexts[i];
+      // Handle input of every player with keyboard
+      if (cPlayerContext.inputSettings !== null) {
+        if (keyCode === cPlayerContext.inputSettings.attackOwn) {
+          cPlayerContext.sendAttack(cAttackOwn);
+        } else if (keyCode === cPlayerContext.inputSettings.attackLeft) {
+          const cPreviousPlayerID = ##Find the previous player ID in game.playerContexts[]
+        ##if active player is the first item, then shift to the last player
+          cPlayerContext.sendAttack(cAttackPreviousPlayer, cPreviousPlayerID);
+        } else if (keyCode === cPlayerContext.inputSettings.attackRight) {
+          cPlayerContext.sendAttack(cAttackNextPlayer);
+        }
+      }
+    }
   }
 }
 
