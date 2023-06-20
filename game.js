@@ -3,7 +3,6 @@
 //
 //
 
-
 class Game {
   constructor(pMaxPlayerNb, pBigGridsToDisplay) {
     this.playerContexts = []; // Store reference for each player context object
@@ -18,6 +17,7 @@ class Game {
       pMaxPlayerNb
     );
     this.eventBus = new EventBus();
+    this.totalScore = 0;                // keep  total score memory to identify change & need to reorder ranking
   }
 
   //Add a player
@@ -58,71 +58,82 @@ class Game {
     // Update and display the game for each player
     let xOffset = 0;
     let yOffset = cGridYOffset;
+    let newTotalScores = 0;    // compute total score to identify change & need to reorder ranking
 
+    // Process each player turn
     for (let i = 0; i < this.playerContexts.length; i++) {
-      const pPlayerContext = this.playerContexts[i];
+      const cPlayerContext = this.playerContexts[i];
+
+      newTotalScores += cPlayerContext.playerScore;
   
       // Update player position
-      if (!pPlayerContext.gameOver) {
-        pPlayerContext.tetrimino.updatePosition(cFrameRate);
+      if (!cPlayerContext.gameOver) {
+        cPlayerContext.tetrimino.updatePosition(cFrameRate);
       }
   
       // Refresh grid
-      pPlayerContext.grid.removeCompletedLinesAndDisplayBlink();
-      pPlayerContext.grid.displayGrid(xOffset, yOffset, pPlayerContext.cellSize);
-      pPlayerContext.tetrimino.displayShadow( xOffset, yOffset, pPlayerContext.cellSize, cTetriminoShadowColor);
+      cPlayerContext.grid.removeCompletedLinesAndDisplayBlink();
+      cPlayerContext.grid.displayGrid(xOffset, yOffset, cPlayerContext.cellSize);
+      cPlayerContext.tetrimino.displayShadow( xOffset, yOffset, cPlayerContext.cellSize, cTetriminoShadowColor);
       // display tetrimino after its shadow to be on front layer
-      pPlayerContext.tetrimino.display(xOffset, yOffset, pPlayerContext.cellSize, cTetriminoDefaultColor);
+      cPlayerContext.tetrimino.display(xOffset, yOffset, cPlayerContext.cellSize, cTetriminoDefaultColor);
       // Display context
       if (
-        pPlayerContext.playerType == cLocalPlayer ||
-        pPlayerContext.playerType == cLocalBotPlayer
+        cPlayerContext.playerType == cLocalPlayer ||
+        cPlayerContext.playerType == cLocalBotPlayer
       ) {
-        pPlayerContext.displayScore(xOffset, yOffset, cTextSize);
-        pPlayerContext.displayNextTetriminos(xOffset, yOffset, cNbNextTetriminoToDisplay,cTextSize );
-        pPlayerContext.displayHoldTetrimino(xOffset, yOffset, cTextSize);
-        pPlayerContext.displayBonusQueue(xOffset, yOffset, cTextSize);
+        cPlayerContext.displayScore(xOffset, yOffset, cTextSize);
+        cPlayerContext.displayNextTetriminos(xOffset, yOffset, cNbNextTetriminoToDisplay,cTextSize );
+        cPlayerContext.displayHoldTetrimino(xOffset, yOffset, cTextSize);
+        cPlayerContext.displayBonusQueue(xOffset, yOffset, cTextSize);
       }
   
       // Determine next move
-      if (!pPlayerContext.gameOver) {
-        if (pPlayerContext.playerType == cLocalPlayer) {
+      if (!cPlayerContext.gameOver) {
+        if (cPlayerContext.playerType == cLocalPlayer) {
           // this.handleInput(pPlayerContext);
         } else if (
-          pPlayerContext.playerType == cLocalBotPlayer ||
-          pPlayerContext.playerType == cBotPlayer
+          cPlayerContext.playerType == cLocalBotPlayer ||
+          cPlayerContext.playerType == cBotPlayer
         ) {
-          pPlayerContext.bot.makeMove();
+          cPlayerContext.bot.makeMove();
           // Check if debug mode enabled to manually capture keyboard attack keys
-          if ( cDebugBotAttack == true) {handleInput(pPlayerContext);}
+          if ( cDebugBotAttack == true) {handleInput(cPlayerContext);}
         }
       }
   
       // Update display Offset
       if (
-        pPlayerContext.playerType == cLocalPlayer ||
-        pPlayerContext.playerType == cLocalBotPlayer
+        cPlayerContext.playerType == cLocalPlayer ||
+        cPlayerContext.playerType == cLocalBotPlayer
       ) {
         xOffset += 300;
       } else {
         xOffset += 100;
       }
     }
-  }
 
-  orderPlayersByScore() {}
-
-  getPlayerInputSettings(playerIndex) {
-    // Return the input settings for the specified player index
-    switch (playerIndex) {
-      case 0:
-        return cP1InputSettings;
-      case 1:
-        return cP2iInputSettings;
-      // Add more cases for additional players if needed
-      default:
-        return null;
+    // if score changes, recalculate players ranking
+    if (newTotalScores != this.totalScore) {
+      // Re-order players based on updated score
+      // Possible optimization to only execute if score have changed
+      this.orderPlayersByScore();
+      this.totalScore = newTotalScores;
     }
+
   }
+
+  // Sort Players in playerContexts[] from highest to lowest score
+  // This enable to identify players before and after active player for sending attacks
+  orderPlayersByScore() {
+    // .sort()takes a comparison function as an argument.
+    // The comparison function compares the playerScore of two players 
+    // and returns the difference enabling to sort the array in descending order 
+    this.playerContexts.sort((playerA, playerB) => {
+      return playerB.playerScore - playerA.playerScore;
+    });
+  }
+
+
 }
   

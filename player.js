@@ -159,7 +159,7 @@ class Player {
 
     // get target playerID
     let targetPlayerID;
-    if ( pTargetType == cOwnAttack ) { targetPlayerID = this.playerID; }
+    if ( pTargetType == cAttackOwn ) { targetPlayerID = this.playerID; }
         
     // send active bonus & flush it from queue
     const activeBonus = this.bonusFifoQueue.shift(); // Remove the first bonus from the player's bonus queue
@@ -271,8 +271,6 @@ class Player {
 
     pop(); // restore context
   }
-
-  const       = cCellSize * 2.5; // Plan two rows per tetrimino
 
   displayHoldTetrimino(pXOffset, pYOffset, pTextSize) {
 
