@@ -200,6 +200,9 @@ class Tetrimino {
 
   // show current tetrimino
   display(xOffset, yOffset, pCellSize, pColor = this.color, pPosition = this.position) {
+
+    push();
+
     for (let row = 0; row < this.shape.length; row++) {
       for (let col = 0; col < this.shape[row].length; col++) {
         if (this.shape[row][col] !== 0) {
@@ -215,6 +218,7 @@ class Tetrimino {
         }
       }
     }
+    pop();
   }
 
   // Display the shadow of the current tetrimino where it will  fall if dropped

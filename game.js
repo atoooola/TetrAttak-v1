@@ -97,23 +97,33 @@ class Game {
       if (!cPlayerContext.gameOver) {
         cPlayerContext.tetrimino.updatePosition(cFrameRate);
       }
-  
-      // Refresh grid
-      cPlayerContext.grid.removeCompletedLinesAndDisplayBlink();
-      cPlayerContext.grid.displayGrid(xOffset, yOffset, cPlayerContext.cellSize);
-      cPlayerContext.tetrimino.displayShadow( xOffset, yOffset, cPlayerContext.cellSize, cTetriminoShadowColor);
-      // display tetrimino after its shadow to be on front layer
-      cPlayerContext.tetrimino.display(xOffset, yOffset, cPlayerContext.cellSize, cTetriminoDefaultColor);
+
+      // Calculate Attack column width
+      const cAttackColumnWidth = cAttackColumnCellSizeFactor * cPlayerContext.cellSize;
+
+     
       // Display context
       if (
         cPlayerContext.playerType == cLocalPlayer ||
         cPlayerContext.playerType == cLocalBotPlayer
       ) {
+        cPlayerContext.displayAttackQueue(xOffset, yOffset, cPlayerContext.cellSize)
         cPlayerContext.displayScore(xOffset, yOffset, cTextSize);
+        xOffset += cAttackColumnWidth; //Shift right after Attack bonus display column
         cPlayerContext.displayNextTetriminos(xOffset, yOffset, cNbNextTetriminoToDisplay,cTextSize );
         cPlayerContext.displayHoldTetrimino(xOffset, yOffset, cTextSize);
         cPlayerContext.displayBonusQueue(xOffset, yOffset, cTextSize);
       }
+
+      // Refresh grid
+      cPlayerContext.grid.removeCompletedLinesAndDisplayBlink();
+      cPlayerContext.grid.displayGrid(xOffset, yOffset, cPlayerContext.cellSize);
+      cPlayerContext.tetrimino.displayShadow( xOffset, yOffset, cPlayerContext.cellSize, cTetriminoShadowColor);
+      // display tetrimino after its shadow to be on front layer
+      cPlayerContext.tetrimino.display(xOffset, yOffset, cPlayerContext.cellSize, cTetriminoDefaultColor);  
+
+      cPlayerContext.displayGameOver(xOffset, yOffset, cTextSize);
+      
   
       // Determine next move
       if (!cPlayerContext.gameOver) {

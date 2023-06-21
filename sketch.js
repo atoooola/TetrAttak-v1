@@ -1,5 +1,4 @@
 // Current
-// Display the attack queue + timing mecanism
 // add a timer in the queue in front of each bonus
 // Add documentation module JSDoc ?
 
@@ -74,9 +73,9 @@
 // > (done) bonus mode > (bug) Bonus not won when four lines are made with bar
 // > (done) bonus mode > (bug) Bonus list not properly displayed => add a method to display a bonus with its text
 // > (done) bonus mode > Limit bonus Queue to grid width
-// >        bonus mode > Display an alert when there is the event "Limit bonus Queue to grid width"
-// >        bonus mode > send active bonus in queue to player N. receivedAttack queue (based on keyboard) 
-// >        bonus mode > display the queue of attack on the left of the grid
+// > (done) bonus mode > Display an alert when there is the event "Limit bonus Queue to grid width"
+// > (done) bonus mode > send active bonus in queue to player N. receivedAttack queue (based on keyboard) 
+// > (done) bonus mode > display the queue of attack on the left of the grid
 // >        bones mode > after n seconds the next available attack becomes active and is removed from the queue
 // >        bonus mode > when doing 2+ cEventLinesCleared, the next attack is neutralized
 // > (inpr) bonus mode > A (Add Line) : Empile une ligne en bas du terrain du joueur ciblé. Cette ligne comporte deux trous (ou plus) placés aléatoirement.
@@ -129,60 +128,62 @@ const cLogseparator             = ";";
 
 
 // Sizing 
-const cQueueBatchSize           = 10;           // #Tetrino batch size for the queue
-const cNbTetriminoShapes        = 7;            // #of different tetrimino shaped
-const cNbNextTetriminoToDisplay = 3;
+const cQueueBatchSize             = 10;           // #Tetrino batch size for the queue
+const cNbTetriminoShapes          = 7;            // #of different tetrimino shaped
+const cNbNextTetriminoToDisplay   = 3;
 
 // Game sizing  
-const cNbRows                   = 20;           // Grid is 20 lines
-const cNbColumns                = 10;           // Per 10 Columns
-const cDefaultPlayersNb         = 2;
-const cMaxPlayersNb             = 2;            // 3 player max
+const cNbRows                     = 20;           // Grid is 20 lines
+const cNbColumns                  = 10;           // Per 10 Columns
+const cDefaultPlayersNb           = 2;
+const cMaxPlayersNb               = 2;            // 3 player max
 
 // Display control - Global
-const cWidth                    = 800;
-const cHeight                   = 550;
-const cBigGridsToDisplay        = 2;            // Number of large grids displayed on the screen
-const cGameMenuScreen           = "GameMenuScreen";
-const cGameBoardScreen          = "GameBoardScreen";
-let   gActiveScreen             = cGameMenuScreen;
-const cFrameRate                = 60;
+const cWidth                      = 800;
+const cHeight                     = 550;
+const cBigGridsToDisplay          = 2;            // Number of large grids displayed on the screen
+const cGameMenuScreen             = "GameMenuScreen";
+const cGameBoardScreen            = "GameBoardScreen";
+let   gActiveScreen               = cGameMenuScreen;
+const cFrameRate                  = 60;
 
 // Display control - Tetris game screen
-const cCellSize                 = 20;           // 20 pixels by default
-const cCellSizeSmall            = 7;
-const cGridYOffset              = 75;           // Y offset for playes grid
-const cTextSize                 = 20;           // Y offset for playes grid
-const cGameOverTextSize         = 28;           // Y offset for playes grid
-const cNextTetriminoGridXOffset = 15;           // 15 pixels between grid and next tetriminos
-const cNextTetriminoZoomFactor  = 0.75; 
-const cNextTetriminoHeight      = cCellSize * 2.5 * cNextTetriminoZoomFactor; // Plan two rows per tetrimino
-const cHoldTetriminoHeight      = cCellSize * 4.0 * cNextTetriminoZoomFactor; // Up to fout rows for the bat when rotated vertically
+const cCellSize                   = 20;           // 20 pixels by default
+const cCellSizeSmall              = 7;
+const cGridYOffset                = 75;           // Y offset for playes grid
+const cTextSize                   = 20;           // Y offset for playes grid
+const cGameOverTextSize           = 28;           // Y offset for playes grid
+const cNextTetriminoGridXOffset   = 15;           // 15 pixels between grid and next tetriminos
+const cAttackColumnCellSizeFactor = 1.5;          // Attack queue display is 1.5 a cell size
+const cNextTetriminoZoomFactor    = 0.75; 
+const cNextTetriminoHeight        = cCellSize * 2.5 * cNextTetriminoZoomFactor; // Plan two rows per tetrimino
+const cHoldTetriminoHeight        = cCellSize * 4.0 * cNextTetriminoZoomFactor; // Up to fout rows for the bat when rotated vertically
 
 // Speed control
-const cRemovedLineDelay         = 200;          // Delay before removing the lines cleared in ms
-const cStartLevel               = 2;            // player starting level
-const cKeyRepeatThreshold       = 8;            // threesold for trigerring left-right key repeatition
-const cAccelerateDefaultSpeed   = 20;           // when presseing accelerate key, the default speed is level 10 (but can be more depending on active level)
+const cRemovedLineDelay           = 200;          // Delay before removing the lines cleared in ms
+const cStartLevel                 = 2;            // player starting level
+const cKeyRepeatThreshold         = 8;            // threesold for trigerring left-right key repeatition
+const cAccelerateDefaultSpeed     = 20;           // when presseing accelerate key, the default speed is level 10 (but can be more depending on active level)
 
 // Grid Cells values & color
-const cColorDarkGrey            = 80;           // dark grey color for the tetrimino placed in the grid
-const cWhiteColor               = 255;          // white color
-const cMediumGrey               = [128,128,128];// Medium Grey color
-const cGreyBackground           = 200;
-const cColorRed                 = [128,0,0];    // red color
-const cTetriminoDefaultColor    = cColorRed;    // default red for falling te
-const cTetriminoShadowColor     = [250,200,200];// default light red color for falling te
-const cBonusQueueColor          = [200,200,200];//  
-const cHighLightedCell          = 20;           // Cells to be highlightd before removed
-const cEmptyPos                 = 0;            // cell grid not filled with  a tetrimino
-const cStandardFilledCell       = "F";          // medium grey
+const cColorDarkGrey              = 80;           // dark grey color for the tetrimino placed in the grid
+const cWhiteColor                 = 255;          // white color
+const cMediumGrey                 = [128,128,128];// Medium Grey color
+const cGreyBackground             = 200;
+const cColorRed                   = [128,0,0];    // red color
+const cTetriminoDefaultColor      = cColorRed;    // default red for falling te
+const cTetriminoShadowColor       = [250,200,200];// default light red color for falling te
+const cBonusQueueColor            = [200,200,200];//  
+const cAttackQueueColor           = [200,200,200];//  
+const cHighLightedCell            = 20;           // Cells to be highlightd before removed
+const cEmptyPos                   = 0;            // cell grid not filled with  a tetrimino
+const cStandardFilledCell         = "F";          // medium grey
 
 // player type
-const cLocalPlayer              = "local";
-const cLocalBotPlayer           = "localBot";
-const cBotPlayer                = "bot";
-const cNetworkPlayer            = "network";
+const cLocalPlayer                = "local";
+const cLocalBotPlayer             = "localBot";
+const cBotPlayer                  = "bot";
+const cNetworkPlayer              = "network";
 
 // PlayerIDs
 const cQueueIDPlayers = Array.from({ length: 8 }, (_, i) => i); //Setup Players IDs with numbers from 1 to 8
@@ -192,19 +193,19 @@ const cRandomSelectOneOfBestMove= false;        // when several move have the sa
 
 
 // holds player data and provides functions to update the score
-const cPointPerTetrimino        = 1;            // 10 points for each valid tetrimino placed
-const cPointPerLine             = 10;           // 100 points for the first line
-const cEventLinesCleared        = "cEventLinesCleared";
-const cEventTetriminoAdded      = "cEventTetriminoAdded";
-const cEventGameOver            = "cEventGameOver";
-const cEventHoldTetrimino       = "cEventHoldTetrimino";
-const cEventBonusesWon          = "cEventBonusesWon";
-const cEventAttackReceived      = "cEventAttackReceived";
+const cPointPerTetrimino          = 1;            // 10 points for each valid tetrimino placed
+const cPointPerLine               = 10;           // 100 points for the first line
+const cEventLinesCleared          = "cEventLinesCleared";
+const cEventTetriminoAdded        = "cEventTetriminoAdded";
+const cEventGameOver              = "cEventGameOver";
+const cEventHoldTetrimino         = "cEventHoldTetrimino";
+const cEventBonusesWon            = "cEventBonusesWon";
+const cEventAttackReceived        = "cEventAttackReceived";
 
 // Attack target
-const cAttackOwn                = "own";            // send effect to own player
-const cAttackPreviousPlayer     = "AttackPrevious"; // send effect to player scoring before
-const cAttackNextPlayer         = "AttackNext";     // send effect to next  player
+const cAttackOwn                  = "own";            // send effect to own player
+const cAttackPreviousPlayer       = "AttackPrevious"; // send effect to player scoring before
+const cAttackNextPlayer           = "AttackNext";     // send effect to next  player
 
 
 // Player 1 default keyboard setting
@@ -373,7 +374,7 @@ function mouseClicked() {
   if (gActiveScreen === cGameMenuScreen) {
     // Check if menu options are clicked
     if (mouseX >= width / 2 - 100 && mouseX <= width / 2 + 100 &&
-        mouseY >= height / 2 - 20 && mouseY <= height / 2 + 20) {
+        mouseY >= height / 2 - cTextSize && mouseY <= height / 2 + cTextSize) {
           gActiveScreen = cGameBoardScreen; // Switch to the game state
     }
   } else if (gActiveScreen === cGameBoardScreen) {

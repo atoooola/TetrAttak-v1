@@ -177,58 +177,73 @@ class Player {
     
     // Display scores
     textStyle(NORMAL);
-    textSize(pTextSize*.7);
     fill(0);
     strokeWeight(1);
-
-    // Write Lines & Score
-    textAlign(RIGHT);
-    const textRightXOffset = pXOffset + (this.grid.columnsNb * this.cellSize) - 5;
-    text(`Pieces ${this.nbTetriminoPlayed}`, textRightXOffset, pYOffset - pTextSize * 2 - 5);
-    text(`Lines ${this.nbLinesCleared}`, textRightXOffset, pYOffset - pTextSize - 5);
-    text(`Score ${this.playerScore}`, textRightXOffset, pYOffset - 5);
 
     // Write Player ID
     textAlign(LEFT);
     textStyle(BOLD);
     textSize(pTextSize*1.8);
-    const textXOffsetLeft = pXOffset;
-    text(`${this.playerID}`, textXOffsetLeft, pYOffset -5);
-    
+    text(`${this.playerID}`, pXOffset, pYOffset * .95);
+
+    // If local player with attack queue display, shift text from this extra width
+    if (this.playerType == cLocalPlayer || this.playerType == cLocalBotPlayer) {
+      pXOffset = pXOffset + cAttackColumnCellSizeFactor * this.cellSize;
+    }
+
+    // Write Lines & Score
+    textSize(pTextSize*.7);
+    textStyle(NORMAL);
+    textAlign(RIGHT);
+    const textRightXOffset = pXOffset + (this.grid.columnsNb * this.cellSize) ;
+    text(`Pieces ${this.nbTetriminoPlayed}`, textRightXOffset, pYOffset * .95 - pTextSize *.7 * 2 );
+    text(`Lines ${this.nbLinesCleared}`, textRightXOffset, pYOffset * .95 - pTextSize *.7);
+    text(`Score ${this.playerScore}`, textRightXOffset, pYOffset * .95 );
+  
     // Write Level
     textAlign(LEFT);
     textStyle(NORMAL);
     textSize(pTextSize*1.1);
-    text(`Level ${this.gamelevel}`, textXOffsetLeft + pTextSize*1.1, pYOffset - 5 );  
+    const textXOffsetLeft = pXOffset;
+    text(`Level ${this.gamelevel}`, textXOffsetLeft, pYOffset  * .95 );  
 
     // write player name
     textStyle(NORMAL);
     textSize(pTextSize*1.3);
-    const textYOffsetLeft = pYOffset - pTextSize*1.1 -5 ;
-    text(`${this.playerName}`, textXOffsetLeft + pTextSize*1.1, textYOffsetLeft  );
-         
-    if (this.gameOver == true) {
-      textStyle(BOLD);
-      textSize(pTextSize*1.3);
-      textAlign(LEFT);
-  
-      // Calculate the center position of the grid for the "GAME OVER" text
-      const gridCenterX = pXOffset + (this.grid.columnsNb * this.cellSize) / 2;
-      const gridCenterY = pYOffset + (this.grid.rowsNb * this.cellSize) / 2;
-  
-      // Center the text horizontally
-      const gameOverText = "GAME OVER";
-      const textWidthGameOver = textWidth(gameOverText);
-      const gameOverX = gridCenterX - textWidthGameOver / 2;
-  
-      // Create a blinking effect by controlling the text visibility using frameCount
-      if ((frameCount % cFrameRate) < (cFrameRate/2)) {
-        text(gameOverText, gameOverX, gridCenterY);
-      }
-    }
-
+    const textYOffsetLeft = pYOffset * .95 - pTextSize*1.3  ;
+    text(`${this.playerName}`, textXOffsetLeft, textYOffsetLeft  );      
     pop(); // restore context
   }
+
+
+  displayGameOver(pXOffset, pYOffset, pTextSize) {
+
+  push();
+
+  if (this.gameOver == true) {
+    textStyle(BOLD);
+    textSize(pTextSize*1.3);
+    textAlign(LEFT);
+    fill(0);
+    strokeWeight(1);
+
+    // Calculate the center position of the grid for the "GAME OVER" text
+    const gridCenterX = pXOffset + (this.grid.columnsNb * this.cellSize) / 2;
+    const gridCenterY = pYOffset + (this.grid.rowsNb * this.cellSize) / 2;
+
+    // Center the text horizontally
+    const gameOverText = "GAME OVER";
+    const textWidthGameOver = textWidth(gameOverText);
+    const gameOverX = gridCenterX - textWidthGameOver / 2;
+
+    // Create a blinking effect by controlling the text visibility using frameCount
+    if ((frameCount % cFrameRate) < (cFrameRate/2)) {
+      text(gameOverText, gameOverX, gridCenterY);
+    }
+  }
+
+  pop();
+}
 
   displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize) {
 
@@ -337,5 +352,54 @@ class Player {
 
   }
 
-}
+  // display on the left of the grid the cNbRows first bonus in the attack queue from bottom to top
+  displayAttackQueue(pXOffset, pYOffset, pTextSize) {
+
+    push(); // Save current drawing context
+   
+    // Draw the bonus bar and active bonuses
+    stroke(cAttackQueueColor);
+    strokeWeight(1);
+
+    let bonusIndex = 0;
+
+    for (let i = (this.grid.rowsNb-1); i >= 0; i--) {
+      const bonusXOffset = pXOffset;
+      const bonusYOffset = pYOffset + i * this.cellSize;  
+
+      fill(cAttackQueueColor); // Fill the empty cells with white
+      rect(bonusXOffset, bonusYOffset, this.cellSize, this.cellSize);
   
+      // set index to i when smaller than nb of bonus in queue, otherwise null
+      // const bonusIndex = i < this.bonusFifoQueue.length ? i : null;
+      if ( bonusIndex < this.receivedAttackQueue.length) {
+        const bonusID = this.receivedAttackQueue[bonusIndex];
+        //const bonusColor = bonus !== null ? cBonusTypes[bonus].color : color(0); // retrieve bonus color from cBonusTypes or default to black
+        // this.grid.drawBonus(bonusID, bonusXOffset + this.cellSize / 2 , bonusYOffset + this.cellSize / 2, this.cellSize)
+        this.grid.drawBonus(bonusID, bonusXOffset + this.cellSize / 2 , bonusYOffset + this.cellSize / 2, this.cellSize)
+      }    
+   
+      bonusIndex++; // get next available bonus
+    }
+  // Draw bold square around active bonus
+  stroke(cColorRed);
+  strokeWeight(3);
+  noFill();
+  rect(pXOffset, pYOffset + ((this.grid.rowsNb - 1) * this.cellSize), this.cellSize, this.cellSize+2);
+
+  // Display BonusQueue description
+  textStyle(NORMAL);
+  textSize(pTextSize);
+  stroke(cAttackQueueColor);
+  strokeWeight(1);
+  fill(0);
+  textAlign(LEFT);
+  translate(pXOffset , pYOffset );
+  rotate(HALF_PI);
+  text(`ATTACK`, 0 , 0 - 2 );  
+  //rotate(-HALF_PI);
+
+  pop(); // restore context
+
+  }
+}
