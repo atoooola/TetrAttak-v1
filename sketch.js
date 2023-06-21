@@ -1,7 +1,6 @@
 // Current
-// in player   sendAttack(pTargetType)
-// send to previous or next player based on scoring
-
+// Display the attack queue + timing mecanism
+// add a timer in the queue in front of each bonus
 // Add documentation module JSDoc ?
 
 // Feature List
@@ -391,21 +390,33 @@ function keyReleased() {
   if ( cInputEventsDebug ) {console.log("KEY_RELEASED:",keyCode); }
 }
 function keyPressed() {
+
+  const activeGame = gGame[0];
+
   if (cInputEventsDebug) { console.log("KEY_PRESSED:", keyCode); }
   // Check if gGame is defined and contans at least one element
   if (typeof gGame !== 'undefined' && gGame.length > 0) {
-    for (let i = 0; i < gGame[0].playerContexts.length; i++) {
-      const cPlayerContext = gGame[0].playerContexts[i];
+    for (let i = 0; i < activeGame.playerContexts.length; i++) {
+
+      const cPlayerContext = activeGame.playerContexts[i];
+      let   targetPlayerID;
+
       // Handle input of every player with keyboard
       if (cPlayerContext.inputSettings !== null) {
-        if (keyCode === cPlayerContext.inputSettings.attackOwn) {
-          cPlayerContext.sendAttack(cAttackOwn);
+
+        if (keyCode === cPlayerContext.inputSettings.attackOwn) {     
+          // send to own
+          cPlayerContext.sendAttack(cPlayerContext.playerID );
+        
         } else if (keyCode === cPlayerContext.inputSettings.attackLeft) {
-          const cPreviousPlayerID = ##Find the previous player ID in game.playerContexts[]
-        ##if active player is the first item, then shift to the last player
-          cPlayerContext.sendAttack(cAttackPreviousPlayer, cPreviousPlayerID);
+          // Send to previous player
+          const cNextPlayerID = activeGame.getNextPlayerIDByScore(cPlayerContext.playerID);
+          cPlayerContext.sendAttack(cNextPlayerID);
+
         } else if (keyCode === cPlayerContext.inputSettings.attackRight) {
-          cPlayerContext.sendAttack(cAttackNextPlayer);
+          // Send to previous player
+          const cPreviousPlayerID = activeGame.getPreviousPlayerIDByScore(cPlayerContext.playerID);
+          cPlayerContext.sendAttack(cPreviousPlayerID);
         }
       }
     }

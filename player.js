@@ -146,8 +146,8 @@ class Player {
   }
 
 
-  // Send current active attack to the target specified
-  sendAttack(pTargetType){
+  // Send current active attack to the target player specified and remove it from queue
+  sendAttack(pTargetPlayerID){
 
     // check that there is an active bonus in current player queue
     if ( this.bonusFifoQueue.length == 0 ) {
@@ -156,20 +156,10 @@ class Player {
       }
       return false;
     }
-
-    // get target playerID
-    let targetPlayerID;
-    if ( pTargetType == cAttackOwn ) { targetPlayerID = this.playerID; }
-        
+       
     // send active bonus & flush it from queue
     const activeBonus = this.bonusFifoQueue.shift(); // Remove the first bonus from the player's bonus queue
-    this.eventBus.emit(cEventAttackReceived, targetPlayerID, activeBonus);
-
-    // send available attack & remove it from queue
-
-    // if sendPrevious but no player before, send to the last one in the queue
-    // if sendAfter but no player before, send to first one in the queue
-
+    this.eventBus.emit(cEventAttackReceived, pTargetPlayerID, activeBonus);
   }
 
   // ////////////////////////////////////////////////////////////////////////////////////////////

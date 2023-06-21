@@ -50,6 +50,33 @@ class Game {
     }
   }
 
+  
+
+  
+  // Send the playerID of the player just before in term of scoring
+  // The number of positions before or after (gap) is given as parameter
+  // return -1 if no ative player is found
+  getNextPlayerIDByScore(pActivePlayerID) { return(this.getPlayerIDByScoreGivenAGap(pActivePlayerID, +1.0)); }
+  getPreviousPlayerIDByScore(pActivePlayerID) { return(this.getPlayerIDByScoreGivenAGap(pActivePlayerID, -1.0)); }
+  getPlayerIDByScoreGivenAGap(pActivePlayerID,pGap) {
+    const playerIDs = this.playerContexts.map((player) => player.playerID);   //Extract ordered list of IDs
+    const activePlayerIndex = playerIDs.indexOf(pActivePlayerID);              //Find position of current player
+
+    if (activePlayerIndex === -1) {
+      return -1; // No active player found
+    }
+
+    // calculates the index of the previous player in terms of scoring in a circular manner.
+    // adding "this.activeNbOfPlayers" ensure the position is always positive even active player is first (index 0)
+    // use "%" to ensures that the index wraps around to the beginning of the player list when it exceeds the total number of players.
+    const previousPlayerIndex = (activePlayerIndex + pGap + this.activeNbOfPlayers) % this.activeNbOfPlayers;
+    const previousPlayerID = playerIDs[previousPlayerIndex];
+
+    return previousPlayerID;
+  }
+
+
+
   drawGameFrame() {
     
     // Refresh the screen
