@@ -1,5 +1,4 @@
 // Current
-// add a timer in the queue in front of each bonus
 // Add documentation module JSDoc ?
 
 // Feature List
@@ -76,9 +75,9 @@
 // > (done) bonus mode > Display an alert when there is the event "Limit bonus Queue to grid width"
 // > (done) bonus mode > send active bonus in queue to player N. receivedAttack queue (based on keyboard) 
 // > (done) bonus mode > display the queue of attack on the left of the grid
-// >        bones mode > after n seconds the next available attack becomes active and is removed from the queue
+// > (done) bones mode > after n seconds the next available attack becomes active and is removed from the queue
 // >        bonus mode > when doing 2+ cEventLinesCleared, the next attack is neutralized
-// > (inpr) bonus mode > A (Add Line) : Empile une ligne en bas du terrain du joueur ciblé. Cette ligne comporte deux trous (ou plus) placés aléatoirement.
+// > (done) bonus mode > A (Add Line) : Empile une ligne en bas du terrain du joueur ciblé. Cette ligne comporte deux trous (ou plus) placés aléatoirement.
 // >        bonus mode > B (Special Blocks Clear) : Transforme les blocs spéciaux sur le terrain de la cible en blocs normaux. N'affecte pas les blocs de l'inventaire.
 // >        bonus mode > C (Clear Line) : Supprime la ligne la plus basse du terrain de la cible.
 // >        bonus mode > G (Block Gravity) : Fait tomber les blocs en porte-à-faux du terrain ciblé.
@@ -159,6 +158,9 @@ const cNextTetriminoZoomFactor    = 0.75;
 const cNextTetriminoHeight        = cCellSize * 2.5 * cNextTetriminoZoomFactor; // Plan two rows per tetrimino
 const cHoldTetriminoHeight        = cCellSize * 4.0 * cNextTetriminoZoomFactor; // Up to fout rows for the bat when rotated vertically
 
+// Gameplay
+const cActiveAttacksTimeToLive   = cFrameRate * 5; // TimeToLeave between attack reception & ignition
+
 // Speed control
 const cRemovedLineDelay           = 200;          // Delay before removing the lines cleared in ms
 const cStartLevel                 = 2;            // player starting level
@@ -206,6 +208,9 @@ const cEventAttackReceived        = "cEventAttackReceived";
 const cAttackOwn                  = "own";            // send effect to own player
 const cAttackPreviousPlayer       = "AttackPrevious"; // send effect to player scoring before
 const cAttackNextPlayer           = "AttackNext";     // send effect to next  player
+
+// Bonus ID
+const cBonusAttack                = "A";              // Add a line bonus 
 
 
 // Player 1 default keyboard setting

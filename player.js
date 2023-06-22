@@ -85,16 +85,36 @@ class Player {
     }
   }
 
-   eventAttackReceived(pHoldingPlayerID, pAttackQueue) {
+  eventAttackReceived(pHoldingPlayerID, pAttackQueue) {
+    // checks if the player who won the bonuses is the current player
     if (pHoldingPlayerID == this.playerID) {
-      // checks if the player who won the bonuses is the current player
-      // Code in comment was to limit the received attack to the numver of rows with additionnal items being discarded
-      const remainingSpace = this.grid.rowsNb - this.receivedAttackQueue.length;
-      const attacksToAdd = pAttackQueue.slice(0, remainingSpace); // Slice the received bonuses to fit the available space
-      this.receivedAttackQueue.push(...attacksToAdd); // Add the received bonuses to the player's bonus queue
+      
+      let attacksToAdd;
+      const remainingSpace = this.grid.rowsNb - this.receivedAttackQueue.length;    // Calculate remaining slots in the bonusAttack queue
+      
+      if (Array.isArray(pAttackQueue)) {      
+        // Slice the received bonuses to fit the available space
+        //create attackToAdd[] from taking remainingSpace portion of the pAttackQueue[] list of bonusID received
+        //and mapping its elements to objects with two attributes: timeToLeave and bonusID.
+        attacksToAdd = pAttackQueue.slice(0, remainingSpace).map((bonusID) => {
+          return {
+            timeToLeave: cActiveAttacksTimeToLive,
+            bonusID: bonusID
+          };
+        });
+      } else {
+        // If only a single bonusID have been received, transform it into an array
+        attacksToAdd = [{
+          timeToLeave: cActiveAttacksTimeToLive,
+          bonusID: pAttackQueue
+        }];
+      }
 
-      if ( cLogInformation == true && remainingSpace < pAttackQueue.length) {
-        console.log(cLogInformationText + cLogSeparator + cEventAttackReceived + cLogSeparator + pHoldingPlayerID + cLogSeparator + "Attack dropped. Queue already full" );
+      // Add the new attackBonus in the queue
+      this.receivedAttackQueue.push(...attacksToAdd);
+  
+      if (cLogInformation == true && remainingSpace < pAttackQueue.length) {
+        console.log(cLogInformationText + cLogSeparator + cEventAttackReceived + cLogSeparator + pHoldingPlayerID + cLogSeparator + "Attack dropped. Queue already full");
       }
     }
   }
@@ -161,6 +181,29 @@ class Player {
     const activeBonus = this.bonusFifoQueue.shift(); // Remove the first bonus from the player's bonus queue
     this.eventBus.emit(cEventAttackReceived, pTargetPlayerID, activeBonus);
   }
+
+  // reduce the timeToLeave of the first item in receivedAttackQueue[] by 1 frame 
+  // when timeToLeave of the first item reach 0, remove the first item from the queue and process it
+  processAttackQueue() {
+
+    if (this.receivedAttackQueue.length > 0) {
+      const firstAttack = this.receivedAttackQueue[0];
+      firstAttack.timeToLeave--;
+  
+      if (firstAttack.timeToLeave <= 0) {
+
+        // Remove the first item from the queue
+        this.receivedAttackQueue.shift();
+
+        // Process the attack
+        if (firstAttack.bonusID == cBonusAttack) {
+          this.grid.raiseGrid(1);     // Raise by one line
+        }
+      }
+    }
+  }
+
+
 
   // ////////////////////////////////////////////////////////////////////////////////////////////
   // Player metrics & context display
@@ -313,10 +356,13 @@ class Player {
     push(); // Save current drawing context
 
     // Display BonusQueue description
-    textStyle(NORMAL);
-    textSize(pTextSize * 0.8);
     fill(0);
-    textAlign(LEFT);
+    textStyle(BOLD)
+    .textSize(pTextSize * 0.8)
+    .stroke(cAttackQueueColor)
+    .strokeWeight(1)
+    .fill(0)
+    .textAlign(LEFT);
     text(`BONUS`, pXOffset, pYOffset + ((this.grid.rowsNb +1) * this.cellSize ) );  
   
     // Draw the bonus bar and active bonuses
@@ -373,31 +419,46 @@ class Player {
       // set index to i when smaller than nb of bonus in queue, otherwise null
       // const bonusIndex = i < this.bonusFifoQueue.length ? i : null;
       if ( bonusIndex < this.receivedAttackQueue.length) {
-        const bonusID = this.receivedAttackQueue[bonusIndex];
-        //const bonusColor = bonus !== null ? cBonusTypes[bonus].color : color(0); // retrieve bonus color from cBonusTypes or default to black
-        // this.grid.drawBonus(bonusID, bonusXOffset + this.cellSize / 2 , bonusYOffset + this.cellSize / 2, this.cellSize)
+        //const bonusID = this.receivedAttackQueue[bonusIndex]?.bonusID;    // using optional chaining operator (?.), If this.receivedAttackQueue[bonusIndex] is undefined or null, the result of the expression will be undefined.
+        // retrieve bonusID & timeToLeave
+        const attack = this.receivedAttackQueue[bonusIndex];
+        const bonusID = attack.bonusID;
+        const timeToLeave = Math.floor(attack.timeToLeave / cFrameRate);     // Convert time to leave in second with no digit
+
         this.grid.drawBonus(bonusID, bonusXOffset + this.cellSize / 2 , bonusYOffset + this.cellSize / 2, this.cellSize)
+
+        // Display timeToLeave on the right of the first bonusID in the queue
+        if (i === this.grid.rowsNb - 1) {
+          // make timeToLeave blink every half second using framecount and modulo operator
+          const displayTimeToLeave = frameCount % cFrameRate < cFrameRate/2 ? timeToLeave : '';
+          textStyle(BOLD)
+            .textSize(pTextSize)
+            .stroke(cAttackQueueColor)
+            .strokeWeight(1)
+            .fill(0)
+            .textAlign(CENTER)
+            .text(displayTimeToLeave, bonusXOffset + this.cellSize / 2, bonusYOffset + this.cellSize * 2);
+        }
       }    
-   
       bonusIndex++; // get next available bonus
     }
+
   // Draw bold square around active bonus
-  stroke(cColorRed);
-  strokeWeight(3);
-  noFill();
-  rect(pXOffset, pYOffset + ((this.grid.rowsNb - 1) * this.cellSize), this.cellSize, this.cellSize+2);
+  stroke(cColorRed)
+  .strokeWeight(3)
+  .noFill()
+  .rect(pXOffset, pYOffset + ((this.grid.rowsNb - 1) * this.cellSize), this.cellSize, this.cellSize + 2);
 
   // Display BonusQueue description
-  textStyle(NORMAL);
-  textSize(pTextSize);
-  stroke(cAttackQueueColor);
-  strokeWeight(1);
-  fill(0);
-  textAlign(LEFT);
-  translate(pXOffset , pYOffset );
-  rotate(HALF_PI);
-  text(`ATTACK`, 0 , 0 - 2 );  
-  //rotate(-HALF_PI);
+  textStyle(NORMAL)
+  .textSize(pTextSize)
+  .stroke(cAttackQueueColor)
+  .strokeWeight(1)
+  .fill(0)
+  .textAlign(LEFT)
+  .translate(pXOffset, pYOffset)
+  .rotate(HALF_PI)
+  .text(`ATTACK`, 0, -2);
 
   pop(); // restore context
 

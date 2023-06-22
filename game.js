@@ -91,8 +91,9 @@ class Game {
     for (let i = 0; i < this.playerContexts.length; i++) {
       const cPlayerContext = this.playerContexts[i];
 
-      newTotalScores += cPlayerContext.playerScore;
-  
+      newTotalScores += cPlayerContext.playerScore;   // calculate total score for limiting the playerContexts need of re-ordering by score
+      cPlayerContext.processAttackQueue();  // Process attack queue
+
       // Update player position
       if (!cPlayerContext.gameOver) {
         cPlayerContext.tetrimino.updatePosition(cFrameRate);
