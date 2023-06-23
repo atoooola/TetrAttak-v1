@@ -1,26 +1,37 @@
 const cBonusTypes = {
   A: {
-    color: [255, 0, 0], // Red
+    bonusID: cBonusAttack,
+    color: [180, 0, 0], // Red
     name: "Add Line",
     probability: 0.3,
   },
   B: {
-    color: [0, 255, 0], // Green
+    bonusID: cBonusSpecialBlocksClear,
+    color: [120, 0, 0], // Red
     name: "Special Blocks Clear",
     probability: 0.3,
   },
   C: {
-    color: [0, 0, 255], // Blue
+    bonusID: cBonusClearLine,
+    color: [0, 0, 180], // Blue
     name: "Clear Line",
     probability: 0.2,
   },
   G: {
-    color: [200, 200, 0], // Yellow
+    bonusID: cBonusGravity,
+    color: [0, 0, 180], // Blue
     name: "Block Gravity",
     probability: 0.1,
   },
   N: {
-    color: [255, 0, 255], // Magenta
+    bonusID: cBonusNuke,
+    color: [0, 0, 180], // Blue
+    name: "Nuke Field",
+    probability: 0.1,
+  },
+  S: {
+    bonusID: cBonusSwap,
+    color: [180, 0, 0], // Red
     name: "Nuke Field",
     probability: 0.1,
   },

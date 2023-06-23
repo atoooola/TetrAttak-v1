@@ -211,7 +211,11 @@ const cAttackNextPlayer           = "AttackNext";     // send effect to next  pl
 
 // Bonus ID
 const cBonusAttack                = "A";              // Add a line bonus 
-
+const cBonusSpecialBlocksClear    = "B";              // Special block clear
+const cBonusClearLine             = "C";              // clear bottom line
+const cBonusGravity               = "G";              // fill all holes with the block above
+const cBonusNuke                  = "N";              // Efface tous les blocs du terrain ciblé
+const cBonusSwap                  = "S";              // Swap game fields
 
 // Player 1 default keyboard setting
 const cP1InputSettings = {
