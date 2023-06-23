@@ -410,30 +410,33 @@ function keyPressed() {
   const activeGame = gGame[0];
 
   if (cInputEventsDebug) { console.log("KEY_PRESSED:", keyCode); }
-  // Check if gGame is defined and contans at least one element
+  // Check if gGame is defined and contains at least one element
   if (typeof gGame !== 'undefined' && gGame.length > 0) {
     for (let i = 0; i < activeGame.playerContexts.length; i++) {
 
-      const cPlayerContext = activeGame.playerContexts[i];
+      const playerContext = activeGame.playerContexts[i];
       let   targetPlayerID;
 
       // Handle input of every player with keyboard
-      if (cPlayerContext.inputSettings !== null) {
+      if (playerContext.inputSettings !== null) {
 
-        if (keyCode === cPlayerContext.inputSettings.attackOwn) {     
+        if (keyCode === playerContext.inputSettings.attackOwn) {     
           // send to own
-          cPlayerContext.sendAttack(cPlayerContext.playerID );
+          playerContext.sendAttack(playerContext.playerID );
         
-        } else if (keyCode === cPlayerContext.inputSettings.attackLeft) {
+        } else if (keyCode === playerContext.inputSettings.attackLeft) {
           // Send to previous player
-          const cNextPlayerID = activeGame.getNextPlayerIDByScore(cPlayerContext.playerID);
-          cPlayerContext.sendAttack(cNextPlayerID);
+          const cNextPlayerID = activeGame.getNextPlayerIDByScore(playerContext.playerID);
+          playerContext.sendAttack(cNextPlayerID);
 
-        } else if (keyCode === cPlayerContext.inputSettings.attackRight) {
+        } else if (keyCode === playerContext.inputSettings.attackRight) {
           // Send to previous player
-          const cPreviousPlayerID = activeGame.getPreviousPlayerIDByScore(cPlayerContext.playerID);
-          cPlayerContext.sendAttack(cPreviousPlayerID);
-        }
+          const cPreviousPlayerID = activeGame.getPreviousPlayerIDByScore(playerContext.playerID);
+          playerContext.sendAttack(cPreviousPlayerID);
+        } else if (keyCode === playerContext.inputSettings.drop) {
+          // managed drop as keypressed to avoid fast auto-repeat
+          playerContext.tetrimino.drop();
+        }  
       }
     }
   }
@@ -452,7 +455,7 @@ function handleInput(pPlayerContext) {
     keyIsDown(pPlayerContext.inputSettings.right) ||
     keyIsDown(pPlayerContext.inputSettings.rotateRight) ||
     keyIsDown(pPlayerContext.inputSettings.rotateLeft) ||
-    keyIsDown(pPlayerContext.inputSettings.drop) ||
+    //keyIsDown(pPlayerContext.inputSettings.drop) ||
     keyIsDown(pPlayerContext.inputSettings.accelerate) ||
     keyIsDown(pPlayerContext.inputSettings.hold) 
     //keyIsDown(pPlayerContext.inputSettings.leftAttack) ||
@@ -472,8 +475,6 @@ function handleInput(pPlayerContext) {
         pPlayerContext.tetrimino.rotate(1);
       } else if (keyIsDown(pPlayerContext.inputSettings.rotateLeft)) {
         pPlayerContext.tetrimino.rotate(3);
-      } else if (keyIsDown(pPlayerContext.inputSettings.drop)) {
-        pPlayerContext.tetrimino.drop();
       } else if (keyIsDown(pPlayerContext.inputSettings.accelerate)) {
         pPlayerContext.tetrimino.speed = Math.max(
           cAccelerateDefaultSpeed,

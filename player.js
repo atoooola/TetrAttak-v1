@@ -94,19 +94,19 @@ class Player {
       
       if (Array.isArray(pAttackQueue)) {      
         // Slice the received bonuses to fit the available space
-        //create attackToAdd[] from taking remainingSpace portion of the pAttackQueue[] list of bonusID received
-        //and mapping its elements to objects with two attributes: timeToLeave and bonusID.
-        attacksToAdd = pAttackQueue.slice(0, remainingSpace).map((bonusID) => {
+        //create attackToAdd[] from taking remainingSpace portion of the pAttackQueue[] list of bonus received
+        //and mapping its elements to objects with two attributes: timeToLeave and bonus.
+        attacksToAdd = pAttackQueue.slice(0, remainingSpace).map((bonus) => {
           return {
             timeToLeave: cActiveAttacksTimeToLive,
-            bonusID: bonusID
+            bonus: bonus
           };
         });
       } else {
         // If only a single bonusID have been received, transform it into an array
         attacksToAdd = [{
           timeToLeave: cActiveAttacksTimeToLive,
-          bonusID: pAttackQueue
+          bonus: pAttackQueue
         }];
       }
 
@@ -196,7 +196,7 @@ class Player {
         this.receivedAttackQueue.shift();
 
         // Process the attack
-        if (firstAttack.bonusID == cBonusAttack) {
+        if (firstAttack.bonus.content == cBonusAttack) {
           this.grid.raiseGrid(1);     // Raise by one line
         }
       }
@@ -381,7 +381,7 @@ class Player {
       // set index to i when smaller than nb of bonus in queue, otherwise null
       // const bonusIndex = i < this.bonusFifoQueue.length ? i : null;
       if ( bonusIndex < this.bonusFifoQueue.length) {
-        const bonusID = this.bonusFifoQueue[bonusIndex];
+        const bonusID = this.bonusFifoQueue[bonusIndex].content;
         //const bonusColor = bonus !== null ? cBonusTypes[bonus].color : color(0); // retrieve bonus color from cBonusTypes or default to black
         this.grid.drawBonus(bonusID, bonusXOffset + this.cellSize / 2 , bonusYOffset + pTextSize * 1.2 + this.cellSize / 2, this.cellSize)
       }    
@@ -422,7 +422,7 @@ class Player {
         //const bonusID = this.receivedAttackQueue[bonusIndex]?.bonusID;    // using optional chaining operator (?.), If this.receivedAttackQueue[bonusIndex] is undefined or null, the result of the expression will be undefined.
         // retrieve bonusID & timeToLeave
         const attack = this.receivedAttackQueue[bonusIndex];
-        const bonusID = attack.bonusID;
+        const bonusID = attack.bonus.content;
         const timeToLeave = Math.floor(attack.timeToLeave / cFrameRate);     // Convert time to leave in second with no digit
 
         this.grid.drawBonus(bonusID, bonusXOffset + this.cellSize / 2 , bonusYOffset + this.cellSize / 2, this.cellSize)

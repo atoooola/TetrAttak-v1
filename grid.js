@@ -155,7 +155,8 @@ class Grid {
   getLineBonuses(row) {
     const bonuses = [];
     for (let col = 0; col < this.columnsNb; col++) {
-      const cell = this.cells[row][col];
+      // Create a copy of the cell object
+      const cell = { ...this.cells[row][col] }; 
       if (cell.content in cBonusTypes) {
         bonuses.push(cell);
       }
