@@ -1,6 +1,9 @@
 // Bot class
+
+const cTopGrid  = 0.33;                  // Top of grid = 25% of the top rows. Factor used to scor grid configuration        
+
 class BotPlayer {
-  constructor(pGrid, pCurrentTetrimino) {
+  constructor(pGrid, pCurrentTetrimino ) {
     this.grid = pGrid;
     this.currentTetrimino = pCurrentTetrimino;
     this.onGoingMove = false; // By default no move have started
@@ -20,13 +23,6 @@ class BotPlayer {
 
     // Start executing the move
     this.executeMove(this.onGoingMoveVector);
-
-    // When the tetrimino is well oriented and reach its maximum down position, start a new move
-    if ( this.onGoingMoveVector.col == this.currentTetrimino.position.x && 
-         this.onGoingMoveVector.rotation == 0 &&
-         !this.grid.isValidPosition( this.currentTetrimino.shape, createVector(this.currentTetrimino.position.x, this.currentTetrimino.position.y + 1))) {
-      this.onGoingMove = false;        
-    }
     
   }
 
@@ -40,6 +36,7 @@ class BotPlayer {
       console.log(
         "EVAL_MOVE_TETR:", this.currentTetrimino.shape[0], this.currentTetrimino.shape[1], this.currentTetrimino.shape[2] 
       );
+      console.log("EVAL_MOVE| score |rot|col|linS|heiS| holS  | grdS  | canS | grid");
     } 
   
     // Iterate over all possible rotations and positions
@@ -73,9 +70,24 @@ getBestMove(pMoves) {
   }
 
   // Randomly select one move from the best moves array
-  //const randomIndex = Math.floor(Math.random() * bestMoves.length);
-  const randomIndex = 0;
-  const selectedMove = bestMoves[randomIndex];
+  let selectedMove = bestMoves[0];    // by default always the first move
+  if (cRandomSelectOneOfBestMove==true) {
+    // randomly select one of the best
+    const randomIndex = Math.floor(Math.random() * bestMoves.length);
+    selectedMove = bestMoves[randomIndex];
+  }
+
+  // Current shape to be evaluated
+  if (cScoringDebug) {
+    console.log(
+        "EVAL_BEST_MOVE:",  
+        "sco:", Number(selectedMove.moveScore).toFixed(1).toString().padStart(2, '0'),
+        "rot:", selectedMove.rotation.toString().padStart(2, '0'),
+        "col:", selectedMove.col.toString().padStart(2, '0'),
+      );
+
+  } 
+
 
   return selectedMove;
 }
@@ -106,7 +118,8 @@ getBestMove(pMoves) {
         // if the steptetrimino cannot be shift, stop shifting
         pMoveVector.col = 0;
         moveExecutionError = true;
-      } else { pMoveVector.col = tetrimino.position.x; } //keep new position
+      } else { //pMoveVector.col = tetrimino.position.x;  //keep new position
+      } 
     }
 
     if (moveExecutionError == true) {
@@ -128,6 +141,7 @@ getBestMove(pMoves) {
   isValidMove(move) {
     const { rotation, col, score } = move;
     const clonedTetrimino = this.currentTetrimino.clone();
+    clonedTetrimino.simulationMode = true;      // block event generation (score, attack...)
 
     if (clonedTetrimino.rotate(rotation)) {
       if (clonedTetrimino.moveHorizontally(col-clonedTetrimino.position.x)) {
@@ -139,17 +153,21 @@ getBestMove(pMoves) {
 
   // Evaluate a move by assigning a score
   evaluateMove(pMove) {
+
     // Simulate the move on a copy of the grid and calculate a score based on various factors
     const { rotation, col, score } = pMove;
     const clonedGrid = this.grid.clone();
-    //const tetrimino = clonedGrid.getCurrentTetrimino();
+    clonedGrid.simulationMode = true;           // block event generation (score, attack...)
+    clonedGrid.removeCompletedLines();          // remove pending completed lines from previous move (wait time for display highlight)
+
+    // Drop tetrino to the end position to be eble to evaluate the position
     const clonedTetrimino = this.currentTetrimino.clone();
+    clonedTetrimino.simulationMode = true;      // block event generation (score, attack...)
     clonedTetrimino.grid = clonedGrid;
     clonedTetrimino.rotate(rotation);
     // MoveHorizontally works with a vector application on current pos
     clonedTetrimino.moveHorizontally(col - clonedTetrimino.position.x);
-    // Drop tetrimino to evaluate impact on this position
-    clonedTetrimino.drop();
+    clonedTetrimino.drop();                      // Drop tetrimino to evaluate impact on this position
 
     // scoring factor 1 : number of completed lines, 4 best and 0 worse
     const completedLines = clonedGrid.removeCompletedLines();
@@ -157,45 +175,76 @@ getBestMove(pMoves) {
     const heightScore = this.calculateHeightScore(clonedGrid);
     // scoring factor 3 : number of holes
     const holesScore = this.calculateHolesScore(clonedGrid);
+    // scoring factor 4 : calculate weigth of the full grid organization encouraging the lowest position and discouraging the top grid
+    const gridScore = this.calculateGridConfigurationtScore(clonedGrid);
+    // scoring factor 5 : avoid doing canyon
+    const canyonScore = this.calculateCanyonScore(clonedGrid);
 
     // Calculate the overall score based on the factors and their respective weights
-    pMove.moveScore = (completedLines * completedLines)*2  + heightScore * 10 + holesScore * 10;
+    pMove.moveScore = ( completedLines * completedLines )       // from 0 to 16
+                    + heightScore                               // 0-20
+                    + (holesScore * 2)                          // one hole worth at least two lines raise
+                    + (gridScore * 10)                          // 
+                    - canyonScore;                              // 0 or 5+ based on canyon number and depth
 
     // Calculate the overall score based on the factors and their respective weights
     if (cScoringDebug) {
-      console.log(
-        "EVAL_MOVE:", rotation.toString().padStart(2, '0'),
-        "sco:", pMove.moveScore.toFixed(1),
-        "rot:", rotation.toString().padStart(2, '0'),
-        "col:", col.toString().padStart(2, '0'),
-        "linS:", completedLines.toFixed(3),
-        "heiS:", heightScore.toFixed(3),
-        "holS:", holesScore.toFixed(3),
-        "grid:", clonedGrid.cells[19], clonedGrid.cells[18], clonedGrid.cells[17], clonedGrid.cells[16], clonedGrid.cells[15]
-      );
+      const moveScoreDebug = Math.abs(pMove.moveScore);
+      const holesScoreDebug = Math.abs(holesScore * 2);
+      const completedLinesDebug = completedLines * completedLines;
+      const canyonScoreDebug = canyonScore * -1;
+      const gridScoreDebug = Math.abs(gridScore * 10);
+      const tableSeparator = "| ";
+      const tableData = [
+        "EVAL_MOVE",
+//        pMove.moveScore < 0 ? '-' + pMove.moveScore.toFixed(2).padStart(5, ' ') : pMove.moveScore.toFixed(2).padStart(6, ' '),
+        pMove.moveScore < 0 ? '-' + moveScoreDebug.toFixed(3).padStart(5, ' ') : moveScoreDebug.toFixed(3).padStart(6, ' '),
+        rotation.toString().padStart(2, ' '),
+        col.toString().padStart(2, '0'),
+        completedLinesDebug.toFixed(1),
+        heightScore.toString().padStart(2, '0'),
+        holesScore < 0 ? '-' + holesScoreDebug.toFixed(1).padStart(5, ' ') : holesScoreDebug.toFixed(1).padStart(6, ' '),
+        gridScore < 0 ? '-' + gridScoreDebug.toFixed(2).padStart(5, ' ') : gridScoreDebug.toFixed(2).padStart(6, ' '),
+        canyonScoreDebug < 0 ? '-' + canyonScore.toFixed(1).padStart(3, ' ') : canyonScore.toFixed(1).padStart(4, ' '),
+
+      ];
+    
+      // For better grid lisibility, 
+      // replace 0 by spaces and 1 by X
+      // concatenate each columns into a single string
+      // const logGridCells = clonedGrid.cells.map(row => row.map(cell => (cell === 0 ? ' ' : 'X')).join(''));
+      const logGridCells = clonedGrid.cells.map(row => row.map(cell => (cell === 0 ? ' ' : 'X')));
+      
+      // add separator between columns & log message
+      const logMessage = tableData.join(tableSeparator);  
+      console.log(logMessage, "|", logGridCells);
     }
         
     return pMove.moveScore;
   }
 
-// Calculate the height score between 0 and 1, 1 being the best
-calculateHeightScore(pClonedGrid) {
-  // Calculate the lowest height among all columns
-  // The lowest the tetrimino assembly the best
-  let minHeight = pClonedGrid.rowsNb;
-  for (let col = 0; col < pClonedGrid.columnsNb; col++) {
-    const height = pClonedGrid.getHighestOccupiedRowInColumn(col);
-    minHeight = Math.min(minHeight, height);
+  // Calculate the height score between 0 and rowNb. The higher, the better
+  // deprecated : Calculate the height score between 0 and 1, 1 being the best
+  calculateHeightScore(pClonedGrid) {
+    // Calculate the lowest height among all columns
+    // The lowest the tetrimino assembly the best
+    let minHeight = pClonedGrid.rowsNb;
+    for (let col = 0; col < pClonedGrid.columnsNb; col++) {
+      const height = pClonedGrid.getHighestOccupiedRowInColumn(col);
+      minHeight = Math.min(minHeight, height);
+    }
+
+    // Calculate the height score based on the maximum height
+    // deprecated : const heightScore = minHeight / pClonedGrid.rowsNb;
+    const heightScore = minHeight;
+
+    return heightScore;
   }
 
-  // Calculate the height score based on the maximum height
-  const heightScore = minHeight / pClonedGrid.rowsNb;
-
-  return heightScore;
-}
-
-  // Calculate the holes score. 0 being the worst and 1 the best
-  // If an empty cell is found below a filled cell (indicating a hole), the holesCount variable is incremented.
+  // Calculate the holes score counting the "holes"
+  // between 0 and -((rowNb-1) * columnsNb)
+  // the lower the better
+  // a hole is an  empty cell is found below a filled cell (indicating a hole), the holesCount variable is incremented.
   calculateHolesScore(pClonedGrid) {
     let holesCount = 0;
 
@@ -211,7 +260,91 @@ calculateHeightScore(pClonedGrid) {
       }
     }
 
-    let score = 1 - ( holesCount / ( pClonedGrid.rowsNb * pClonedGrid.columnsNb));
-    return score;
+    // deprecated : let score = 1 - ( holesCount / ( pClonedGrid.rowsNb * pClonedGrid.columnsNb));
+    // return score;
+    return (holesCount * -1);
+  }
+
+  // Calculate an  average grid cell weight for the grid configuration
+  // Encourage to play a the lowest possible row by having a higher weight for the bottom cells
+  // Discourage to play in the top part of the grid with negative weigth
+  calculateGridConfigurationtScore(pClonedGrid) {
+    // Calculate top row weigth as the lowest
+    let rowWeight = Math.floor(pClonedGrid.rowsNb * (1-cTopGrid)) - pClonedGrid.rowsNb;
+    let totalRowWeight = 0;
+    let activeCell = 0;
+
+    for (let row = 0; row < pClonedGrid.rowsNb; row++) {
+      for (let col =0; col < pClonedGrid.columnsNb; col++) {
+        if (!pClonedGrid.isCellEmpty(row, col)) {      
+          totalRowWeight += rowWeight;
+          activeCell++;
+        }
+      }
+
+      rowWeight++; // decrease the row weight for the next row
+    }
+
+    // Calculate the average weigth
+    const gridConfigScore = totalRowWeight / activeCell;
+
+    return gridConfigScore;
+  }
+
+  // Detect canyon and return a negative score based on thei depth
+  // a canyon is set from at least 4 or more empty consecutive rows with either grid border or non empty cells on each of their side
+  calculateCanyonScore(pClonedGrid) {
+      let canyonScore = 0;
+    
+      for (let col = 0; col < pClonedGrid.columnsNb; col++) {
+        let canyonDepth = 0;
+    
+        for (let row = pClonedGrid.rowsNb - 1; row >= 0; row--) {
+          const cell = pClonedGrid.cells[row][col];
+          const hasNonEmptyNeighbors = this.hasNonEmptyNeighbors(pClonedGrid, col, row);
+    
+          if (pClonedGrid.isCellEmpty(row, col) && hasNonEmptyNeighbors) {
+            canyonDepth++;
+          } else {
+            // Calculate canyon score based on the canyon depth
+            if (canyonDepth >= 3) {
+              canyonScore += canyonDepth;
+            }
+
+            // Current cell is not empty, exit the canyon
+            canyonDepth=0;
+          }
+        }
+      }
+        return canyonScore;
+    }
+
+    hasNonEmptyNeighbors(pClonedGrid, pCol, pRow) {
+    //  const rowsNb = pClonedGrid.rowsNb;
+    //  const columnsNb = pClonedGrid.columnsNb;
+    let rightNeighbour;
+    let leftNeighbour;
+
+    if (pCol == 0) {
+      // left border, check if  right cell is empty
+      if (pClonedGrid.isCellEmpty(pRow, pCol+1)) { 
+        return false;
+      }
+      else { return true;}
+    }
+    else if (pCol == (pClonedGrid.columnsNb-1)) {
+      // right  border, check if left  cell is empty
+      if (pClonedGrid.isCellEmpty(pRow, pCol-1)) { 
+        return false;
+      }
+      else { return true;}
+    }
+    else {
+      // check both sides
+      if (pClonedGrid.isCellEmpty(pRow, pCol-1) || pClonedGrid.isCellEmpty(pRow, pCol+1)) { 
+        return false;
+      }
+      else { return true;}
+    }
   }
 }

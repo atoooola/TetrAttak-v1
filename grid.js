@@ -1,8 +1,36 @@
+const cBonusTypes = {
+  A: {
+    color: [255, 0, 0], // Red
+    name: "Add Line",
+    probability: 0.3,
+  },
+  B: {
+    color: [0, 255, 0], // Green
+    name: "Special Blocks Clear",
+    probability: 0.3,
+  },
+  C: {
+    color: [0, 0, 255], // Blue
+    name: "Clear Line",
+    probability: 0.2,
+  },
+  G: {
+    color: [200, 200, 0], // Yellow
+    name: "Block Gravity",
+    probability: 0.1,
+  },
+  N: {
+    color: [255, 0, 255], // Magenta
+    name: "Nuke Field",
+    probability: 0.1,
+  },
+};
+
 class Grid {
   //Manage of grid of pNbRows and pNbColumns with each cell of pCellSize pixels
   //Start level is setup at the beginning
   //Level will impact tetrimino speed
-  constructor(pNbRows, pNbColumns, pCellSize, pPlayerID, pEventbus) {
+  constructor(pNbRows, pNbColumns, pCellSize, pPlayerID, pEventbus, pSimulationMode = false) {
     this.rowsNb = pNbRows;
     this.columnsNb = pNbColumns;
     this.cellSize = pCellSize;
@@ -11,6 +39,7 @@ class Grid {
     this.cells = [];                // Array containing grid cells
     this.eventBus = pEventbus;
     this.isWaiting = false;         // prevent code to be executed several time while waiting async delay
+    this.simulationMode = pSimulationMode;  // Simulation mode enable to bloc event management when simulating bot move
 
     // Setup an array of arrays with this.rowsNb  rows and this.columnsNb  columns.
     // initialized each cell with the value cEmptyPos
@@ -69,7 +98,7 @@ class Grid {
           if (column === randomMissingCell) {
             this.cells[row][column] = cEmptyPos;
           } else {
-            this.cells[row][column] = cColorDarkGrey;
+            this.cells[row][column] = cStandardFilledCell;
           }
         }
       }
@@ -82,22 +111,41 @@ class Grid {
     let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
   
     for (let row = this.rowsNb - 1; row >= 0; ) {
-      if (this.isLineComplete(row) == true) {
+      if (this.isLineComplete(row)) {
+        // remove the line in the grid & increase removedline
         this.removeLine(row);
-        //do not decrease row because .removeline shift up
         linesToBeCleared++;
+      } else {
+        row--;
       }
-      else { row--; }
     }
-    if ( linesToBeCleared > 0) {
-        // Update score calculation & metrics
-        this.eventBus.emit( cEventLinesCleared, this.playerID, linesToBeCleared );   
-    }
+  
     return linesToBeCleared;
   }
+  
+  // Return the an array with the list of bonuses in hte specified row# of the grid
+  getLineBonuses(row) {
+    const bonuses = [];
+    for (let col = 0; col < this.columnsNb; col++) {
+      const cellValue = this.cells[row][col];
+      if (cellValue in cBonusTypes) {
+        bonuses.push(cellValue);
+      }
+    }
+    return bonuses;
+  }
 
+  // Check for completed lines, remove them and shift the remaining lines down
+  // Set completed line to dark gray in the grid for brief display before removal
+  // if at least two lines are cleared, generate bonus in the player grid
+  // Emit "cEventLinesCleared" event with the number of lines cleared
+  // If not in simulation mode, Emit "cEventBonusesWon" event with the Bonus that were presents in the lines cleared
+  // return the  number of lines deleted between 0 and 4
   async removeCompletedLinesAndDisplayBlink(pDisplay = true) {
+
     let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
+    const bonusesWon = []; // array to store the bonuses won in the completed lines
+
     // If the code is already waiting, return immediately
     if (this.isWaiting == true && pDisplay == true) {
       return linesToBeCleared;
@@ -107,6 +155,14 @@ class Grid {
     for (let row = this.rowsNb - 1; row >= 0; row-- ) {
       // Highlight all the rows completed and count the nb
       if (this.isLineComplete(row) == true) {
+
+        if ( this.simulationMode == false ) {
+          const lineBonuses = this.getLineBonuses(row); // get the bonuses present in the completed line
+          if (lineBonuses.length > 0) {
+            bonusesWon. push(...lineBonuses); // add the line bonuses to the overall bonuses won
+          }
+        }
+
         this.highlightLine(row);
         linesToBeCleared++;
       }
@@ -124,6 +180,20 @@ class Grid {
         this.isWaiting = false;                // Reset the flag, allowing the code to be executed again
       }
       linesToBeCleared = this.removeCompletedLines();
+
+      // if at least two lines are cleared, generate bonus in the player grid
+      if (linesToBeCleared>1) {
+        // Generate bonux when two lines or more are cleared
+        this.addBonus( linesToBeCleared-1 );   
+      }
+
+      if (this.simulationMode === false) {
+        this.eventBus.emit(cEventLinesCleared, this.playerID, linesToBeCleared);
+        if (bonusesWon.length > 0 ) {
+          this.eventBus.emit(cEventBonusesWon, this.playerID, bonusesWon);
+        }
+      }
+
     }
     return linesToBeCleared;
   }
@@ -174,10 +244,94 @@ class Grid {
     for (let row = 0; row < pTetrimino.shape.length; row++) {
       for (let col = 0; col < pTetrimino.shape[row].length; col++) {
         if (pTetrimino.shape[row][col] !== 0) {
-          this.cells[pTetrimino.position.y + row][pTetrimino.position.x + col] =
-            pTetrimino.shape[row][col];
+          this.cells[pTetrimino.position.y + row][pTetrimino.position.x + col] = cStandardFilledCell;
+          //this.cells[pTetrimino.position.y + row][pTetrimino.position.x + col] = pTetrimino.shape[row][col];         
         }
       }
+    }
+  }
+
+  // return the row# of the first row in order containing a filled cell
+  // return -1 if the grid is empty
+  firstNonEmptyRow() {
+    for (let row = 0; row < this.rowsNb; row++) {
+      for (let col = 0; col < this.columnsNb; col++) {
+        if (this.cells[row][col] == cStandardFilledCell) {
+          return row;
+        }
+      }
+    }
+    return -1; // Return -1 if no non-empty row is found
+  }
+
+  // randomly select a bonus in cBonusTypes  taking into account the probabilities defined for each bonus
+  bonusRandomSelect() {
+    // retrieve an array[] of keys from an object
+    const bonusKeys = Object.keys(cBonusTypes);  
+    // build an array with all probabilities using .map iterator 
+    const probabilities = bonusKeys.map((key) => cBonusTypes[key].probability);
+    // reduce the list of probabilities to their sum
+    const totalProbability = probabilities.reduce((sum, probability) => sum + probability, 0);
+  
+    let randomValue = Math.random() * totalProbability;
+    let cumulativeProbability = 0;
+  
+    // select the proper bonus based on its probability
+    for (let i = 0; i < bonusKeys.length; i++) {
+      const key = bonusKeys[i];
+      cumulativeProbability += probabilities[i];
+  
+      if (randomValue < cumulativeProbability) {
+        //return cBonusTypes[key];
+        return key;   // only return the key
+      }
+    }
+  
+    // If no bonus is selected, return null or handle it as desired
+    return null;
+  }
+
+  // Add random bonus in one of the filled cell of the grid
+  // taking into account the various probabilities of each bonus
+  addBonus(pNbBonus) {
+    // retrieve an array[] of all the keys present in the cBonusTypes object.
+    const bonusKeys = Object.keys(cBonusTypes);
+    const firstNonEmptyRow = this.firstNonEmptyRow();  // limit bad allocation by limiting search to nonEmpty rows
+  
+    if ( (firstNonEmptyRow) == this.rowsNb ) { return false; }   // no bonus can be added if there is no filled cells
+    
+    // Limit the number of bonus to be added to the number of standard filled blocks available
+    let availableBlocks = 0;
+    for (let row = firstNonEmptyRow; row < this.rowsNb; row++) {
+      for (let col = 0; col < this.columnsNb; col++) {
+        if (this.cells[row][col] === cStandardFilledCell) {
+          availableBlocks++;
+        }
+      }
+    }
+    if (availableBlocks < pNbBonus) {
+      pNbBonus = availableBlocks;
+    }
+
+    // Process each bonus to be added to player grid
+    for (let i = 0; i < pNbBonus; i++) {
+      let validPositionFound = false;
+      let randomRow;
+      let randomCol;
+        
+      // Check if random position is filled annd so, available for a bonus
+      while ( validPositionFound == false) {
+        // Generate a random position within the grid
+        randomRow = firstNonEmptyRow + Math.floor(Math.random() * ((this.rowsNb) - firstNonEmptyRow));
+        randomCol = Math.floor(Math.random() * (this.columnsNb));
+        if (this.cells[randomRow][randomCol] == cStandardFilledCell) { validPositionFound = true; }
+      }
+          
+      // Get a random bonus type
+      const randomBonusKey = this.bonusRandomSelect();
+      
+      // Assign the bonus type to the position
+      this.cells[randomRow][randomCol] = randomBonusKey;
     }
   }
 
@@ -208,7 +362,7 @@ class Grid {
 
   // creates a new instance of the Grid class with the same properties as the original grid
   // usefull for the PlayerBot that need a copy of the grid to simulate moves
-    clone() {
+  clone() {
     const clonedGrid = new Grid(
       this.rowsNb,
       this.columnsNb,
@@ -240,13 +394,55 @@ class Grid {
     return (this.rowsNb);
   }
 
+  // if pBonusKey exists,  it retrieves the corresponding color value from the cBonusTypes 
+  getBonusColor(pBonusKey) {
+    if (cBonusTypes.hasOwnProperty(pBonusKey)) {
+      return cBonusTypes[pBonusKey].color;
+    }
+    return cDefaultBonusColor;
+  }
+
+  // Draw a bonus at the defined position with its letter in the middle
+  drawBonus(pBonusID, pX, pY, pBonusSize) {
+    
+    if (pBonusID in cBonusTypes) {
+      const bonusColor = this.getBonusColor(pBonusID);
+      
+      push(); // Save current drawing context
+
+      // Set the fill and stroke properties for the bonus pastille
+      fill(bonusColor);
+      stroke(255);
+      strokeWeight(1);
+
+      // Draw the bonus pastille
+      ellipse(pX, pY, pBonusSize, pBonusSize);
+
+      // Set the text properties for the bonus letter
+      textSize(pBonusSize * 0.8);
+      textAlign(CENTER, CENTER);
+      textStyle(BOLD);
+
+      // Set the fill color for the bonus letter to white
+      fill(255);
+
+      // Draw the bonus letter at the center of the pastille
+      text(pBonusID, pX, pY + 1);
+
+      pop();    // restore context
+    }
+  }
+
   // Display the grid on the canvas
-  display(pxOffset, pyOffset, pCellsize) {
+  displayGrid(pxOffset, pyOffset, pCellsize) {
+
     // Draw a grey background for the grid
     fill(cColorDarkGrey);
+    strokeWeight(1);
     rect(pxOffset, pyOffset, this.columnsNb * pCellsize, this.rowsNb * pCellsize);
 
-    stroke(200); // set stroke color to medium grey
+    // Draw the grid cells
+    stroke(cGreyBackground); // set stroke color to medium grey
 
     for (let row = 0; row < this.rowsNb; row++) {
       for (let col = 0; col < this.columnsNb; col++) {
@@ -261,16 +457,21 @@ class Grid {
         } else if (this.cells[row][col] == cHighLightedCell) {
           // Cell to highlight
           fill(50);
-        }  
-        else {
+        } else if (this.cells[row][col] == cStandardFilledCell) {
           fill(cMediumGrey); // Fill the empty cells with white
         }
         rect(x, y, this.cellSize, this.cellSize);
+      }
+    }
 
-        // Draw an outline for the cell
-        //stroke(128); // Change the stroke color to white for better visibility
-        //noFill();
-        //rect(x, y, 20, 20);
+    // Draw the bonuses
+    for (let row = 0; row < this.rowsNb; row++) {
+      for (let col = 0; col < this.columnsNb; col++) {
+        const cellValue = this.cells[row][col];      
+        const bonusX = col * pCellsize + pCellsize / 2 + pxOffset ;
+        const bonusY = row * pCellsize + pCellsize / 2 + pyOffset ;
+        this.drawBonus(cellValue, bonusX, bonusY, pCellsize);
+
       }
     }
   }
