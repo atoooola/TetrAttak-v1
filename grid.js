@@ -58,18 +58,35 @@ class Grid {
     // For each row, it will call the arrow function to create a new array with the length of this.columnsNb and fill it with 0.
     // this.cells = Array.from({ length: this.rowsNb }, () => Array(this.columnsNb).fill(0));
     for (let i = 0; i < this.rowsNb; i++) {
-      this.cells[i] = new Array(this.columnsNb).fill(cEmptyPos);
+      // this.cells[i] = new Array(this.columnsNb).fill({ weight: cDefaultCellWeight, content: cEmptyPos, effect: null, timeToLive: cInfiniteTTL });
+      this.cells[i] = new Array(this.columnsNb);
+      for (let j = 0; j < this.columnsNb; j++) { this.setupStandardCell(i, j, cEmptyPos); }
     }
   }
 
+  // setup a cell at pRowand pCol position to pValue
+  // with all other attributes weight, effect and timeToLive to standard values
+  setupStandardCell(pRow, pCol, pValue ){
+      this.cells[pRow][pCol] = {
+        weight: cDefaultCellWeight,
+        content: pValue,
+        effect: cDefaultCellEffect,
+        timeToLive: cDefaultCellTimeToLive
+      };
+  }
+  
+
+
+  // checks if a specific cell in the grid is equal to cEmptyPos, indicating an empty cell. 
+  // If the cell is empty, it returns true; otherwise, it returns false.
   isCellEmpty(pRow, pCol) {
-    // Check if the specified cell at (row, col) is empty
-    // Return true if the cell value is equal to cEmptyPos, indicating an empty cell
-    return this.cells[pRow][pCol] === cEmptyPos;
+    return this.cells[pRow][pCol].content === cEmptyPos;
   }
     
+  // If all cells in the row satisfy the condition (i.e., their content property is equal to cEmptyPos),
+  // the every() method returns true. Otherwise, it returns false.
   isLineEmpty(row) {
-    return this.cells[row].every((cell) => cell === cEmptyPos);
+    return this.cells[row].every((cell) => cell.content === cEmptyPos);
   }
 
   // raise grid by several lines following another player attack
@@ -107,9 +124,9 @@ class Grid {
 
         for (let column = 0; column < this.cells[row].length; column++) {
           if (column === randomMissingCell) {
-            this.cells[row][column] = cEmptyPos;
+            this.cells[row][column] = { weight: 1, content: cEmptyPos, effect: null, timeToLive: cInfiniteTTL };
           } else {
-            this.cells[row][column] = cStandardFilledCell;
+            this.cells[row][column] = { weight: 1, content: cStandardFilledCell, effect: null, timeToLive: cInfiniteTTL };
           }
         }
       }
@@ -138,9 +155,9 @@ class Grid {
   getLineBonuses(row) {
     const bonuses = [];
     for (let col = 0; col < this.columnsNb; col++) {
-      const cellValue = this.cells[row][col];
-      if (cellValue in cBonusTypes) {
-        bonuses.push(cellValue);
+      const cell = this.cells[row][col];
+      if (cell.content in cBonusTypes) {
+        bonuses.push(cell);
       }
     }
     return bonuses;
@@ -220,14 +237,14 @@ class Grid {
 
   highlightLine(pRow) {
     for (let col = 0; col < this.columnsNb; col++) {
-      this.cells[pRow][col] = cHighLightedCell; // Assign cHighLightedCell to indicate a highlighted cell
+      this.cells[pRow][col].content = cHighLightedCell; // Assign cHighLightedCell to indicate a highlighted cell
     }
   }
 
   // Check if a row is complete (at least one cEmptyPos position)
   isLineComplete(pRow) {
     for (let col = 0; col < this.columnsNb; col++) {
-      if (this.cells[pRow][col] === cEmptyPos) {
+      if (this.cells[pRow][col].content === cEmptyPos) {
         return false;
       }
     }
@@ -237,26 +254,26 @@ class Grid {
   // Remove a line by setting all its values to cEmptyPos
   // Then shift down all lines above
   removeLine(pRow) {
-    // for (let col = 0; col < this.columnsNb; col++) {
-    //   this.cells[pRow][col] = cEmptyPos;
-    // }
-
     // Shift all lines above the given row down by one
     for (let i = pRow - 1; i >= 0; i--) {
       for (let col = 0; col < this.columnsNb; col++) {
-        this.cells[i + 1][col] = this.cells[i][col];
+        // uses ... spread syntax to create a shallow copy of the cell object into a new object.
+        this.cells[i + 1][col] = { ...this.cells[i][col] };
       }
     }
+    // Create a new empty line
+    this.cells[0] = new Array(this.columnsNb).fill({ weight: 1, content: cEmptyPos, effect: null, timeToLive: cInfiniteTTL });
   }
 
-  // Add a tetrimino to the grid when it canot move anymore (isValidPosition == false)
+  // Add a tetrimino to the grid when it canot move anymore (isValidPosition == false) 
   addTetriminoToGrid(pTetrimino) {
     // Transfer the color of each non empty tetromino cell to the grid
     for (let row = 0; row < pTetrimino.shape.length; row++) {
       for (let col = 0; col < pTetrimino.shape[row].length; col++) {
         if (pTetrimino.shape[row][col] !== 0) {
-          this.cells[pTetrimino.position.y + row][pTetrimino.position.x + col] = cStandardFilledCell;
-          //this.cells[pTetrimino.position.y + row][pTetrimino.position.x + col] = pTetrimino.shape[row][col];         
+          const newRow = row + pTetrimino.position.y;
+          const newCol = col + pTetrimino.position.x;
+          this.setupStandardCell(newRow, newCol, cStandardFilledCell);
         }
       }
     }
@@ -267,7 +284,7 @@ class Grid {
   firstNonEmptyRow() {
     for (let row = 0; row < this.rowsNb; row++) {
       for (let col = 0; col < this.columnsNb; col++) {
-        if (this.cells[row][col] == cStandardFilledCell) {
+        if (this.cells[row][col].content == cStandardFilledCell) {
           return row;
         }
       }
@@ -307,15 +324,24 @@ class Grid {
   addBonus(pNbBonus) {
     // retrieve an array[] of all the keys present in the cBonusTypes object.
     const bonusKeys = Object.keys(cBonusTypes);
-    const firstNonEmptyRow = this.firstNonEmptyRow();  // limit bad allocation by limiting search to nonEmpty rows
+    let firstNonEmptyRow = this.firstNonEmptyRow();  // limit bad allocation by limiting search to nonEmpty rows
   
-    if ( (firstNonEmptyRow) == this.rowsNb ) { return false; }   // no bonus can be added if there is no filled cells
+    //if no bonus can be added because the grid is empty, add enough cells on the last row
+    if (  firstNonEmptyRow == -1) { 
+       // cannot provide more bonus than columns 
+       if ( pNbBonus > this.columnsNb) { pNbBonus = this.columnsNb; }
+       firstNonEmptyRow = this.rowsNb-1;
+       for (let col = 0; col < pNbBonus; col++) {
+          this.setupStandardCell(firstNonEmptyRow, col, cStandardFilledCell);
+       }
+       
+    }   
     
     // Limit the number of bonus to be added to the number of standard filled blocks available
     let availableBlocks = 0;
     for (let row = firstNonEmptyRow; row < this.rowsNb; row++) {
       for (let col = 0; col < this.columnsNb; col++) {
-        if (this.cells[row][col] === cStandardFilledCell) {
+        if (this.cells[row][col].content === cStandardFilledCell) {
           availableBlocks++;
         }
       }
@@ -335,14 +361,14 @@ class Grid {
         // Generate a random position within the grid
         randomRow = firstNonEmptyRow + Math.floor(Math.random() * ((this.rowsNb) - firstNonEmptyRow));
         randomCol = Math.floor(Math.random() * (this.columnsNb));
-        if (this.cells[randomRow][randomCol] == cStandardFilledCell) { validPositionFound = true; }
+        if (this.cells[randomRow][randomCol].content == cStandardFilledCell) { validPositionFound = true; }
       }
           
       // Get a random bonus type
       const randomBonusKey = this.bonusRandomSelect();
       
       // Assign the bonus type to the position
-      this.cells[randomRow][randomCol] = randomBonusKey;
+      this.cells[randomRow][randomCol].content = randomBonusKey;
     }
   }
 
@@ -361,7 +387,7 @@ class Grid {
             newRow >= this.rowsNb ||
             newCol < 0 || // left & right
             newCol >= this.columnsNb ||
-            this.cells[newRow][newCol] !== 0 // or if new cells is non empty
+            this.cells[newRow][newCol].content !== 0 // or if new cells is non empty
           ) {
             return false;
           }
@@ -396,7 +422,7 @@ class Grid {
     // Iterate from top (0 index) to bottom for the specified column
     for (let row = 0; row < this.rowsNb; row++) {
       // Check if the cell is occupied
-      if (this.cells[row][pCol] !== cEmptyPos) {
+      if (this.cells[row][pCol].content !== cEmptyPos) {
         // Return the index of the first occupied cell found
         return row;
       }
@@ -462,13 +488,13 @@ class Grid {
         let y = row * this.cellSize + pyOffset;
 
         // Draw the cell if it's not empty
-        if (this.cells[row][col] == cEmptyPos) {
+        if (this.cells[row][col].content == cEmptyPos) {
           //fill(this.cells[row][col]);
           fill(cWhiteColor);
-        } else if (this.cells[row][col] == cHighLightedCell) {
+        } else if (this.cells[row][col].content == cHighLightedCell) {
           // Cell to highlight
           fill(50);
-        } else if (this.cells[row][col] == cStandardFilledCell) {
+        } else if (this.cells[row][col].content == cStandardFilledCell) {
           fill(cMediumGrey); // Fill the empty cells with white
         }
         rect(x, y, this.cellSize, this.cellSize);
@@ -478,7 +504,7 @@ class Grid {
     // Draw the bonuses
     for (let row = 0; row < this.rowsNb; row++) {
       for (let col = 0; col < this.columnsNb; col++) {
-        const cellValue = this.cells[row][col];      
+        const cellValue = this.cells[row][col].content;      
         const bonusX = col * pCellsize + pCellsize / 2 + pxOffset ;
         const bonusY = row * pCellsize + pCellsize / 2 + pyOffset ;
         this.drawBonus(cellValue, bonusX, bonusY, pCellsize);

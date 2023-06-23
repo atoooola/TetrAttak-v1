@@ -91,6 +91,7 @@
 // >        bonus mode > L (Left Gravity) : Même effet que Block Gravity, sauf que les pièces "tombent" sur le côté gauche du terrain au lieu de tomber sur le bas.
 // >        bonus mode > P (Piece Change) : Change la pièce qui est en train de tomber sur le terrain de la cible en une autre pièce (choisie aléatoirement).
 // >        bonus mode > Z (Zebra Field) : Supprime une colonne sur deux dans le terrain ciblé. Il ne reste après que des lignes.
+// >        bonus mode > BUG - if not enough blocks are fillef some/all addBonus are not added
 // >        Workflow >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 // >        Documentation > Game documentation using JDoc ?
 // ---------------------------------------------------------------------------------------
@@ -161,6 +162,7 @@ const cHoldTetriminoHeight        = cCellSize * 4.0 * cNextTetriminoZoomFactor; 
 // Gameplay
 const cActiveAttacksTimeToLive   = cFrameRate * 5; // TimeToLeave between attack reception & ignition
 
+
 // Speed control
 const cRemovedLineDelay           = 200;          // Delay before removing the lines cleared in ms
 const cStartLevel                 = 2;            // player starting level
@@ -180,6 +182,10 @@ const cAttackQueueColor           = [200,200,200];//
 const cHighLightedCell            = 20;           // Cells to be highlightd before removed
 const cEmptyPos                   = 0;            // cell grid not filled with  a tetrimino
 const cStandardFilledCell         = "F";          // medium grey
+const cInfiniteTTL                = -1;           // infinite tiem to live
+const cDefaultCellWeight          = 1;            // each cell weight one per default
+const cDefaultCellTimeToLive      = cInfiniteTTL; //
+const cDefaultCellEffect          = null;
 
 // player type
 const cLocalPlayer                = "local";

@@ -300,7 +300,7 @@ getBestMove(pMoves) {
         let canyonDepth = 0;
     
         for (let row = pClonedGrid.rowsNb - 1; row >= 0; row--) {
-          const cell = pClonedGrid.cells[row][col];
+          //const cell = pClonedGrid.cells[row][col];
           const hasNonEmptyNeighbors = this.hasNonEmptyNeighbors(pClonedGrid, col, row);
     
           if (pClonedGrid.isCellEmpty(row, col) && hasNonEmptyNeighbors) {
