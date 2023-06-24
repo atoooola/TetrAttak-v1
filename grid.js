@@ -35,6 +35,12 @@ const cBonusTypes = {
     name: "Nuke Field",
     probability: 0.1,
   },
+  S: {
+    bonusID: cBonusPlus,
+    color: [180, 0, 0], // Red
+    name: "Plus in hold",
+    probability: 5.1,
+  },
 };
 
 class Grid {
@@ -263,8 +269,36 @@ class Grid {
       }
     }
     // Create a new empty line
-    this.cells[0] = new Array(this.columnsNb).fill({ weight: 1, content: cEmptyPos, effect: null, timeToLive: cInfiniteTTL });
+    //this.cells[0] = new Array(this.columnsNb).fill({ weight: 1, content: cEmptyPos, effect: null, timeToLive: cInfiniteTTL });
+    this.cells[0] = new Array(this.columnsNb);
+    for (let col = 0; col < this.columnsNb; col++) { 
+      this.setupStandardCell(0, col, cEmptyPos); 
+    }
   }
+
+  // Remove a line & reset all cells attributes
+  // Then shift down all lines above
+  removeAllLine() {
+    // Shift all lines above the given row down by one
+    for (let row = 0; row < this.rowsNb; row++) {
+      for (let col = 0; col < this.columnsNb; col++) {
+        // uses ... spread syntax to create a shallow copy of the cell object into a new object.
+        this.cells[row][col] = { weight: cDefaultCellWeight, content: cEmptyPos, effect: null, timeToLive: cInfiniteTTL };
+      }
+    }
+  }
+
+  // Clear all the bonuses in the grid by setting their content to cEmptyPos
+  clearBonuses() {
+    for (let row = 0; row < this.rowsNb; row++) {
+      for (let col = 0; col < this.columnsNb; col++) {
+        if (this.cells[row][col].content in cBonusTypes) {
+          this.cells[row][col].content = cStandardFilledCell;
+        }
+      }
+    }
+  }  
+
 
   // Add a tetrimino to the grid when it canot move anymore (isValidPosition == false) 
   addTetriminoToGrid(pTetrimino) {
