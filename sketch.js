@@ -170,12 +170,21 @@ const cStartLevel                 = 2;            // player starting level
 const cKeyRepeatThreshold         = 8;            // threesold for trigerring left-right key repeatition
 const cAccelerateDefaultSpeed     = 20;           // when presseing accelerate key, the default speed is level 10 (but can be more depending on active level)
 
-// Grid Cells values & color
-const cColorDarkGrey              = 80;           // dark grey color for the tetrimino placed in the grid
-const cWhiteColor                 = 255;          // white color
-const cMediumGrey                 = [128,128,128];// Medium Grey color
-const cGreyBackground             = 200;
+// color
 const cColorRed                   = [128,0,0];    // red color
+const cWhiteColor                 = [255,255,255];// white color
+const cColorYellow                = [255, 255, 0];// Yellow
+const cColorCyan                  = [0, 255, 255];// Cyan
+const cColorPurple                = [128, 0, 128];// Purple
+const cColorGreen                 = [0, 255, 0];  // Green
+const cColorBlue                  = [0, 0, 255];  // Blue
+const cColorOrange                = [255, 165, 0];// Orange
+const cMediumGrey                 = [128,128,128];// Medium Grey color
+const cColorDarkGrey              = 80;           // dark grey color for the tetrimino placed in the grid
+const cGreyBackground             = 200;
+
+
+// Grid Cells values & color
 const cTetriminoDefaultColor      = cColorRed;    // default red for falling te
 const cTetriminoShadowColor       = [250,200,200];// default light red color for falling te
 const cBonusQueueColor            = [200,200,200];//  
