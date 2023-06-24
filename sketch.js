@@ -10,6 +10,7 @@
 // > (done) gameplay > Display next three shapes
 // > (done) gameplay > Change levels and speed of fall
 // >        Core > Event Handler, check player applicability at event handler level rather than in the functions called
+// >        Core > Add color & dureté/weight attribute to tetrimino
 // > (done) Rendering > Line(s) cleared blink a few moment on the screen before being removed
 // >        Rendering > Add color to tetromino for each shape falling & in next preview
 // >        Rendering > Adapt grid size to screen size with minimum size 
@@ -78,12 +79,12 @@
 // > (done) bones mode > after n seconds the next available attack becomes active and is removed from the queue
 // >        bonus mode > when doing 2+ cEventLinesCleared, the next attack is neutralized
 // > (done) bonus mode > A (Add Line) : Empile une ligne en bas du terrain du joueur ciblé. Cette ligne comporte deux trous (ou plus) placés aléatoirement.
-// >        bonus mode > B (Special Blocks Clear) : Transforme les blocs spéciaux sur le terrain de la cible en blocs normaux. N'affecte pas les blocs de l'inventaire.
-// >        bonus mode > C (Clear Line) : Supprime la ligne la plus basse du terrain de la cible.
+// > (done) bonus mode > B (Special Blocks Clear) : Transforme les blocs spéciaux sur le terrain de la cible en blocs normaux. N'affecte pas les blocs de l'inventaire.
+// > (done) bonus mode > C (Clear Line) : Supprime la ligne la plus basse du terrain de la cible.
 // >        bonus mode > G (Block Gravity) : Fait tomber les blocs en porte-à-faux du terrain ciblé.
 // >        bonus mode > + (plus shape) : send plus shape (8th shape) in hold or active tetrimino
 // >        bonus mode > > (speed) : accelerate speed for 10 seconds
-// >        bonus mode > N (Nuke Field) : Efface tous les blocs du terrain ciblé.
+// > (done) bonus mode > N (Nuke Field) : Efface tous les blocs du terrain ciblé.
 // >        bonus mode > O (Block Bomb) : Fait exploser les blocs O du terrain ciblé. Si le bloc O est au milieu d'autres blocs, il créera simplement un trou de 3x3. S'il est situé dans les lignes supérieures, certains blocs "voleront" plusieurs lignes au-dessus, isolés.
 // >        bonus mode > Q (Block Quake) : Crée une sorte de tremblement de terre sur le terrain ciblé. Les différentes lignes sont décalées d'un ou plusieurs blocs.
 // >        bonus mode > R (Random Blocks Clear) : Supprime des blocs aléatoirement sur le terrain ciblé, laissant des trous à la place.
@@ -222,6 +223,7 @@ const cBonusClearLine             = "C";              // clear bottom line
 const cBonusGravity               = "G";              // fill all holes with the block above
 const cBonusNuke                  = "N";              // Efface tous les blocs du terrain ciblé
 const cBonusSwap                  = "S";              // Swap game fields
+const cBonusPlus                  = "+";              // Swap Hold with plus tetrimino
 
 // Player 1 default keyboard setting
 const cP1InputSettings = {

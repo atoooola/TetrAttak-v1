@@ -197,7 +197,16 @@ class Player {
 
         // Process the attack
         if (firstAttack.bonus.content == cBonusAttack) {
-          this.grid.raiseGrid(1);     // Raise by one line
+          this.grid.raiseGrid(1);        // Raise by one line
+        } else if (firstAttack.bonus.content == cBonusSpecialBlocksClear) {
+          this.grid.clearBonuses();      // Remove all the bonused
+        } else if (firstAttack.bonus.content == cBonusClearLine) {
+          this.grid.removeLine(this.grid.rowsNb-1); // Clear last line
+        } else if (firstAttack.bonus.content == cBonusGravity) {
+        } else if (firstAttack.bonus.content == cBonusNuke) {
+          this.grid.removeAllLine(); // Clear last line
+        } else if (firstAttack.bonus.content == cBonusSwap) {
+        } else if (firstAttack.bonus.content == cBonusSwap) {
         }
       }
     }
