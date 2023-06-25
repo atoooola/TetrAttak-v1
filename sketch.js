@@ -9,8 +9,11 @@
 // > (done) gameplay > send line to opponents when making two lines or more
 // > (done) gameplay > Display next three shapes
 // > (done) gameplay > Change levels and speed of fall
+// >        gameplay > when a line is added with add(), add two holes instead of just one
 // >        Core > Event Handler, check player applicability at event handler level rather than in the functions called
-// >        Core > Add color & dureté/weight attribute to tetrimino
+// >        Core > Describes tetrimino not only as a shape but as objectwith color & dureté/weight attribute to tetrimino
+// > (done) Core > Describes grill cells not only as a shape but as objectwith color & dureté/weight attribute to tetrimino
+// >        Core > Split bonus in a specific Class
 // > (done) Rendering > Line(s) cleared blink a few moment on the screen before being removed
 // >        Rendering > Add color to tetromino for each shape falling & in next preview
 // >        Rendering > Adapt grid size to screen size with minimum size 
@@ -61,7 +64,7 @@
 // > (done) drop     > bug. gameOver not detected as long as the drop key is pressed                     
 // >        controller > support xBox360 controller
 // >        pause > pause mode  for all players
-// >        sendBonus > send bonus to the specified grid
+// > (done) sendBonus > send bonus to the specified grid
 // >        Multiplayer >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 // >        Multiplayer > Multiplayer back-end logic on node.js
 // >        bonus mode >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
