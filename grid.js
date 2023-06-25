@@ -1,62 +1,67 @@
-const cBonusTypes = {
-  A: {
-    bonusID: cBonusAttack,
-    color: [180, 0, 0], // Red
-    name: "Add Line",
-    probability: 0.3,
-  },
-  B: {
-    bonusID: cBonusSpecialBlocksClear,
-    color: [120, 0, 0], // Red
-    name: "Special Blocks Clear",
-    probability: 0.3,
-  },
-  C: {
-    bonusID: cBonusClearLine,
-    color: [0, 0, 180], // Blue
-    name: "Clear Line",
-    probability: 0.2,
-  },
-  G: {
-    bonusID: cBonusGravity,
-    color: [0, 0, 180], // Blue
-    name: "Block Gravity",
-    probability: 0.1,
-  },
-  N: {
-    bonusID: cBonusNuke,
-    color: [0, 0, 180], // Blue
-    name: "Nuke Field",
-    probability: 0.1,
-  },
-  S: {
-    bonusID: cBonusSwap,
-    color: [180, 0, 0], // Red
-    name: "Nuke Field",
-    probability: 0.1,
-  },
-  S: {
-    bonusID: cBonusPlus,
-    color: [180, 0, 0], // Red
-    name: "Plus in hold",
-    probability: 5.1,
-  },
-};
+// const cBonusTypes = {
+//   A: {
+//     bonusID: cBonusAttack,
+//     color: [180, 0, 0], // Red
+//     name: "Add Line",
+//     probability: 0.3,
+//   },
+//   B: {
+//     bonusID: cBonusSpecialBlocksClear,
+//     color: [120, 0, 0], // Red
+//     name: "Special Blocks Clear",
+//     probability: 0.3,
+//   },
+//   C: {
+//     bonusID: cBonusClearLine,
+//     color: [0, 0, 180], // Blue
+//     name: "Clear Line",
+//     probability: 0.2,
+//   },
+//   G: {
+//     bonusID: cBonusGravity,
+//     color: [0, 0, 180], // Blue
+//     name: "Block Gravity",
+//     probability: 0.1,
+//   },
+//   N: {
+//     bonusID: cBonusNuke,
+//     color: [0, 0, 180], // Blue
+//     name: "Nuke Field",
+//     probability: 0.1,
+//   },
+//   S: {
+//     bonusID: cBonusSwap,
+//     color: [180, 0, 0], // Red
+//     name: "Nuke Field",
+//     probability: 0.1,
+//   },
+//   S: {
+//     bonusID: cBonusPlus,
+//     color: [180, 0, 0], // Red
+//     name: "Plus in hold",
+//     probability: 5.1,
+//   },
+// };
 
 class Grid {
   //Manage of grid of pNbRows and pNbColumns with each cell of pCellSize pixels
   //Start level is setup at the beginning
   //Level will impact tetrimino speed
-  constructor(pNbRows, pNbColumns, pCellSize, pPlayerID, pEventbus, pSimulationMode = false) {
+  constructor(pNbRows, pNbColumns, pCellSize, pPlayerID, pEventbus, pBonusHandler, pSimulationMode = false) {
+    // Grid definition
     this.rowsNb = pNbRows;
     this.columnsNb = pNbColumns;
     this.cellSize = pCellSize;
-    //this.playerContext = pPlayerContext;
-    this.playerID = pPlayerID;
-    this.cells = [];                // Array containing grid cells
-    this.eventBus = pEventbus;
+    // Status
     this.isWaiting = false;         // prevent code to be executed several time while waiting async delay
     this.simulationMode = pSimulationMode;  // Simulation mode enable to bloc event management when simulating bot move
+    // Grid content
+    this.cells = [];                // Array containing grid cells
+    // Context
+    this.playerID = pPlayerID;
+    // Handler
+    this.eventBus = pEventbus;
+    this.bonusHandler = pBonusHandler;
 
     // Setup an array of arrays with this.rowsNb  rows and this.columnsNb  columns.
     // initialized each cell with the value cEmptyPos
@@ -81,8 +86,6 @@ class Grid {
       };
   }
   
-
-
   // checks if a specific cell in the grid is equal to cEmptyPos, indicating an empty cell. 
   // If the cell is empty, it returns true; otherwise, it returns false.
   isCellEmpty(pRow, pCol) {
@@ -299,7 +302,6 @@ class Grid {
     }
   }  
 
-
   // Add a tetrimino to the grid when it canot move anymore (isValidPosition == false) 
   addTetriminoToGrid(pTetrimino) {
     // Transfer the color of each non empty tetromino cell to the grid
@@ -327,38 +329,38 @@ class Grid {
     return -1; // Return -1 if no non-empty row is found
   }
 
-  // randomly select a bonus in cBonusTypes  taking into account the probabilities defined for each bonus
-  bonusRandomSelect() {
-    // retrieve an array[] of keys from an object
-    const bonusKeys = Object.keys(cBonusTypes);  
-    // build an array with all probabilities using .map iterator 
-    const probabilities = bonusKeys.map((key) => cBonusTypes[key].probability);
-    // reduce the list of probabilities to their sum
-    const totalProbability = probabilities.reduce((sum, probability) => sum + probability, 0);
+  // // randomly select a bonus in cBonusTypes  taking into account the probabilities defined for each bonus
+  // bonusRandomSelect() {
+  //   // retrieve an array[] of keys from an object
+  //   const bonusKeys = Object.keys(cBonusTypes);  
+  //   // build an array with all probabilities using .map iterator 
+  //   const probabilities = bonusKeys.map((key) => cBonusTypes[key].probability);
+  //   // reduce the list of probabilities to their sum
+  //   const totalProbability = probabilities.reduce((sum, probability) => sum + probability, 0);
   
-    let randomValue = Math.random() * totalProbability;
-    let cumulativeProbability = 0;
+  //   let randomValue = Math.random() * totalProbability;
+  //   let cumulativeProbability = 0;
   
-    // select the proper bonus based on its probability
-    for (let i = 0; i < bonusKeys.length; i++) {
-      const key = bonusKeys[i];
-      cumulativeProbability += probabilities[i];
+  //   // select the proper bonus based on its probability
+  //   for (let i = 0; i < bonusKeys.length; i++) {
+  //     const key = bonusKeys[i];
+  //     cumulativeProbability += probabilities[i];
   
-      if (randomValue < cumulativeProbability) {
-        //return cBonusTypes[key];
-        return key;   // only return the key
-      }
-    }
+  //     if (randomValue < cumulativeProbability) {
+  //       //return cBonusTypes[key];
+  //       return key;   // only return the key
+  //     }
+  //   }
   
-    // If no bonus is selected, return null or handle it as desired
-    return null;
-  }
+  //   // If no bonus is selected, return null or handle it as desired
+  //   return null;
+  // } 
 
   // Add random bonus in one of the filled cell of the grid
   // taking into account the various probabilities of each bonus
   addBonus(pNbBonus) {
     // retrieve an array[] of all the keys present in the cBonusTypes object.
-    const bonusKeys = Object.keys(cBonusTypes);
+    // const bonusKeys = Object.keys(cBonusTypes);
     let firstNonEmptyRow = this.firstNonEmptyRow();  // limit bad allocation by limiting search to nonEmpty rows
   
     //if no bonus can be added because the grid is empty, add enough cells on the last row
@@ -368,8 +370,7 @@ class Grid {
        firstNonEmptyRow = this.rowsNb-1;
        for (let col = 0; col < pNbBonus; col++) {
           this.setupStandardCell(firstNonEmptyRow, col, cStandardFilledCell);
-       }
-       
+       }     
     }   
     
     // Limit the number of bonus to be added to the number of standard filled blocks available
@@ -400,7 +401,9 @@ class Grid {
       }
           
       // Get a random bonus type
-      const randomBonusKey = this.bonusRandomSelect();
+      const randomBonus = this.bonusHandler.bonusRandomSelect().bonusID;
+      //assigned  randomBonus.bonusID if randomBonus is not null, otherwise assign null
+      const randomBonusKey = randomBonus ? randomBonus.bonusID : null;  
       
       // Assign the bonus type to the position
       this.cells[randomRow][randomCol].content = randomBonusKey;

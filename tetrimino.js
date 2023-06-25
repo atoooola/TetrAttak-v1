@@ -4,7 +4,8 @@ class Tetrimino {
     pTetriminoQueue,              // Shared tetrimino queue handler
     pEventBus,                    // Shared bus event handler
     pPlayerID,                    // ID of the player
-    pShapeRef,                    // Reference positon of the shape in the shapes[] ref table
+    //pShapeRef,                  // Reference positon of the shape in the shapes[] ref table
+    pShapeID,                     // ID of the shape
     pPlayerLevel,                 // Current player level
     pColor,                       // tetrimino color
     pSimulationMode = false,      // Optional simulation mode for Not desabling events
@@ -19,18 +20,18 @@ class Tetrimino {
     this.color = pColor;
     this.timeCounter;             // Time counter controlling tetrimino fall to the next row
     this.simulationMode = pSimulationMode;
-    //this.shapeID = pShapeID;    // ID of the shape
-    this.shapeRef = pShapeRef;    // Ref of the shape in the shapes[] matrice with ref = position from 0 to nbShapes-1
+    this.shapeID = pShapeID;      // ID of the shape
+    //this.shapeRef = pShapeRef;  // Ref of the shape in the shapes[] matrice with ref = position from 0 to nbShapes-1
     this.shapeObject = [];        // current shape (cells and rotations applied)
-    this.shapes = [               // List of all tretrimino shapes
-      {
+    this.shapesTypes = {          // List of all tretrimino shapes
+      I: {
         shapeID: "I",
         shape: [[1, 1, 1, 1]],
         color: cMediumGrey, 
         hardness: 1,
         probability: 1,
       },
-      {
+      O: {
         shapeID: "O",
         shape: [
           [1, 1],
@@ -40,7 +41,7 @@ class Tetrimino {
         hardness: 1,
         probability: 1,
       },
-      {
+      T: {
         shapeID: "T",
         shape: [
           [0, 1, 0],
@@ -50,7 +51,7 @@ class Tetrimino {
         hardness: 1,
         probability: 1,
       },
-      {
+      S: {
         shapeID: "S",
         shape: [
           [0, 1, 1],
@@ -60,7 +61,7 @@ class Tetrimino {
         hardness: 1,
         probability: 1,
       },
-      {
+      Z: {
         shapeID: "Z",
         shape: [
           [1, 1, 0],
@@ -70,7 +71,7 @@ class Tetrimino {
         hardness: 1,
         probability: 1,
       },     
-      {
+      J: {
         shapeID: "J",
         shape: [
           [1, 0, 0],
@@ -80,7 +81,7 @@ class Tetrimino {
         hardness: 1,
         probability: 1,
       },
-      {
+      L: {
         shapeID: "L",
         shape: [
           [0, 0, 1],
@@ -90,7 +91,7 @@ class Tetrimino {
         hardness: 1,
         probability: 1,
       },
-      {
+      '+': {
         shapeID: "+",
         shape: [
           [0, 1, 0],
@@ -101,19 +102,19 @@ class Tetrimino {
         hardness: 1,
         probability: 0,
       },
-    ];
+    };
 
     // sprawn an active tetrimino
-    this.spawnNewTetrimino(pShapeRef);
+    //this.spawnNewTetrimino(pShapeRef);
+    this.spawnNewTetrimino(pShapeID);
   }
 
-  // dequeues the next Tetrimino shape from the tetriminoQueue,
+  // Add the Tetrimino with ID provided as parameter
   // sets the initial position at the top center of the grid,
   // and initializes the speed and elapsedTime properties.
-  spawnNewTetrimino(pShapeRef) {
-    this.shapeRef = pShapeRef;
-    this.shapeObject = this.shapes[pShapeRef];
-    //this.shape = this.shapes[floor(random(this.shapes.length))];
+  spawnNewTetrimino(pShapeID) {
+    this.shapeID = pShapeID;
+    this.shapeObject = this.shapesTypes[pShapeID];
     this.position = createVector(floor(this.grid.columnsNb / 2) - 1, 0);
     this.timeCounter = 0;
     //this.canHoldTetrimino = true; // Enable tetrimino holdind at each new shape
@@ -143,7 +144,7 @@ class Tetrimino {
     );
 
     clone.timeCounter = this.timeCounter;
-    clone.shapes = this.shapes;
+    clone.shapes = this.shapesTypes;
 
     // create a deep copy of the this.shapeObject and assign it to the shapeObject property of the clone object
     // "JSON.stringify(this.shape)" converts object into a JSON string
