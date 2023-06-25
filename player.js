@@ -88,35 +88,39 @@ class Player {
     }
   }
 
-  eventAttackReceived(pHoldingPlayerID, pAttackQueue) {
+  eventAttackReceived(pTargetPlayerID, pAttackIdQueue, pEmittingPlayerID) {
     // checks if the player who won the bonuses is the current player
-    if (pHoldingPlayerID == this.playerID) {
+    if (pTargetPlayerID == this.playerID) {
       
       let attacksToAdd;
       const remainingSpace = this.grid.rowsNb - this.receivedAttackQueue.length;    // Calculate remaining slots in the bonusAttack queue
       
-      if (Array.isArray(pAttackQueue)) {      
+      if (Array.isArray(pAttackIdQueue)) {      
         // Slice the received bonuses to fit the available space
         //create attackToAdd[] from taking remainingSpace portion of the pAttackQueue[] list of bonus received
         //and mapping its elements to objects with two attributes: timeToLeave and bonus.
-        attacksToAdd = pAttackQueue.slice(0, remainingSpace).map((bonus) => {
+        attacksToAdd = pAttackQueue.slice(0, remainingSpace).map((bonusID) => {
           return {
             timeToLeave: cActiveAttacksTimeToLive,
-            bonus: bonus
+            bonusID: bonusID,
+            targetPlayerID: pTargetPlayerID,
+            emittingPLayerID: pEmittingPlayerID
           };
         });
       } else {
         // If only a single bonusID have been received, transform it into an array
         attacksToAdd = [{
           timeToLeave: cActiveAttacksTimeToLive,
-          bonus: pAttackQueue
+          bonusID: pAttackIdQueue,
+          targetPlayerID: pTargetPlayerID,
+          emittingPLayerID: pEmittingPlayerID
         }];
       }
 
       // Add the new attackBonus in the queue
       this.receivedAttackQueue.push(...attacksToAdd);
   
-      if (cLogInformation == true && remainingSpace < pAttackQueue.length) {
+      if (cLogInformation == true && remainingSpace < pAttackIdQueue.length) {
         console.log(cLogInformationText + cLogSeparator + cEventAttackReceived + cLogSeparator + pHoldingPlayerID + cLogSeparator + "Attack dropped. Queue already full");
       }
     }
@@ -170,7 +174,8 @@ class Player {
 
 
   // Send current active attack to the target player specified and remove it from queue
-  sendAttack(pTargetPlayerID){
+  // return false is there is no attack to send
+  sendAttack(pTargetPlayerID, pSourcePlayerID){
 
     // check that there is an active bonus in current player queue
     if ( this.bonusFifoQueue.length == 0 ) {
@@ -182,7 +187,7 @@ class Player {
        
     // send active bonus & flush it from queue
     const activeBonus = this.bonusFifoQueue.shift(); // Remove the first bonus from the player's bonus queue
-    this.eventBus.emit(cEventAttackReceived, pTargetPlayerID, activeBonus);
+    this.eventBus.emit(cEventAttackReceived, pTargetPlayerID, activeBonus, pSourcePlayerID);
   }
 
   // reduce the timeToLeave of the first item in receivedAttackQueue[] by 1 frame 
@@ -190,27 +195,31 @@ class Player {
   processAttackQueue() {
 
     if (this.receivedAttackQueue.length > 0) {
-      const firstAttack = this.receivedAttackQueue[0];
-      firstAttack.timeToLeave--;
+      const attackBonusToProcess = this.receivedAttackQueue[0];
+      attackBonusToProcess.timeToLeave--;
   
-      if (firstAttack.timeToLeave <= 0) {
+      if (attackBonusToProcess.timeToLeave <= 0) {
 
         // Remove the first item from the queue
         this.receivedAttackQueue.shift();
 
         // Process the attack
-        if (firstAttack.bonus.content == cBonusAttack) {
+        if (attackBonusToProcess.bonusID == cBonusAttack) {
           this.grid.raiseGrid(1);        // Raise by one line
-        } else if (firstAttack.bonus.content == cBonusSpecialBlocksClear) {
-          this.grid.clearBonuses();      // Remove all the bonused
-        } else if (firstAttack.bonus.content == cBonusClearLine) {
-          this.grid.removeLine(this.grid.rowsNb-1); // Clear last line
-        } else if (firstAttack.bonus.content == cBonusGravity) {
-        } else if (firstAttack.bonus.content == cBonusNuke) {
-          this.grid.removeAllLine(); // Clear last line
-        } else if (firstAttack.bonus.content == cBonusSwap) {
-        } else if (firstAttack.bonus.content == cBonusSwap) {
-        }
+        } else if (attackBonusToProcess.bonusID == cBonusSpecialBlocksClear) { this.grid.clearBonuses(); }       // Remove all the bonused
+          else if (attackBonusToProcess.bonusID == cBonusClearLine) { this.grid.removeLine(this.grid.rowsNb-1); }// Clear last line
+          else if (attackBonusToProcess.bonusID == cBonusGravity) {   }
+          else if (attackBonusToProcess.bonusID == cBonusNuke) { this.grid.removeAllLine(); }                    // Clear last line
+          else if (attackBonusToProcess.bonusID == cBonusSwap) {
+          // Swap the grid of emitting & receiving player
+          // Can only be handle at Game level since we don't have acces to other players grid
+          if (attackBonusToProcess.emittingPLayerID == attackBonusToProcess.targetPlayerID) {
+            if (cLogInformation == true ) {
+              console.log(cLogInformationText + cLogSeparator + "Player.ProcessAttackQueue" + cLogSeparator + "Void Swap action. Source playerID " + attackBonusToProcess.emittingPLayerID + " is the same as target player");
+            }
+          } else { this.eventBus.emit(cEventSwapGrid, attackBonusToProcess.targetPlayerID, attackBonusToProcess.emittingPLayerID); }
+           
+        } else if (attackBonusToProcess.bonusID == cBonusPlus) { }       
       }
     }
   }
@@ -393,7 +402,7 @@ class Player {
       // set index to i when smaller than nb of bonus in queue, otherwise null
       // const bonusIndex = i < this.bonusFifoQueue.length ? i : null;
       if ( bonusIndex < this.bonusFifoQueue.length) {
-        const bonusID = this.bonusFifoQueue[bonusIndex].content;
+        const bonusID = this.bonusFifoQueue[bonusIndex];
         //const bonusColor = bonus !== null ? cBonusTypes[bonus].color : color(0); // retrieve bonus color from cBonusTypes or default to black
         this.grid.bonusHandler.drawBonus(bonusID, bonusXOffset + this.cellSize / 2 , bonusYOffset + pTextSize * 1.2 + this.cellSize / 2, this.cellSize * cBonusDrawSizeFactor)
       }    
@@ -434,7 +443,7 @@ class Player {
         //const bonusID = this.receivedAttackQueue[bonusIndex]?.bonusID;    // using optional chaining operator (?.), If this.receivedAttackQueue[bonusIndex] is undefined or null, the result of the expression will be undefined.
         // retrieve bonusID & timeToLeave
         const attack = this.receivedAttackQueue[bonusIndex];
-        const bonusID = attack.bonus.content;
+        const bonusID = attack.bonusID;
         const timeToLeave = Math.floor(attack.timeToLeave / cFrameRate);     // Convert time to leave in second with no digit
 
         this.grid.bonusHandler.drawBonus(bonusID, bonusXOffset + this.cellSize / 2 , bonusYOffset + this.cellSize / 2, this.cellSize * cBonusDrawSizeFactor)
