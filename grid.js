@@ -29,18 +29,15 @@ class Grid {
       for (let j = 0; j < this.columnsNb; j++) { this.setupStandardCell(i, j, cEmptyPos); }
     }
   }
+ 
+  /// TEST GRID STATES  /////////////////////////////////////////////////////////////////////
+  // isCellEmpty(pRow, pCol) 
+  // isLineEmpty(row)
+  // isLineComplete(pRow)
+  // isValidPosition(pTetrimino, pNewPosition)
+  // firstNonEmptyRow()
+  // getHighestOccupiedRowInColumn(pCol)
 
-  // setup a cell at pRowand pCol position to pValue
-  // with all other attributes weight, effect and timeToLive to standard values
-  setupStandardCell(pRow, pCol, pValue ){
-      this.cells[pRow][pCol] = {
-        weight: cDefaultCellWeight,
-        content: pValue,
-        effect: cDefaultCellEffect,
-        timeToLive: cDefaultCellTimeToLive
-      };
-  }
-  
   // checks if a specific cell in the grid is equal to cEmptyPos, indicating an empty cell. 
   // If the cell is empty, it returns true; otherwise, it returns false.
   isCellEmpty(pRow, pCol) {
@@ -52,160 +49,7 @@ class Grid {
   isLineEmpty(row) {
     return this.cells[row].every((cell) => cell.content === cEmptyPos);
   }
-
-  // raise grid by several lines following another player attack
-  raiseGrid(pNbLinesCleared) {
-    if (pNbLinesCleared == 0) {
-      return;
-    } else {
-      // If top lines going up are not empty, the game is over
-      for (let row = 0; row < pNbLinesCleared; row++) {
-        if (!this.isLineEmpty(row)) {
-          this.eventBus.emit( cEventGameOver, this.playerID );
-          return;
-        }
-      }
-
-      // Shift all zxisting existing rows up by pNbLinesCleared
-      // and reuse the one moving out of the grig to the top
-
-      // Step 1: Save the first pNbLinesCleared rows in a new array
-      const savedRows = this.cells.slice(0, pNbLinesCleared);
-      // Step 2: Shift up the remaining rows in the this.cells array
-      for (let row = 0; row < this.rowsNb - pNbLinesCleared; row++) {
-        this.cells[row] = this.cells[row + pNbLinesCleared];
-      }
-      // Step 3: Append the saved pNbLinesCleared rows to the bottom of the this.cells array
-      for (let row = (this.rowsNb - pNbLinesCleared), savedRowIndex = 0; row < this.cells.length; row++, savedRowIndex++) {
-        this.cells[row] = savedRows[savedRowIndex];
-      }
-
-      // Add new rows at the bottom with a random missing cell
-      // remove +1 since tab rows start at 0
-      for ( let row = (this.cells.length - pNbLinesCleared); row < this.cells.length; row++ ) {
-        // select randomly empty cell position
-        const randomMissingCell = Math.floor(Math.random() * this.columnsNb);
-
-        for (let column = 0; column < this.cells[row].length; column++) {
-          if (column === randomMissingCell) {
-            this.cells[row][column] = { weight: 1, content: cEmptyPos, effect: null, timeToLive: cInfiniteTTL };
-          } else {
-            this.cells[row][column] = { weight: 1, content: cStandardFilledCell, effect: null, timeToLive: cInfiniteTTL };
-          }
-        }
-      }
-    }
-  }
-
-  // Check for completed lines, remove them and shift the remaining lines down
-  // return the  number of lines deleted between 0 and 4
-  removeCompletedLines() {
-    let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
-  
-    for (let row = this.rowsNb - 1; row >= 0; ) {
-      if (this.isLineComplete(row)) {
-        // remove the line in the grid & increase removedline
-        this.removeLine(row);
-        linesToBeCleared++;
-      } else {
-        row--;
-      }
-    }
-  
-    return linesToBeCleared;
-  }
-  
-  // Return the an array with the list of bonuses in hte specified row# of the grid
-  getLineBonuses(row) {
-    const bonuses = [];
-    for (let col = 0; col < this.columnsNb; col++) {
-      // Create a copy of the cell object
-      const cell = { ...this.cells[row][col] }; 
-      if (cell.content in this.bonusHandler.bonusTypes) {
-        bonuses.push(cell);
-      }
-    }
-    return bonuses;
-  }
-
-  // Check for completed lines, remove them and shift the remaining lines down
-  // Set completed line to dark gray in the grid for brief display before removal
-  // if at least two lines are cleared, generate bonus in the player grid
-  // Emit "cEventLinesCleared" event with the number of lines cleared
-  // If not in simulation mode, Emit "cEventBonusesWon" event with the Bonus that were presents in the lines cleared
-  // return the  number of lines deleted between 0 and 4
-  async removeCompletedLinesAndDisplayBlink(pDisplay = true) {
-
-    let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
-    const bonusesWon = []; // array to store the bonuses won in the completed lines
-
-    // If the code is already waiting, return immediately
-    if (this.isWaiting == true && pDisplay == true) {
-      return linesToBeCleared;
-    }
-
-    //for (let i = 0; i < this.rowsNb; i++) {
-    for (let row = this.rowsNb - 1; row >= 0; row-- ) {
-      // Highlight all the rows completed and count the nb
-      if (this.isLineComplete(row) == true) {
-
-        if ( this.simulationMode == false ) {
-          const lineBonuses = this.getLineBonuses(row); // get the bonuses present in the completed line
-          if (lineBonuses.length > 0) {
-            bonusesWon. push(...lineBonuses); // add the line bonuses to the overall bonuses won
-          }
-        }
-
-        this.highlightLine(row);
-        linesToBeCleared++;
-      }
-    }
-
-    // When line(s) are completed
-    // wait to highlight lines cleared
-    // emit an event so the score can be updated by player
-    // then remove the completed lines
-    if (linesToBeCleared > 0) {
-      
-      if (pDisplay == true ) {
-        this.isWaiting = true;                 // Prevent multiple execution & score calculation during the waiting delay
-        await this.delay(cRemovedLineDelay)  ; // Wait for 200 ms
-        this.isWaiting = false;                // Reset the flag, allowing the code to be executed again
-      }
-      linesToBeCleared = this.removeCompletedLines();
-
-      // if at least two lines are cleared, generate bonus in the player grid
-      if (linesToBeCleared>1) {
-        // Generate bonux when two lines or more are cleared
-        this.addBonus( linesToBeCleared-1 );   
-      }
-
-      if (this.simulationMode === false) {
-        this.eventBus.emit(cEventLinesCleared, this.playerID, linesToBeCleared);
-        if (bonusesWon.length > 0 ) {
-          this.eventBus.emit(cEventBonusesWon, this.playerID, bonusesWon);
-        }
-      }
-
-    }
-    return linesToBeCleared;
-  }
-
-  // 
-  async delay(pDelayMs) {
-    // creates a "Promise" object to handle asynchronous operations 
-    // A Promise is an object that represents the eventual completion (or failure) of an asynchronous operation and its resulting value.
-    // resolve function should be called with the resulting value when the asynchronous operation is successful.
-    return new Promise(resolve => setTimeout(resolve, pDelayMs));
-  }
-
-
-  highlightLine(pRow) {
-    for (let col = 0; col < this.columnsNb; col++) {
-      this.cells[pRow][col].content = cHighLightedCell; // Assign cHighLightedCell to indicate a highlighted cell
-    }
-  }
-
+ 
   // Check if a row is complete (at least one cEmptyPos position)
   isLineComplete(pRow) {
     for (let col = 0; col < this.columnsNb; col++) {
@@ -215,6 +59,108 @@ class Grid {
     }
     return true;
   }
+
+  // Check if the tetrimino can move to the given position
+  isValidPosition(pTetrimino, pNewPosition) {
+    for (let row = 0; row < pTetrimino.shape.length; row++) {
+      for (let col = 0; col < pTetrimino.shape[row].length; col++) {
+        if (pTetrimino.shape[row][col] !== 0) {
+          // calculate new position for each non empty tetromino unit
+          let newRow = row + pNewPosition.y;
+          let newCol = col + pNewPosition.x;
+
+          if (
+            // if new position is out of the grid
+            newRow < 0 || // top & bottom
+            newRow >= this.rowsNb ||
+            newCol < 0 || // left & right
+            newCol >= this.columnsNb ||
+            this.cells[newRow][newCol].content !== 0 // or if new cells is non empty
+          ) {
+            return false;
+          }
+        }
+      }
+    }
+    return true;
+  }
+
+   // return the row# of the first row in order containing a filled cell
+  // return -1 if the grid is empty
+  firstNonEmptyRow() {
+    for (let row = 0; row < this.rowsNb; row++) {
+      for (let col = 0; col < this.columnsNb; col++) {
+        if (this.cells[row][col].content == cStandardFilledCell) {
+          return row;
+        }
+      }
+    }
+    return -1; // Return -1 if no non-empty row is found
+  }
+
+  // Return the index of the highest occupied row/line the column of the grid passed as parameter
+  // Return rowsNb + 1 if the row is empty
+  getHighestOccupiedRowInColumn(pCol) {
+    // Iterate from top (0 index) to bottom for the specified column
+    for (let row = 0; row < this.rowsNb; row++) {
+      // Check if the cell is occupied
+      if (this.cells[row][pCol].content !== cEmptyPos) {
+        // Return the index of the first occupied cell found
+        return row;
+      }
+    }
+    // Return -1 if no occupied cell found in the column
+    return (this.rowsNb);
+  }
+
+
+  /// ACTIONS ON GRID  /////////////////////////////////////////////////////////////////////
+  // setupStandardCell(pRow, pCol, pValue )
+  // clone()
+
+  // setup a cell at pRowand pCol position to pValue
+  // with all other attributes weight, effect and timeToLive to standard values
+  setupStandardCell(pRow, pCol, pValue ){
+    this.cells[pRow][pCol] = {
+      weight: cDefaultCellWeight,
+      content: pValue,
+      effect: cDefaultCellEffect,
+      timeToLive: cDefaultCellTimeToLive
+    };
+  }
+
+  // creates a new instance of the Grid class with the same properties as the original grid
+  // usefull for the PlayerBot that need a copy of the grid to simulate moves
+  clone() {
+    const clonedGrid = new Grid(
+      this.rowsNb,
+      this.columnsNb,
+      this.cellSize,
+      this.playerID,
+      this.eventBus
+    ); 
+    for (let row = 0; row < this.rowsNb; row++) {
+      // copies  values of the cells array using the slice() method to creates a shallow copy of the array,.
+      // This ensures that the clonedGrid has a separate copy of the cells array.
+      clonedGrid.cells[row] = this.cells[row].slice();  
+    }
+
+    return clonedGrid;
+  }
+
+  /// ACTIONS ON GRID  /////////////////////////////////////////////////////////////////////
+  // removeCompletedLines()
+  // removeLine(pRow)
+  // removeAllLine()
+  // clearBonuses()
+  // highlightLine(pRow)
+  // addTetriminoToGrid(pTetrimino)
+  // addBonus(pNbBonus)
+  // raiseGrid(pNbLinesCleared)
+  // removeCompletedLines()
+  // getLineBonuses(row)
+  // async removeCompletedLinesAndDisplayBlink(pDisplay = true)
+
 
   // Remove a line by setting all its values to cEmptyPos
   // Then shift down all lines above
@@ -257,6 +203,12 @@ class Grid {
     }
   }  
 
+  highlightLine(pRow) {
+    for (let col = 0; col < this.columnsNb; col++) {
+      this.cells[pRow][col].content = cHighLightedCell; // Assign cHighLightedCell to indicate a highlighted cell
+    }
+  }
+
   // Add a tetrimino to the grid when it canot move anymore (isValidPosition == false) 
   addTetriminoToGrid(pTetrimino) {
     // Transfer the color of each non empty tetromino cell to the grid
@@ -271,22 +223,9 @@ class Grid {
     }
   }
 
-  // return the row# of the first row in order containing a filled cell
-  // return -1 if the grid is empty
-  firstNonEmptyRow() {
-    for (let row = 0; row < this.rowsNb; row++) {
-      for (let col = 0; col < this.columnsNb; col++) {
-        if (this.cells[row][col].content == cStandardFilledCell) {
-          return row;
-        }
-      }
-    }
-    return -1; // Return -1 if no non-empty row is found
-  }
-
   // Add random bonus in one of the filled cell of the grid
   // taking into account the various probabilities of each bonus
-  addBonus(pNbBonus) {
+  addBonusInActivePlayerGrid(pNbBonus) {
     // retrieve an array[] of all the keys present in the cBonusTypes object.
     // const bonusKeys = Object.keys(cBonusTypes);
     let firstNonEmptyRow = this.firstNonEmptyRow();  // limit bad allocation by limiting search to nonEmpty rows
@@ -336,64 +275,154 @@ class Grid {
     }
   }
 
-  // Check if the tetrimino can move to the given position
-  isValidPosition(pTetrimino, pNewPosition) {
-    for (let row = 0; row < pTetrimino.shape.length; row++) {
-      for (let col = 0; col < pTetrimino.shape[row].length; col++) {
-        if (pTetrimino.shape[row][col] !== 0) {
-          // calculate new position for each non empty tetromino unit
-          let newRow = row + pNewPosition.y;
-          let newCol = col + pNewPosition.x;
-
-          if (
-            // if new position is out of the grid
-            newRow < 0 || // top & bottom
-            newRow >= this.rowsNb ||
-            newCol < 0 || // left & right
-            newCol >= this.columnsNb ||
-            this.cells[newRow][newCol].content !== 0 // or if new cells is non empty
-          ) {
-            return false;
+  // raise grid by several lines following another player attack
+  raiseGrid(pNbLinesCleared) {
+    if (pNbLinesCleared == 0) {
+        return;
+      } else {
+        // If top lines going up are not empty, the game is over
+        for (let row = 0; row < pNbLinesCleared; row++) {
+          if (!this.isLineEmpty(row)) {
+            this.eventBus.emit( cEventGameOver, this.playerID );
+            return;
+          }
+        }
+  
+        // Shift all zxisting existing rows up by pNbLinesCleared
+        // and reuse the one moving out of the grig to the top
+  
+        // Step 1: Save the first pNbLinesCleared rows in a new array
+        const savedRows = this.cells.slice(0, pNbLinesCleared);
+        // Step 2: Shift up the remaining rows in the this.cells array
+        for (let row = 0; row < this.rowsNb - pNbLinesCleared; row++) {
+          this.cells[row] = this.cells[row + pNbLinesCleared];
+        }
+        // Step 3: Append the saved pNbLinesCleared rows to the bottom of the this.cells array
+        for (let row = (this.rowsNb - pNbLinesCleared), savedRowIndex = 0; row < this.cells.length; row++, savedRowIndex++) {
+          this.cells[row] = savedRows[savedRowIndex];
+        }
+  
+        // Add new rows at the bottom with a random missing cell
+        // remove +1 since tab rows start at 0
+        for ( let row = (this.cells.length - pNbLinesCleared); row < this.cells.length; row++ ) {
+          // select randomly empty cell position
+          const randomMissingCell = Math.floor(Math.random() * this.columnsNb);
+  
+          for (let column = 0; column < this.cells[row].length; column++) {
+            if (column === randomMissingCell) {
+              this.cells[row][column] = { weight: 1, content: cEmptyPos, effect: null, timeToLive: cInfiniteTTL };
+            } else {
+              this.cells[row][column] = { weight: 1, content: cStandardFilledCell, effect: null, timeToLive: cInfiniteTTL };
+            }
           }
         }
       }
     }
-    return true;
-  }
-
-  // creates a new instance of the Grid class with the same properties as the original grid
-  // usefull for the PlayerBot that need a copy of the grid to simulate moves
-  clone() {
-    const clonedGrid = new Grid(
-      this.rowsNb,
-      this.columnsNb,
-      this.cellSize,
-      this.playerID,
-      this.eventBus
-    ); 
-    for (let row = 0; row < this.rowsNb; row++) {
-      // copies  values of the cells array using the slice() method to creates a shallow copy of the array,.
-      // This ensures that the clonedGrid has a separate copy of the cells array.
-      clonedGrid.cells[row] = this.cells[row].slice();  
+  
+    // Check for completed lines, remove them and shift the remaining lines down
+    // return the  number of lines deleted between 0 and 4
+    removeCompletedLines() {
+      let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
+    
+      for (let row = this.rowsNb - 1; row >= 0; ) {
+        if (this.isLineComplete(row)) {
+          // remove the line in the grid & increase removedline
+          this.removeLine(row);
+          linesToBeCleared++;
+        } else {
+          row--;
+        }
+      }
+    
+      return linesToBeCleared;
     }
 
-    return clonedGrid;
-  }
-
-  // Return the index of the highest occupied row/line the column of the grid passed as parameter
-  // Return rowsNb + 1 if the row is empty
-  getHighestOccupiedRowInColumn(pCol) {
-    // Iterate from top (0 index) to bottom for the specified column
-    for (let row = 0; row < this.rowsNb; row++) {
-      // Check if the cell is occupied
-      if (this.cells[row][pCol].content !== cEmptyPos) {
-        // Return the index of the first occupied cell found
-        return row;
+  // Return the an array with the list of bonusID in hte specified row# of the grid
+  getBonusIntoLine(row) {
+    const bonuses = [];
+    for (let col = 0; col < this.columnsNb; col++) {
+      // Create a copy of the cell object
+      const cell = { ...this.cells[row][col] }; 
+      if (cell.content in this.bonusHandler.bonusTypes) {
+        bonuses.push(cell.content);
       }
     }
-    // Return -1 if no occupied cell found in the column
-    return (this.rowsNb);
+    return bonuses;
   }
+
+  // Check for completed lines, remove them and shift the remaining lines down
+  // Set completed line to dark gray in the grid for brief display before removal
+  // if at least two lines are cleared, generate bonus in the player grid
+  // Emit "cEventLinesCleared" event with the number of lines cleared
+  // If not in simulation mode, Emit "cEventBonusesWon" event with the Bonus that were presents in the lines cleared
+  // return the  number of lines deleted between 0 and 4
+  async removeCompletedLinesAndDisplayBlink(pDisplay = true) {
+
+    let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
+    const bonusesWon = []; // array to store the bonuses won in the completed lines
+
+    // If the code is already waiting, return immediately
+    if (this.isWaiting == true && pDisplay == true) {
+      return linesToBeCleared;
+    }
+
+    //for (let i = 0; i < this.rowsNb; i++) {
+    for (let row = this.rowsNb - 1; row >= 0; row-- ) {
+      // Highlight all the rows completed and count the nb
+      if (this.isLineComplete(row) == true) {
+
+        if ( this.simulationMode == false ) {
+          const lineBonuses = this.getBonusIntoLine(row); // get the bonuses present in the completed line
+          if (lineBonuses.length > 0) {
+            bonusesWon. push(...lineBonuses); // add the line bonuses to the overall bonuses won
+          }
+        }
+
+        this.highlightLine(row);
+        linesToBeCleared++;
+      }
+    }
+
+    // When line(s) are completed
+    // wait to highlight lines cleared
+    // emit an event so the score can be updated by player
+    // then remove the completed lines
+    if (linesToBeCleared > 0) {
+      
+      if (pDisplay == true ) {
+        this.isWaiting = true;                 // Prevent multiple execution & score calculation during the waiting delay
+        await this.delay(cRemovedLineDelay)  ; // Wait for 200 ms
+        this.isWaiting = false;                // Reset the flag, allowing the code to be executed again
+      }
+      linesToBeCleared = this.removeCompletedLines();
+
+      // if at least two lines are cleared, generate bonus in the player grid
+      if (linesToBeCleared>1) {
+        // Generate bonux when two lines or more are cleared
+        this.addBonusInActivePlayerGrid( linesToBeCleared-1 );   
+      }
+
+      if (this.simulationMode === false) {
+        this.eventBus.emit(cEventLinesCleared, this.playerID, linesToBeCleared);
+        if (bonusesWon.length > 0 ) {
+          this.eventBus.emit(cEventBonusesWon, this.playerID, bonusesWon);
+        }
+      }
+
+    }
+    return linesToBeCleared;
+  }
+
+  // 
+  async delay(pDelayMs) {
+    // creates a "Promise" object to handle asynchronous operations 
+    // A Promise is an object that represents the eventual completion (or failure) of an asynchronous operation and its resulting value.
+    // resolve function should be called with the resulting value when the asynchronous operation is successful.
+    return new Promise(resolve => setTimeout(resolve, pDelayMs));
+  }
+
+  /// DISPLAY /////////////////////////////////////////////////////////////
+  /// displayGrid(pxOffset, pyOffset, pCellsize)
 
   // Display the grid on the canvas
   displayGrid(pxOffset, pyOffset, pCellsize) {

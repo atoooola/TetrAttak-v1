@@ -1,4 +1,5 @@
-// Current
+// Current cEventSwapGrid generated at player level when "S" bonus is used
+// Capture event at Game level to swap two players grids
 // Add documentation module JSDoc ?
 
 // Feature List
@@ -128,7 +129,7 @@ const cLogInformation           = true;         // Log warning message
 const cLogErrorText             = "ERRR";
 const cLogWarningText           = "WARN";
 const cLogInformationText       = "INFO";
-const cLogseparator             = ";"; 
+const cLogSeparator             = ";"; 
 
 
 // Sizing 
@@ -222,6 +223,7 @@ const cEventGameOver              = "cEventGameOver";
 const cEventHoldTetrimino         = "cEventHoldTetrimino";
 const cEventBonusesWon            = "cEventBonusesWon";
 const cEventAttackReceived        = "cEventAttackReceived";
+const cEventSwapGrid              = "cEventSwapGrid";
 
 // Attack target
 const cAttackOwn                  = "own";            // send effect to own player
@@ -436,17 +438,16 @@ function keyPressed() {
 
         if (keyCode === playerContext.inputSettings.attackOwn) {     
           // send to own
-          playerContext.sendAttack(playerContext.playerID );
-        
+          playerContext.sendAttack(playerContext.playerID, playerContext.playerID );
         } else if (keyCode === playerContext.inputSettings.attackLeft) {
           // Send to previous player
           const cNextPlayerID = activeGame.getNextPlayerIDByScore(playerContext.playerID);
-          playerContext.sendAttack(cNextPlayerID);
+          playerContext.sendAttack(cNextPlayerID, playerContext.playerID);
 
         } else if (keyCode === playerContext.inputSettings.attackRight) {
           // Send to previous player
           const cPreviousPlayerID = activeGame.getPreviousPlayerIDByScore(playerContext.playerID);
-          playerContext.sendAttack(cPreviousPlayerID);
+          playerContext.sendAttack(cPreviousPlayerID, playerContext.playerID);
         } else if (keyCode === playerContext.inputSettings.drop) {
           // managed drop as keypressed to avoid fast auto-repeat
           playerContext.tetrimino.drop();

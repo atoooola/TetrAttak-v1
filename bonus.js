@@ -35,7 +35,7 @@ class BonusHandler {
             bonusID: cBonusSwap,
             color: [180, 0, 0], // Red
             name: "Nuke Field",
-            probability: 0.1,
+            probability: 9.1,
         },
         P:{
             bonusID: cBonusPlus,
