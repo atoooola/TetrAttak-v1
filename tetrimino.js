@@ -145,10 +145,10 @@ class Tetrimino {
     clone.timeCounter = this.timeCounter;
     clone.shapes = this.shapes;
 
-    // Clone active shape
+    // create a deep copy of the this.shapeObject and assign it to the shapeObject property of the clone object
     // "JSON.stringify(this.shape)" converts object into a JSON string
     // JSON.parse() convert the JSON string back into a JavaScript object
-    clone.shape = JSON.parse(JSON.stringify(this.shapeObject));
+    clone.shapeObject = JSON.parse(JSON.stringify(this.shapeObject));
 
     return clone;
   }
@@ -206,7 +206,7 @@ class Tetrimino {
   // return "false" if the move cannot be executed
   moveHorizontally(pXVector) {
     let newPosition = createVector(this.position.x + pXVector, this.position.y);
-    if (this.grid.isValidPosition(this.shape, newPosition)) {
+    if (this.grid.isValidPosition(this.shapeObject, newPosition)) {
       this.position = newPosition;
       return true;
     } else { return false; }
@@ -216,9 +216,11 @@ class Tetrimino {
   // return "false" if the rotation 
    rotate(pRotationsNb = 1) {
     for (let i = 0; i < pRotationsNb; i++) {
-      const newShape = this.transpose(this.shape.shape, true);
-      if (this.grid.isValidPosition(newShape, this.position)) {
-        this.shape = newShape;
+      //let newShapeObject = this.shapeObject;
+      let newShapeObject = Object.assign({}, this.shapeObject); // Create a copy of the shapeObject
+      newShapeObject.shape = this.transpose(this.shapeObject.shape, true);
+      if (this.grid.isValidPosition(newShapeObject, this.position)) {
+        this.shapeObject = newShapeObject;
       } else {
         return false;
       }
@@ -226,13 +228,15 @@ class Tetrimino {
     return true;
   }
 
-  // Transpose a matrixonce  in clockwise direction
+  // Transpose a matrix once in clockwise direction
   transpose(pMatrix, pClockwise = true) {
     const rows = pMatrix.length;
     const cols = pMatrix[0].length;
+
+    // creates a new array with a length of cols of the transposed matrix.
     const transposed = new Array(cols)
-      .fill(null)
-      .map(() => new Array(rows).fill(0));
+      .fill(null)                             // fill each element with null
+      .map(() => new Array(rows).fill(0));    // for each row, create an array of rows elemnts 
 
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < cols; col++) {

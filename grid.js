@@ -303,9 +303,9 @@ class Grid {
   // Add a tetrimino to the grid when it canot move anymore (isValidPosition == false) 
   addTetriminoToGrid(pTetrimino) {
     // Transfer the color of each non empty tetromino cell to the grid
-    for (let row = 0; row < pTetrimino.shape.length; row++) {
-      for (let col = 0; col < pTetrimino.shape[row].length; col++) {
-        if (pTetrimino.shape[row][col] !== 0) {
+    for (let row = 0; row < pTetrimino.shapeObject.shape.length; row++) {
+      for (let col = 0; col < pTetrimino.shapeObject.shape[row].length; col++) {
+        if (pTetrimino.shapeObject.shape[row][col] !== 0) {
           const newRow = row + pTetrimino.position.y;
           const newCol = col + pTetrimino.position.x;
           this.setupStandardCell(newRow, newCol, cStandardFilledCell);
@@ -408,10 +408,10 @@ class Grid {
   }
 
   // Check if the tetrimino can move to the given position
-  isValidPosition(pTetriminoShape, pNewPosition) {
-    for (let row = 0; row < pTetriminoShape.shapeObject.shape.length; row++) {
-      for (let col = 0; col < pTetriminoShape.shapeObject.shape[row].length; col++) {
-        if (pTetriminoShape.shapeObject.shape[row][col] !== 0) {
+  isValidPosition(pTetrimino, pNewPosition) {
+    for (let row = 0; row < pTetrimino.shape.length; row++) {
+      for (let col = 0; col < pTetrimino.shape[row].length; col++) {
+        if (pTetrimino.shape[row][col] !== 0) {
           // calculate new position for each non empty tetromino unit
           let newRow = row + pNewPosition.y;
           let newCol = col + pNewPosition.x;
