@@ -12,9 +12,9 @@
 // > (done) gameplay > Change levels and speed of fall
 // >        gameplay > when a line is added with add(), add two holes instead of just one
 // >        Core > Event Handler, check player applicability at event handler level rather than in the functions called
-// >        Core > Describes tetrimino not only as a shape but as objectwith color & dureté/weight attribute to tetrimino
+// > (done) Core > Describes tetrimino not only as a shape but as objectwith color & dureté/weight attribute to tetrimino
 // > (done) Core > Describes grill cells not only as a shape but as objectwith color & dureté/weight attribute to tetrimino
-// >        Core > Split bonus in a specific Class
+// > (done) Core > Split bonus in a specific Class
 // > (done) Rendering > Line(s) cleared blink a few moment on the screen before being removed
 // >        Rendering > Add color to tetromino for each shape falling & in next preview
 // >        Rendering > Adapt grid size to screen size with minimum size 
@@ -86,13 +86,13 @@
 // > (done) bonus mode > B (Special Blocks Clear) : Transforme les blocs spéciaux sur le terrain de la cible en blocs normaux. N'affecte pas les blocs de l'inventaire.
 // > (done) bonus mode > C (Clear Line) : Supprime la ligne la plus basse du terrain de la cible.
 // >        bonus mode > G (Block Gravity) : Fait tomber les blocs en porte-à-faux du terrain ciblé.
-// >        bonus mode > + (plus shape) : send plus shape (8th shape) in hold or active tetrimino
+// > (1111) bonus mode > + (plus shape) : send plus shape (8th shape) in hold or active tetrimino
 // >        bonus mode > > (speed) : accelerate speed for 10 seconds
 // > (done) bonus mode > N (Nuke Field) : Efface tous les blocs du terrain ciblé.
 // >        bonus mode > O (Block Bomb) : Fait exploser les blocs O du terrain ciblé. Si le bloc O est au milieu d'autres blocs, il créera simplement un trou de 3x3. S'il est situé dans les lignes supérieures, certains blocs "voleront" plusieurs lignes au-dessus, isolés.
 // >        bonus mode > Q (Block Quake) : Crée une sorte de tremblement de terre sur le terrain ciblé. Les différentes lignes sont décalées d'un ou plusieurs blocs.
-// >        bonus mode > R (Random Blocks Clear) : Supprime des blocs aléatoirement sur le terrain ciblé, laissant des trous à la place.
-// >        bonus mode > S (Switch Fields) : Echange votre terrain avec celui de l'adversaire ciblé. Si l'un des deux terrains est trop haut (à moins de six lignes de la limite supérieure), les blocs correspondant seront supprimés avant l'échange...
+// > (2222) bonus mode > R (Random Blocks Clear) : Supprime des blocs aléatoirement sur le terrain ciblé, laissant des trous à la place.
+// > (----) bonus mode > S (Switch Fields) : Echange votre terrain avec celui de l'adversaire ciblé. Si l'un des deux terrains est trop haut (à moins de six lignes de la limite supérieure), les blocs correspondant seront supprimés avant l'échange...
 // >        bonus mode > L (Left Gravity) : Même effet que Block Gravity, sauf que les pièces "tombent" sur le côté gauche du terrain au lieu de tomber sur le bas.
 // >        bonus mode > P (Piece Change) : Change la pièce qui est en train de tomber sur le terrain de la cible en une autre pièce (choisie aléatoirement).
 // >        bonus mode > Z (Zebra Field) : Supprime une colonne sur deux dans le terrain ciblé. Il ne reste après que des lignes.
