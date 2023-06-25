@@ -1,27 +1,81 @@
 //Tetrimino queue mechanism
 //manages shared Tetrimino sequence and provides methods to get the next Tetrimino and update the queue.
 class TetriminoQueue {
-  constructor(pBatchSize, pNbTetriminoShapes, pNbPlayers) {
-    this.tetriminoQueue = [];
+  constructor(pBatchSize, pMaxNbPlayers) {
+
+    // Queue configuration
     this.batchSize = pBatchSize;
-    this.playersPositions = Array(pNbPlayers).fill(0);   // To manage player position in the queue
+    this.nbTetriminoShapes = this.calculateNbTetriminoShapes();         // Number of tetrimino shapes to use
+    // Calculate sum of probabilities set for all tetriminos to avoid doing it in each new attribution
+    this.tetriminoShapesKeys = Object.keys(Tetrimino.shapesTypes);          // Array with each bonus keys
+    this.sumOfDefinedProbabilities = 0;
+    for (const key of this.tetriminoShapesKeys) {
+      this.sumOfDefinedProbabilities += Tetrimino.shapesTypes[key].probability;
+    }
+    
+    // Status
+    this.playersPositions = Array(pMaxNbPlayers).fill(0);   // To manage player position in the queue
     this.playersDone = 0;
-    this.nbTetriminoShapes = pNbTetriminoShapes;
+    
+    // Related Objects handler
+    this.tetriminoQueue = [];                            // Queue of shapes
+    //this.tetrimino = new Tetrimino();                    // Setup a broken Tetrimino just to access default shapesTypes
+
+    // SetupQueue
     this.generateBatch();
   }
 
-  // returns a random index between 0 and 6 corresponding to the different Tetrimino shapes
-  // getRandomTetriminoIndex() {
-  //   return Math.floor(Math.random() * 7);
-  // }
+  // Determine the number of shapes to be used (with probability greater than 0)
+  // return the number of shapes
+  calculateNbTetriminoShapes() {
+    const shapesTypes = Tetrimino.shapesTypes;
+    let count = 0;
+    for (const key in shapesTypes) {
+      if (shapesTypes.hasOwnProperty(key)) {   //Check that shapesType have this property
+        if (shapesTypes[key].probability > 0) {
+          count++;
+        }
+      }
+    }
+    return count;
+  }
   
+
+  // return a random tetrimino shapeType ID based on each shapes probability
+  // return null of no tetrimino have been found
+  getRandomTetriminoID() { 
+    // this.tetriminoQueue.push((Math.floor(Math.random() * this.nbTetriminoShapes))); 
+    let randomValue = Math.random() * this.sumOfDefinedProbabilities;
+    let cumulativeProbability = 0;
+    //const iterableShapesTypes = Tetrimino.shapesTypes;
+  
+    // Select the proper bonus based on its probability
+    for (const key of this.tetriminoShapesKeys) {
+        cumulativeProbability += Tetrimino.shapesTypes[key].probability;
+        if (randomValue < cumulativeProbability) {
+          // this.tetriminoQueue.push(Tetrimino.shapesTypes[key]); // Return the entire shape object
+          return key;
+        }
+    }
+    if (cLogError == true ) {
+      console.log(cLogErrorText + cLogSeparator + "TetriminoQueue.getRandomTetriminoID()" + cLogSeparator + this.player.playerID + cLogSeparator + "Unable to allocate a tetrimino shape.");
+    }
+    return null;
+  }
+
+
   // Generate batchSize tetrimino shapes in the queue
   generateBatch() {
     for (let i = 0; i < this.batchSize; i++) {     
-        if (cDebugSamePiece ) {
-          this.tetriminoQueue.push(cDebugPieceNum);    // always the same piece for easier debug purpose
-        } else { this.tetriminoQueue.push((Math.floor(Math.random() * this.nbTetriminoShapes))); }  
-
+      if (cDebugSamePiece ) {
+        //this.tetriminoQueue.push(Tetrimino.shapesTypes[cDebugPieceID]);    // always the same piece for easier debug purpose
+        this.tetriminoQueue.push(cDebugPieceID);    // always the same piece for easier debug purpose
+      } else { 
+          const tetriminoShapeID =this.getRandomTetriminoID();
+          if (tetriminoShapeID != null) {
+            this.tetriminoQueue.push(tetriminoShapeID);             
+          } 
+      }
     }
   }
 

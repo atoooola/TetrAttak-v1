@@ -13,7 +13,6 @@ class Game {
     // Create a TetriminoQueue & event bus
     this.tetriminoQueue = new TetriminoQueue(
       cQueueBatchSize,
-      cNbTetriminoShapes,
       pMaxPlayerNb
     );
     this.eventBus = new EventBus();

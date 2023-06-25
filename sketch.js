@@ -117,7 +117,7 @@
 const cInputEventsDebug         = false;        // Debug Keyboard detection
 const cScoringDebug             = false;        // DebudFlag
 const cDebugSamePiece           = true;         // only use one piece (no random)
-const cDebugPieceNum            = 0;            // L
+const cDebugPieceID             = "I";          // 
 const cDebugBotAttack           = true;         // activate keyboard to capture attack key
 
 const cLogError                 = true;         // Log error message
@@ -133,7 +133,6 @@ const cLogseparator             = ";";
 
 // Sizing 
 const cQueueBatchSize             = 10;           // #Tetrino batch size for the queue
-const cNbTetriminoShapes          = 7;            // #of different tetrimino shaped
 const cNbNextTetriminoToDisplay   = 3;
 
 // Game sizing  
@@ -153,6 +152,7 @@ const cFrameRate                  = 60;
 
 // Display control - Tetris game screen
 const cCellSize                   = 20;           // 20 pixels by default
+const cBonusDrawSizeFactor        = 0.9;          // Bonus is 90% of cellSize
 const cCellSizeSmall              = 7;
 const cGridYOffset                = 75;           // Y offset for playes grid
 const cTextSize                   = 20;           // Y offset for playes grid

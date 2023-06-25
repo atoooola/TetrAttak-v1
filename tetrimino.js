@@ -1,4 +1,86 @@
 class Tetrimino {
+  // Define the SshapesTypes so it can be accessed from other classes as Tetrimino.shapesTypes
+  static shapesTypes = {
+    I: {
+      shapeID: "I",
+      shape: [[1, 1, 1, 1]],
+      color: cMediumGrey, 
+      hardness: 1,
+      probability: 1,
+    },
+    O: {
+      shapeID: "O",
+      shape: [
+        [1, 1],
+        [1, 1],
+      ],
+      color: cMediumGrey, 
+      hardness: 1,
+      probability: 1,
+    },
+    T: {
+      shapeID: "T",
+      shape: [
+        [0, 1, 0],
+        [1, 1, 1],
+      ],
+      color: [128, 0, 128], // Purple
+      hardness: 1,
+      probability: 1,
+    },
+    S: {
+      shapeID: "S",
+      shape: [
+        [0, 1, 1],
+        [1, 1, 0],
+      ],
+      color: [0, 255, 0], // Green
+      hardness: 1,
+      probability: 1,
+    },
+    Z: {
+      shapeID: "Z",
+      shape: [
+        [1, 1, 0],
+        [0, 1, 1],
+      ],
+      color: [255, 0, 0], // Red
+      hardness: 1,
+      probability: 1,
+    },     
+    J: {
+      shapeID: "J",
+      shape: [
+        [1, 0, 0],
+        [1, 1, 1],
+      ],
+      color: [0, 0, 255], // Blue
+      hardness: 1,
+      probability: 1,
+    },
+    L: {
+      shapeID: "L",
+      shape: [
+        [0, 0, 1],
+        [1, 1, 1],
+      ],
+      color: [255, 165, 0], // Orange
+      hardness: 1,
+      probability: 1,
+    },
+    '+': {
+      shapeID: "+",
+      shape: [
+        [0, 1, 0],
+        [1, 1, 1],
+        [0, 1, 0],
+      ],
+      color: cMediumGrey, 
+      hardness: 1,
+      probability: 0,
+    },
+  };
+
   constructor(
     pGrid,                        // Grid handler
     pTetriminoQueue,              // Shared tetrimino queue handler
@@ -10,102 +92,31 @@ class Tetrimino {
     pColor,                       // tetrimino color
     pSimulationMode = false,      // Optional simulation mode for Not desabling events
   ) {
-    //no more needed// this.canHoldTetrimino = true; // a tetrimno can be park in the "hold" area once per new tetrimino
+    // Other object handlers  
     this.grid = pGrid;
     this.tetriminoQueue = pTetriminoQueue;
     this.eventBus = pEventBus;
+
+    // Context
     this.playerID = pPlayerID;
+
+    // Tetrimino caracteristics
+    this.shapeID = pShapeID;      // ID of the shape
     this.speed = pPlayerLevel;
     this.position;
     this.color = pColor;
     this.timeCounter;             // Time counter controlling tetrimino fall to the next row
-    this.simulationMode = pSimulationMode;
-    this.shapeID = pShapeID;      // ID of the shape
-    //this.shapeRef = pShapeRef;  // Ref of the shape in the shapes[] matrice with ref = position from 0 to nbShapes-1
-    this.shapeObject = [];        // current shape (cells and rotations applied)
-    this.shapesTypes = {          // List of all tretrimino shapes
-      I: {
-        shapeID: "I",
-        shape: [[1, 1, 1, 1]],
-        color: cMediumGrey, 
-        hardness: 1,
-        probability: 1,
-      },
-      O: {
-        shapeID: "O",
-        shape: [
-          [1, 1],
-          [1, 1],
-        ],
-        color: cMediumGrey, 
-        hardness: 1,
-        probability: 1,
-      },
-      T: {
-        shapeID: "T",
-        shape: [
-          [0, 1, 0],
-          [1, 1, 1],
-        ],
-        color: [128, 0, 128], // Purple
-        hardness: 1,
-        probability: 1,
-      },
-      S: {
-        shapeID: "S",
-        shape: [
-          [0, 1, 1],
-          [1, 1, 0],
-        ],
-        color: [0, 255, 0], // Green
-        hardness: 1,
-        probability: 1,
-      },
-      Z: {
-        shapeID: "Z",
-        shape: [
-          [1, 1, 0],
-          [0, 1, 1],
-        ],
-        color: [255, 0, 0], // Red
-        hardness: 1,
-        probability: 1,
-      },     
-      J: {
-        shapeID: "J",
-        shape: [
-          [1, 0, 0],
-          [1, 1, 1],
-        ],
-        color: [0, 0, 255], // Blue
-        hardness: 1,
-        probability: 1,
-      },
-      L: {
-        shapeID: "L",
-        shape: [
-          [0, 0, 1],
-          [1, 1, 1],
-        ],
-        color: [255, 165, 0], // Orange
-        hardness: 1,
-        probability: 1,
-      },
-      '+': {
-        shapeID: "+",
-        shape: [
-          [0, 1, 0],
-          [1, 1, 1],
-          [0, 1, 0],
-        ],
-        color: cMediumGrey, 
-        hardness: 1,
-        probability: 0,
-      },
-    };
 
+    // Status
+    this.simulationMode = pSimulationMode;
+
+    // Detailed shape content
+    this.shapeObject = [];        // current shape (cells and rotations applied)
+
+    // Tetrimino shapes reference definition
+    this.shapesTypes = Tetrimino.shapesTypes; // for reverse compatibility
+    
     // sprawn an active tetrimino
-    //this.spawnNewTetrimino(pShapeRef);
     this.spawnNewTetrimino(pShapeID);
   }
 

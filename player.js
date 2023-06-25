@@ -11,7 +11,7 @@ class Player {
     // Handlers
     this.tetriminoQueue = pTetriminoQueue;
     this.eventBus = pEventBus;
-    this.bonusHandler = new this.BonusHandler(this.playerID);
+    this.bonusHandler = new BonusHandler(this.playerID);
     this.bonusFifoQueue = []; // Store bonus gathered on the grid in FIFO mode
     this.receivedAttackQueue = []; // Store attacks received from other players
     this.grid = new Grid(cNbRows, cNbColumns, pCellSize, pPlayerID, pEventBus, this.bonusHandler);
@@ -395,7 +395,7 @@ class Player {
       if ( bonusIndex < this.bonusFifoQueue.length) {
         const bonusID = this.bonusFifoQueue[bonusIndex].content;
         //const bonusColor = bonus !== null ? cBonusTypes[bonus].color : color(0); // retrieve bonus color from cBonusTypes or default to black
-        this.grid.drawBonus(bonusID, bonusXOffset + this.cellSize / 2 , bonusYOffset + pTextSize * 1.2 + this.cellSize / 2, this.cellSize)
+        this.grid.bonusHandler.drawBonus(bonusID, bonusXOffset + this.cellSize / 2 , bonusYOffset + pTextSize * 1.2 + this.cellSize / 2, this.cellSize * cBonusDrawSizeFactor)
       }    
    
       bonusIndex++; // get next available bonus
@@ -437,7 +437,7 @@ class Player {
         const bonusID = attack.bonus.content;
         const timeToLeave = Math.floor(attack.timeToLeave / cFrameRate);     // Convert time to leave in second with no digit
 
-        this.grid.drawBonus(bonusID, bonusXOffset + this.cellSize / 2 , bonusYOffset + this.cellSize / 2, this.cellSize)
+        this.grid.bonusHandler.drawBonus(bonusID, bonusXOffset + this.cellSize / 2 , bonusYOffset + this.cellSize / 2, this.cellSize * cBonusDrawSizeFactor)
 
         // Display timeToLeave on the right of the first bonusID in the queue
         if (i === this.grid.rowsNb - 1) {

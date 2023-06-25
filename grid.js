@@ -1,48 +1,3 @@
-// const cBonusTypes = {
-//   A: {
-//     bonusID: cBonusAttack,
-//     color: [180, 0, 0], // Red
-//     name: "Add Line",
-//     probability: 0.3,
-//   },
-//   B: {
-//     bonusID: cBonusSpecialBlocksClear,
-//     color: [120, 0, 0], // Red
-//     name: "Special Blocks Clear",
-//     probability: 0.3,
-//   },
-//   C: {
-//     bonusID: cBonusClearLine,
-//     color: [0, 0, 180], // Blue
-//     name: "Clear Line",
-//     probability: 0.2,
-//   },
-//   G: {
-//     bonusID: cBonusGravity,
-//     color: [0, 0, 180], // Blue
-//     name: "Block Gravity",
-//     probability: 0.1,
-//   },
-//   N: {
-//     bonusID: cBonusNuke,
-//     color: [0, 0, 180], // Blue
-//     name: "Nuke Field",
-//     probability: 0.1,
-//   },
-//   S: {
-//     bonusID: cBonusSwap,
-//     color: [180, 0, 0], // Red
-//     name: "Nuke Field",
-//     probability: 0.1,
-//   },
-//   S: {
-//     bonusID: cBonusPlus,
-//     color: [180, 0, 0], // Red
-//     name: "Plus in hold",
-//     probability: 5.1,
-//   },
-// };
-
 class Grid {
   //Manage of grid of pNbRows and pNbColumns with each cell of pCellSize pixels
   //Start level is setup at the beginning
@@ -166,7 +121,7 @@ class Grid {
     for (let col = 0; col < this.columnsNb; col++) {
       // Create a copy of the cell object
       const cell = { ...this.cells[row][col] }; 
-      if (cell.content in cBonusTypes) {
+      if (cell.content in this.bonusHandler.bonusTypes) {
         bonuses.push(cell);
       }
     }
@@ -295,7 +250,7 @@ class Grid {
   clearBonuses() {
     for (let row = 0; row < this.rowsNb; row++) {
       for (let col = 0; col < this.columnsNb; col++) {
-        if (this.cells[row][col].content in cBonusTypes) {
+        if (this.cells[row][col].content in this.bonusHandler.bonusTypes) {
           this.cells[row][col].content = cStandardFilledCell;
         }
       }
@@ -328,33 +283,6 @@ class Grid {
     }
     return -1; // Return -1 if no non-empty row is found
   }
-
-  // // randomly select a bonus in cBonusTypes  taking into account the probabilities defined for each bonus
-  // bonusRandomSelect() {
-  //   // retrieve an array[] of keys from an object
-  //   const bonusKeys = Object.keys(cBonusTypes);  
-  //   // build an array with all probabilities using .map iterator 
-  //   const probabilities = bonusKeys.map((key) => cBonusTypes[key].probability);
-  //   // reduce the list of probabilities to their sum
-  //   const totalProbability = probabilities.reduce((sum, probability) => sum + probability, 0);
-  
-  //   let randomValue = Math.random() * totalProbability;
-  //   let cumulativeProbability = 0;
-  
-  //   // select the proper bonus based on its probability
-  //   for (let i = 0; i < bonusKeys.length; i++) {
-  //     const key = bonusKeys[i];
-  //     cumulativeProbability += probabilities[i];
-  
-  //     if (randomValue < cumulativeProbability) {
-  //       //return cBonusTypes[key];
-  //       return key;   // only return the key
-  //     }
-  //   }
-  
-  //   // If no bonus is selected, return null or handle it as desired
-  //   return null;
-  // } 
 
   // Add random bonus in one of the filled cell of the grid
   // taking into account the various probabilities of each bonus
@@ -401,12 +329,10 @@ class Grid {
       }
           
       // Get a random bonus type
-      const randomBonus = this.bonusHandler.bonusRandomSelect().bonusID;
-      //assigned  randomBonus.bonusID if randomBonus is not null, otherwise assign null
-      const randomBonusKey = randomBonus ? randomBonus.bonusID : null;  
+      const randomBonusID = this.bonusHandler.bonusRandomSelect().bonusID;
       
       // Assign the bonus type to the position
-      this.cells[randomRow][randomCol].content = randomBonusKey;
+      this.cells[randomRow][randomCol].content = randomBonusID;
     }
   }
 
@@ -469,45 +395,6 @@ class Grid {
     return (this.rowsNb);
   }
 
-  // if pBonusKey exists,  it retrieves the corresponding color value from the cBonusTypes 
-  getBonusColor(pBonusKey) {
-    if (cBonusTypes.hasOwnProperty(pBonusKey)) {
-      return cBonusTypes[pBonusKey].color;
-    }
-    return cDefaultBonusColor;
-  }
-
-  // Draw a bonus at the defined position with its letter in the middle
-  drawBonus(pBonusID, pX, pY, pBonusSize) {
-    
-    if (pBonusID in cBonusTypes) {
-      const bonusColor = this.getBonusColor(pBonusID);
-      
-      push(); // Save current drawing context
-
-      // Set the fill and stroke properties for the bonus pastille
-      fill(bonusColor);
-      stroke(255);
-      strokeWeight(1);
-
-      // Draw the bonus pastille
-      ellipse(pX, pY, pBonusSize, pBonusSize);
-
-      // Set the text properties for the bonus letter
-      textSize(pBonusSize * 0.8);
-      textAlign(CENTER, CENTER);
-      textStyle(BOLD);
-
-      // Set the fill color for the bonus letter to white
-      fill(255);
-
-      // Draw the bonus letter at the center of the pastille
-      text(pBonusID, pX, pY + 1);
-
-      pop();    // restore context
-    }
-  }
-
   // Display the grid on the canvas
   displayGrid(pxOffset, pyOffset, pCellsize) {
 
@@ -543,10 +430,13 @@ class Grid {
     for (let row = 0; row < this.rowsNb; row++) {
       for (let col = 0; col < this.columnsNb; col++) {
         const cellValue = this.cells[row][col].content;      
-        const bonusX = col * pCellsize + pCellsize / 2 + pxOffset ;
-        const bonusY = row * pCellsize + pCellsize / 2 + pyOffset ;
-        this.drawBonus(cellValue, bonusX, bonusY, pCellsize);
 
+        // Check if the cell contains a Bonus
+        if (cellValue in this.bonusHandler.bonusTypes) {
+          const bonusX = col * pCellsize + pCellsize / 2 + pxOffset ;
+          const bonusY = row * pCellsize + pCellsize / 2 + pyOffset ;
+          this.bonusHandler.drawBonus(cellValue, bonusX, bonusY, pCellsize*cBonusDrawSizeFactor);
+        }
       }
     }
   }
