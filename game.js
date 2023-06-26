@@ -42,8 +42,10 @@ class Game {
       const tempGrid = targetPlayer.grid;
       targetPlayer.grid = emittingPlayer.grid;
       targetPlayer.bot.grid = emittingPlayer.grid;
+      targetPlayer.tetrimino.grid = emittingPlayer.grid;
       emittingPlayer.grid = tempGrid;
       emittingPlayer.bot.grid = tempGrid;
+      emittingPlayer.tetrimino.grid = tempGrid;
     } else if (cLogError == true ) {
         console.log(cLogErrorText + cLogSeparator + cEventSwapGrid + cLogSeparator + pEmittingPlayerID + cLogSeparator + "Cannot swap grid. No grid found for" + pTargetPlayerID);
     }

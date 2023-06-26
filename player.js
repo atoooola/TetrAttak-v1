@@ -182,7 +182,7 @@ class Player {
     // check that there is an active bonus in current player queue
     if ( this.bonusFifoQueue.length == 0 ) {
       if ( cLogInformation == true ) {
-        console.log(cLogInformationText + cLogseparator + cEventAttackReceived + cLogseparator + this.playerID + cLogseparator + "Cannot send attack. Queue is empty" );
+        console.log(cLogInformationText + cLogSeparator + cEventAttackReceived + cLogSeparator + this.playerID + cLogSeparator + "Cannot send attack. Queue is empty" );
       }
       return false;
     }
