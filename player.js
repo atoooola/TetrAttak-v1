@@ -130,6 +130,8 @@ class Player {
   // Miscellanous functions
   // > updateScoreForLinesCleared(pNbLinesCleared)
   // > holdTetrimino() 
+  // > sendAttack(pTargetPlayerID, pSourcePlayerID)
+  // > processAttackQueue()
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
   // Update the score based on the number of lines that have been cleated
@@ -280,6 +282,7 @@ class Player {
   }
 
 
+  /// Display game over
   displayGameOver(pXOffset, pYOffset, pTextSize) {
 
   push();
@@ -309,7 +312,8 @@ class Player {
   pop();
 }
 
-  displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize) {
+/// Display next tetrimino area
+displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize) {
 
     push(); // Save current drawing context
 
@@ -341,6 +345,7 @@ class Player {
     pop(); // restore context
   }
 
+  /// Display tetrimino in the Hold area
   displayHoldTetrimino(pXOffset, pYOffset, pTextSize) {
 
     push(); // Save current drawing context
@@ -371,7 +376,7 @@ class Player {
     pop(); // restore context
   }
 
-  // display bellow the grid the cNbColumns first bonus from left to right
+  /// display bellow the grid the cNbColumns first bonus from left to right
   displayBonusQueue(pXOffset, pYOffset, pTextSize) {
 
     push(); // Save current drawing context

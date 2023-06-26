@@ -5,21 +5,61 @@
 
 class Game {
   constructor(pMaxPlayerNb, pBigGridsToDisplay) {
-    this.playerContexts = []; // Store reference for each player context object
-    this.activeNbOfPlayers = 0; // Number of active players
-    this.maxPlayerNb = pMaxPlayerNb; // PlayerNumber (act as player ID)
-    this.bigGridsToDisplay = pBigGridsToDisplay;
-    //this.localPlayers    = 2;                        // Number of local players with a wide grid
-    // Create a TetriminoQueue & event bus
-    this.tetriminoQueue = new TetriminoQueue(
-      cQueueBatchSize,
-      pMaxPlayerNb
-    );
+    /// Control parameters 
+    this.bigGridsToDisplay = pBigGridsToDisplay;  // Number of main players screens to display (1 or 2)
+    this.maxPlayerNb = pMaxPlayerNb;              // PlayerN  umber (act as player ID)
+    this.activeNbOfPlayers = 0;                   // Number of active players
+
+    /// Game metrics
+    this.totalScore = 0;                          // keep  total score memory to identify change & need to reorder ranking
+
+    /// Game main data
+    this.playerContexts = [];                     // Store reference for each player context object
+
+    /// Create event handlers shared between players
+    this.tetriminoQueue = new TetriminoQueue(cQueueBatchSize, pMaxPlayerNb);
     this.eventBus = new EventBus();
-    this.totalScore = 0;                // keep  total score memory to identify change & need to reorder ranking
+
+    /// setup event handler
+    this.eventBus.subscribe(cEventSwapGrid, this.eventSwapGrid.bind(this));
+
   }
 
-  //Add a player
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  // Event management functions
+  // > eventSwapGrid(pTargetPlayerID, pEmittingPLayerID) 
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+
+
+  /// Swap Emitting & Target player grids
+  eventSwapGrid(pTargetPlayerID, pEmittingPlayerID) {
+    // Find each players context 
+    const targetPlayer = this.playerContexts.find((player) => player.playerID === pTargetPlayerID );
+    const emittingPlayer = this.playerContexts.find((player) => player.playerID === pEmittingPlayerID );
+  
+    if (targetPlayer && emittingPlayer) {
+      // Swap the grid references of both players & bot that hald a copy of the handler
+      const tempGrid = targetPlayer.grid;
+      targetPlayer.grid = emittingPlayer.grid;
+      targetPlayer.bot.grid = emittingPlayer.grid;
+      emittingPlayer.grid = tempGrid;
+      emittingPlayer.bot.grid = tempGrid;
+    } else if (cLogError == true ) {
+        console.log(cLogErrorText + cLogSeparator + cEventSwapGrid + cLogSeparator + pEmittingPlayerID + cLogSeparator + "Cannot swap grid. No grid found for" + pTargetPlayerID);
+    }
+  }
+
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  // Players management 
+  // > addPlayer(pPlayerID, pPlayerType, pStartLevel, pCellSize, pInputSettings)
+  // > removePlayer(pPlayerID)
+  // > orderPlayersByScore()
+  // > getNextPlayerIDByScore(pActivePlayerID)
+  // > getPreviousPlayerIDByScore(pActivePlayerID)
+  // > getPlayerIDByScoreGivenAGap(pActivePlayerID,pGap)
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+
+  /// Add a player
   addPlayer(pPlayerID, pPlayerType, pStartLevel, pCellSize, pInputSettings) {
     const playerContext = new Player(
       pPlayerID,
@@ -34,7 +74,7 @@ class Game {
     this.activeNbOfPlayers++;
   }
 
-  //Remove a player
+  /// Remove a player
   removePlayer(pPlayerID) {
     // Find the index of the player with the specified ID
     const playerIndex = this.playerContexts.findIndex(
@@ -49,9 +89,17 @@ class Game {
     }
   }
 
-  
-
-  
+  // Sort Players in playerContexts[] from highest to lowest score
+  // This enable to identify players before and after active player for sending attacks
+  orderPlayersByScore() {
+    // .sort()takes a comparison function as an argument.
+    // The comparison function compares the playerScore of two players 
+    // and returns the difference enabling to sort the array in descending order 
+    this.playerContexts.sort((playerA, playerB) => {
+      return playerB.playerScore - playerA.playerScore;
+    });
+  }
+    
   // Send the playerID of the player just before in term of scoring
   // The number of positions before or after (gap) is given as parameter
   // return -1 if no ative player is found
@@ -74,7 +122,10 @@ class Game {
     return previousPlayerID;
   }
 
-
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  // Drawing management 
+  // >  drawGameFrame() 
+  // ////////////////////////////////////////////////////////////////////////////////////////////
 
   drawGameFrame() {
     
@@ -157,20 +208,6 @@ class Game {
       this.orderPlayersByScore();
       this.totalScore = newTotalScores;
     }
-
   }
-
-  // Sort Players in playerContexts[] from highest to lowest score
-  // This enable to identify players before and after active player for sending attacks
-  orderPlayersByScore() {
-    // .sort()takes a comparison function as an argument.
-    // The comparison function compares the playerScore of two players 
-    // and returns the difference enabling to sort the array in descending order 
-    this.playerContexts.sort((playerA, playerB) => {
-      return playerB.playerScore - playerA.playerScore;
-    });
-  }
-
-
 }
   

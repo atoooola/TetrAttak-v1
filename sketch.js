@@ -82,6 +82,7 @@
 // > (done) bonus mode > display the queue of attack on the left of the grid
 // > (done) bones mode > after n seconds the next available attack becomes active and is removed from the queue
 // >        bonus mode > when doing 2+ cEventLinesCleared, the next attack is neutralized
+// >        bonus mode > when looking at previous & next players do not consider player whose game is over 
 // > (done) bonus mode > A (Add Line) : Empile une ligne en bas du terrain du joueur ciblé. Cette ligne comporte deux trous (ou plus) placés aléatoirement.
 // > (done) bonus mode > B (Special Blocks Clear) : Transforme les blocs spéciaux sur le terrain de la cible en blocs normaux. N'affecte pas les blocs de l'inventaire.
 // > (done) bonus mode > C (Clear Line) : Supprime la ligne la plus basse du terrain de la cible.
@@ -145,7 +146,7 @@ const cMaxPlayersNb               = 2;            // 3 player max
 // Display control - Global
 const cWidth                      = 800;
 const cHeight                     = 550;
-const cBigGridsToDisplay          = 2;            // Number of large grids displayed on the screen
+const cMainGridsToDisplay         = 2;            // Number of large grids displayed on the screen
 const cGameMenuScreen             = "GameMenuScreen";
 const cGameBoardScreen            = "GameBoardScreen";
 let   gActiveScreen               = cGameMenuScreen;
@@ -211,7 +212,7 @@ const cNetworkPlayer              = "network";
 const cQueueIDPlayers = Array.from({ length: 8 }, (_, i) => i); //Setup Players IDs with numbers from 1 to 8
 
 // Bot config
-const cRandomSelectOneOfBestMove= false;        // when several move have the same score, randomly select one
+const cRandomSelectOneOfBestMove= false;          // when several move have the same score, randomly select one
 
 
 // holds player data and provides functions to update the score
@@ -271,11 +272,7 @@ const cP2iInputSettings = {
 // Global variables
 // ///////////////////////////////////////////////////////////////////
 
-// Player accounts
 let gGame                       = [];           // Store all the game
-//let gPlayerContexts             = [];           // Store reference for each player context objetc
-//let gActiveNbOfPlayers          = cDefaultPlayersNb;        // Nb of active players
-//let gLocalPlayers               = 2;            // #Local players with wide grid
 
 // ///////////////////////////////////////////////////////////////////
 // Game management
@@ -349,7 +346,7 @@ function drawMenuScreen() {
     mouseY <= (height / 4 * 3) + cTextSize * 3
   ) {
     // Create a game & switch to game mode
-    game = new Game(cMaxPlayersNb, cBigGridsToDisplay);
+    game = new Game(cMaxPlayersNb, cMainGridsToDisplay);
     gGame.push(game);
 
     gActiveScreen = cGameBoardScreen;
