@@ -186,7 +186,7 @@ class Tetrimino {
         // no valid position on the next line
         // Add to shape to the grid then generate a new tetrimino on the top
         pGrid.addTetriminoToGrid(this);
-        this.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
+        this.spawnNewTetrimino(pGrid, this.tetriminoQueue.getNext(this.playerID));
         this.eventBus.emit(cEventTetriminoAdded, this.playerID); // Emit event for updating score       
         this.isEndGameTetriminoPosition(pGrid); // check end of game situation where new tetrimino is invalid
       }
