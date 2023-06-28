@@ -156,7 +156,7 @@ class Player {
 
     if (this.holdedTetrimino === null) {
       // If there is no held Tetrimino, put a copy of the current Tetrimino in hold
-      this.holdedTetrimino = this.tetrimino.clone();;
+      this.holdedTetrimino = this.tetrimino.clone(this.grid);;
       this.tetrimino.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
     } else {
       // If there is already an held Tetrimino, swap it with the current Tetrimino

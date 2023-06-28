@@ -93,7 +93,7 @@ class Tetrimino {
     pSimulationMode = false,      // Optional simulation mode for Not desabling events
   ) {
     // Other object handlers  
-    this.grid = pGrid;
+    // this.grid = pGrid;
     this.tetriminoQueue = pTetriminoQueue;
     this.eventBus = pEventBus;
 
@@ -117,24 +117,24 @@ class Tetrimino {
     this.shapesTypes = Tetrimino.shapesTypes; // for reverse compatibility
     
     // sprawn an active tetrimino
-    this.spawnNewTetrimino(pShapeID);
+    this.spawnNewTetrimino(pGrid, pShapeID);
   }
 
   // Add the Tetrimino with ID provided as parameter
   // sets the initial position at the top center of the grid,
   // and initializes the speed and elapsedTime properties.
-  spawnNewTetrimino(pShapeID) {
+  spawnNewTetrimino(pGrid, pShapeID) {
     this.shapeID = pShapeID;
     this.shapeObject = this.shapesTypes[pShapeID];
-    this.position = createVector(floor(this.grid.columnsNb / 2) - 1, 0);
+    this.position = createVector(floor(pGrid.columnsNb / 2) - 1, 0);
     this.timeCounter = 0;
     //this.canHoldTetrimino = true; // Enable tetrimino holdind at each new shape
   }
 
   // Check if tetrimino is in end-game situation
-  isEndGameTetriminoPosition() {
+  isEndGameTetriminoPosition(pGrid) {
     // check end of game situation where new tetrimino is invalid and we not in simulation mode
-    if ( !this.grid.isValidPosition(this.shapeObject,this.position) && this.simulationMode==false )
+    if ( !pGrid.isValidPosition( this.shapeObject,this.position) && this.simulationMode==false )
      { this.eventBus.emit(cEventGameOver, this.playerID);
        return true;
      } else { return false }
@@ -142,9 +142,9 @@ class Tetrimino {
 
   // Clone a tetrimino and its shapes
   // Shapes remains a shared reference
-  clone() {
+  clone(pGrid) {
     const clone = new Tetrimino(
-      this.grid,
+      pGrid,
       this.tetriminoQueue,
       this.eventBus,
       this.playerID,
@@ -167,7 +167,7 @@ class Tetrimino {
 
   // Update active tetrimino position every pFrameBetweenUpdate frames
   // pSkipTimeCounterControl boolean enable to by-pass wait cycle for simulation purpose
-  updatePosition(pFrameBetweenUpdate, pSkipTimeCounterControl = false) {
+  updatePosition(pGrid, pFrameBetweenUpdate, pSkipTimeCounterControl = false) {
     
     // Update wait cycle counter
     if ( !pSkipTimeCounterControl ) { this.timeCounter += this.speed; }
@@ -175,7 +175,7 @@ class Tetrimino {
     // If the time/frame interval have been passed then move the shape one line down
     if (this.timeCounter >= pFrameBetweenUpdate || pSkipTimeCounterControl == true ) {
       if (
-        this.grid.isValidPosition(
+        pGrid.isValidPosition(
           this.shapeObject,
           createVector(this.position.x, this.position.y + 1)
         )
@@ -185,10 +185,10 @@ class Tetrimino {
       } else {
         // no valid position on the next line
         // Add to shape to the grid then generate a new tetrimino on the top
-        this.grid.addTetriminoToGrid(this);
+        pGrid.addTetriminoToGrid(this);
         this.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
         this.eventBus.emit(cEventTetriminoAdded, this.playerID); // Emit event for updating score       
-        this.isEndGameTetriminoPosition(); // check end of game situation where new tetrimino is invalid
+        this.isEndGameTetriminoPosition(pGrid); // check end of game situation where new tetrimino is invalid
       }
       if ( !pSkipTimeCounterControl ) { this.timeCounter = 0; }
     }
@@ -196,29 +196,29 @@ class Tetrimino {
 
   // move the Tetrimino down as long as it has a valid position.
   // When it reaches an invalid position, the Tetrimino will be added to the grid, and the reset() method will be called to spawn a new Tetrimino.
-  drop() {
+  drop(pGrid) {
     while (
-      this.grid.isValidPosition(this.shapeObject, {
+      pGrid.isValidPosition(this.shapeObject, {
         x: this.position.x,
         y: this.position.y + 1,
       })
     ) {
       this.position.y++;
     }
-    this.grid.addTetriminoToGrid(this);
-    this.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
+    pGrid.addTetriminoToGrid(this);
+    this.spawnNewTetrimino(pGrid, this.tetriminoQueue.getNext(this.playerID));
     if (this.simulationMode==false) { 
       // if not in simulation mode generate event for player metrics update and sending attack events
       this.eventBus.emit(cEventTetriminoAdded, this.playerID); // Emit event for updating score       
-      this.isEndGameTetriminoPosition(); // check end of game situation where new tetrimino is invalid
+      this.isEndGameTetriminoPosition(pGrid); // check end of game situation where new tetrimino is invalid
     }
   }
 
   // Move horizontaly from pXVector (typically -1 or +1)
   // return "false" if the move cannot be executed
-  moveHorizontally(pXVector) {
+  moveHorizontally(pGrid, pXVector) {
     let newPosition = createVector(this.position.x + pXVector, this.position.y);
-    if (this.grid.isValidPosition(this.shapeObject, newPosition)) {
+    if (pGrid.isValidPosition(this.shapeObject, newPosition)) {
       this.position = newPosition;
       return true;
     } else { return false; }
@@ -226,12 +226,12 @@ class Tetrimino {
 
   // Rotate a tetrimino pRotationsNb times
   // return "false" if the rotation 
-   rotate(pRotationsNb = 1) {
+   rotate(pGrid, pRotationsNb = 1) {
     for (let i = 0; i < pRotationsNb; i++) {
       //let newShapeObject = this.shapeObject;
       let newShapeObject = Object.assign({}, this.shapeObject); // Create a copy of the shapeObject
       newShapeObject.shape = this.transpose(this.shapeObject.shape, true);
-      if (this.grid.isValidPosition(newShapeObject, this.position)) {
+      if (pGrid.isValidPosition(newShapeObject, this.position)) {
         this.shapeObject = newShapeObject;
       } else {
         return false;
@@ -286,13 +286,13 @@ class Tetrimino {
   }
 
   // Display the shadow of the current tetrimino where it will  fall if dropped
-  displayShadow( pXOffset, pYOffset, pCellSize, pColor) {
+  displayShadow( pGrid, pXOffset, pYOffset, pColor) {
    
     // clone this.position object 
     // The cloned object is then assigned to the variable shadowPositionCopy.
     let shadowPositionCopy = Object.assign({}, this.position);
 
-    while ( this.grid.isValidPosition(this.shapeObject, {
+    while ( pGrid.isValidPosition(this.shapeObject, {
         x: shadowPositionCopy.x,
         y: shadowPositionCopy.y + 1,
       })
@@ -300,6 +300,6 @@ class Tetrimino {
       shadowPositionCopy.y++;
     }
 
-    this.display(pXOffset, pYOffset, pCellSize, pColor, shadowPositionCopy)
+    this.display(pXOffset, pYOffset, pGrid.cellSize, pColor, shadowPositionCopy)
   }
 }

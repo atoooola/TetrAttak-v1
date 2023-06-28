@@ -61,10 +61,10 @@ class Grid {
   }
 
   // Check if the tetrimino can move to the given position
-  isValidPosition(pTetrimino, pNewPosition) {
-    for (let row = 0; row < pTetrimino.shape.length; row++) {
-      for (let col = 0; col < pTetrimino.shape[row].length; col++) {
-        if (pTetrimino.shape[row][col] !== 0) {
+  isValidPosition(pTetriminoShape, pNewPosition) {
+    for (let row = 0; row < pTetriminoShape.shape.length; row++) {
+      for (let col = 0; col < pTetriminoShape.shape[row].length; col++) {
+        if (pTetriminoShape.shape[row][col] !== 0) {
           // calculate new position for each non empty tetromino unit
           let newRow = row + pNewPosition.y;
           let newCol = col + pNewPosition.x;

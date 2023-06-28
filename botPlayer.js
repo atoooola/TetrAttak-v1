@@ -5,6 +5,7 @@ const cTopGrid  = 0.33;                  // Top of grid = 25% of the top rows. F
 class BotPlayer {
   constructor(pGrid, pCurrentTetrimino ) {
     this.grid = pGrid;
+    //this.clonedGrid;
     this.currentTetrimino = pCurrentTetrimino;
     this.onGoingMove = false; // By default no move have started
     this.onGoingMoveVector = { rotation:0, col:0, moveScore:0 }; // Move vector
@@ -43,8 +44,8 @@ class BotPlayer {
     for (let rotation = 0; rotation < 4; rotation++) {
       for (let col = 0; col < this.grid.columnsNb; col++) {
         let move = { rotation, col, moveScore };
-        if (this.isValidMove(move)) {
-          moveScore = this.evaluateMove(move);
+        if (this.isValidMove(this.grid, move)) {
+          moveScore = this.evaluateMove(this.grid, move);
           moves.push(move);
         }
       }
@@ -100,7 +101,7 @@ getBestMove(pMoves) {
 
     // Execute the first rotation step if any rotation needed
     if (rotation > 0) {
-      if (tetrimino.rotate(1)) {
+      if (tetrimino.rotate(this.grid, 1)) {
         pMoveVector.rotation--;
       } else {
         // the previous rotation cannot be executed. stop rotating anymore
@@ -114,7 +115,7 @@ getBestMove(pMoves) {
       // if the tetrimino need to move horizontally
       // shift right or left from one unit max
       let step = horizontalMove / Math.abs(horizontalMove);
-      if (tetrimino.moveHorizontally(step) == false) {
+      if (tetrimino.moveHorizontally(this.grid, step) == false) {
         // if the steptetrimino cannot be shift, stop shifting
         pMoveVector.col = 0;
         moveExecutionError = true;
@@ -138,13 +139,13 @@ getBestMove(pMoves) {
   }
 
   // Simulate the move and check if it's valid on the current grid
-  isValidMove(move) {
+  isValidMove(pGrid, move) {
     const { rotation, col, score } = move;
-    const clonedTetrimino = this.currentTetrimino.clone();
+    const clonedTetrimino = this.currentTetrimino.clone(pGrid);
     clonedTetrimino.simulationMode = true;      // block event generation (score, attack...)
 
-    if (clonedTetrimino.rotate(rotation)) {
-      if (clonedTetrimino.moveHorizontally(col-clonedTetrimino.position.x)) {
+    if (clonedTetrimino.rotate(pGrid, rotation)) {
+      if (clonedTetrimino.moveHorizontally(pGrid, col-clonedTetrimino.position.x)) {
         return true;
       }
     }
@@ -152,22 +153,22 @@ getBestMove(pMoves) {
   }
 
   // Evaluate a move by assigning a score
-  evaluateMove(pMove) {
+  evaluateMove(pGrid, pMove) {
 
     // Simulate the move on a copy of the grid and calculate a score based on various factors
     const { rotation, col, score } = pMove;
-    const clonedGrid = this.grid.clone();
+    const clonedGrid = pGrid.clone(pGrid);
     clonedGrid.simulationMode = true;           // block event generation (score, attack...)
     clonedGrid.removeCompletedLines();          // remove pending completed lines from previous move (wait time for display highlight)
 
     // Drop tetrino to the end position to be eble to evaluate the position
-    const clonedTetrimino = this.currentTetrimino.clone();
+    const clonedTetrimino = this.currentTetrimino.clone(clonedGrid);
     clonedTetrimino.simulationMode = true;      // block event generation (score, attack...)
     clonedTetrimino.grid = clonedGrid;
-    clonedTetrimino.rotate(rotation);
+    clonedTetrimino.rotate(clonedGrid, rotation);
     // MoveHorizontally works with a vector application on current pos
-    clonedTetrimino.moveHorizontally(col - clonedTetrimino.position.x);
-    clonedTetrimino.drop();                      // Drop tetrimino to evaluate impact on this position
+    clonedTetrimino.moveHorizontally(clonedGrid, col - clonedTetrimino.position.x);
+    clonedTetrimino.drop(clonedGrid);                      // Drop tetrimino to evaluate impact on this position
 
     // scoring factor 1 : number of completed lines, 4 best and 0 worse
     const completedLines = clonedGrid.removeCompletedLines();

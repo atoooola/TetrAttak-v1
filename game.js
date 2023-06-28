@@ -42,10 +42,10 @@ class Game {
       const tempGrid = targetPlayer.grid;
       targetPlayer.grid = emittingPlayer.grid;
       targetPlayer.bot.grid = emittingPlayer.grid;
-      targetPlayer.tetrimino.grid = emittingPlayer.grid;
+      ///targetPlayer.tetrimino.grid = emittingPlayer.grid;
       emittingPlayer.grid = tempGrid;
       emittingPlayer.bot.grid = tempGrid;
-      emittingPlayer.tetrimino.grid = tempGrid;
+      ///emittingPlayer.tetrimino.grid = tempGrid;
     } else if (cLogError == true ) {
         console.log(cLogErrorText + cLogSeparator + cEventSwapGrid + cLogSeparator + pEmittingPlayerID + cLogSeparator + "Cannot swap grid. No grid found for" + pTargetPlayerID);
     }
@@ -148,7 +148,7 @@ class Game {
 
       // Update player position
       if (!cPlayerContext.gameOver) {
-        cPlayerContext.tetrimino.updatePosition(cFrameRate);
+        cPlayerContext.tetrimino.updatePosition(cPlayerContext.grid, cFrameRate);
       }
 
       // Calculate Attack column width
@@ -171,7 +171,7 @@ class Game {
       // Refresh grid
       cPlayerContext.grid.removeCompletedLinesAndDisplayBlink();
       cPlayerContext.grid.displayGrid(xOffset, yOffset, cPlayerContext.cellSize);
-      cPlayerContext.tetrimino.displayShadow( xOffset, yOffset, cPlayerContext.cellSize, cTetriminoShadowColor);
+      cPlayerContext.tetrimino.displayShadow( cPlayerContext.grid, xOffset, yOffset, cTetriminoShadowColor);
       // display tetrimino after its shadow to be on front layer
       cPlayerContext.tetrimino.display(xOffset, yOffset, cPlayerContext.cellSize, cTetriminoDefaultColor);  
 

@@ -1,4 +1,4 @@
-// Current cEventSwapGrid generated at player level when "S" bonus is used
+// Following grid reference removal from tetrimino class, bug when a piece reach the bottom of available space on grid
 // Capture event at Game level to swap two players grids
 // Add documentation module JSDoc ?
 
@@ -15,6 +15,7 @@
 // > (done) Core > Describes tetrimino not only as a shape but as objectwith color & dureté/weight attribute to tetrimino
 // > (done) Core > Describes grill cells not only as a shape but as objectwith color & dureté/weight attribute to tetrimino
 // > (done) Core > Split bonus in a specific Class
+// > (done) Core > Remove grid reference from tetrimino object
 // > (done) Rendering > Line(s) cleared blink a few moment on the screen before being removed
 // >        Rendering > Add color to tetromino for each shape falling & in next preview
 // >        Rendering > Adapt grid size to screen size with minimum size 
@@ -447,7 +448,7 @@ function keyPressed() {
           playerContext.sendAttack(cPreviousPlayerID, playerContext.playerID);
         } else if (keyCode === playerContext.inputSettings.drop) {
           // managed drop as keypressed to avoid fast auto-repeat
-          playerContext.tetrimino.drop();
+          playerContext.tetrimino.drop(playerContext.grid);
         }  
       }
     }
@@ -480,9 +481,9 @@ function handleInput(pPlayerContext) {
       pPlayerContext.keyMoveDelay = 0;      // init keyboatd wait cycle
 
       if (keyIsDown(pPlayerContext.inputSettings.left)) {
-        pPlayerContext.tetrimino.moveHorizontally(-1);
+        pPlayerContext.tetrimino.moveHorizontally(pPlayerContext.grid,-1);
       } else if (keyIsDown(pPlayerContext.inputSettings.right)) {
-        pPlayerContext.tetrimino.moveHorizontally(1);
+        pPlayerContext.tetrimino.moveHorizontally(pPlayerContext.grid, 1);
       } else if (keyIsDown(pPlayerContext.inputSettings.rotateRight)) {
         pPlayerContext.tetrimino.rotate(1);
       } else if (keyIsDown(pPlayerContext.inputSettings.rotateLeft)) {
