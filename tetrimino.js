@@ -4,8 +4,8 @@ class Tetrimino {
     I: {
       shapeID: "I",
       shape: [[1, 1, 1, 1]],
-      color: cMediumGrey, 
-      hardness: 1,
+      color: cColorMediumGrey, 
+      weight: 1,
       probability: 1,
     },
     O: {
@@ -14,8 +14,8 @@ class Tetrimino {
         [1, 1],
         [1, 1],
       ],
-      color: cMediumGrey, 
-      hardness: 1,
+      color: cColorMediumGrey, 
+      weight: 1,
       probability: 1,
     },
     T: {
@@ -25,7 +25,7 @@ class Tetrimino {
         [1, 1, 1],
       ],
       color: [128, 0, 128], // Purple
-      hardness: 1,
+      weight: 1,
       probability: 1,
     },
     S: {
@@ -35,7 +35,7 @@ class Tetrimino {
         [1, 1, 0],
       ],
       color: [0, 255, 0], // Green
-      hardness: 1,
+      weight: 1,
       probability: 1,
     },
     Z: {
@@ -45,7 +45,7 @@ class Tetrimino {
         [0, 1, 1],
       ],
       color: [255, 0, 0], // Red
-      hardness: 1,
+      weight: 1,
       probability: 1,
     },     
     J: {
@@ -55,7 +55,7 @@ class Tetrimino {
         [1, 1, 1],
       ],
       color: [0, 0, 255], // Blue
-      hardness: 1,
+      weight: 1,
       probability: 1,
     },
     L: {
@@ -65,7 +65,7 @@ class Tetrimino {
         [1, 1, 1],
       ],
       color: [255, 165, 0], // Orange
-      hardness: 1,
+      weight: 1,
       probability: 1,
     },
     '+': {
@@ -75,8 +75,8 @@ class Tetrimino {
         [1, 1, 1],
         [0, 1, 0],
       ],
-      color: cMediumGrey, 
-      hardness: 1,
+      color: cColorMediumGrey, 
+      weight: 2,
       probability: 0,
     },
   };

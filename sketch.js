@@ -1,6 +1,6 @@
-// Following grid reference removal from tetrimino class, bug when a piece reach the bottom of available space on grid
-// Capture event at Game level to swap two players grids
 // Add documentation module JSDoc ?
+// Add "+" attack
+
 
 // Feature List
 // > (done) gameplay > same shape order for all players
@@ -11,6 +11,7 @@
 // > (done) gameplay > Display next three shapes
 // > (done) gameplay > Change levels and speed of fall
 // >        gameplay > when a line is added with add(), add two holes instead of just one
+// >        gameplay > when a line is completed only remove a cell if the weight is one and only make the above columns fall-down above remove cells
 // >        Core > Event Handler, check player applicability at event handler level rather than in the functions called
 // > (done) Core > Describes tetrimino not only as a shape but as objectwith color & dureté/weight attribute to tetrimino
 // > (done) Core > Describes grill cells not only as a shape but as objectwith color & dureté/weight attribute to tetrimino
@@ -163,6 +164,7 @@ const cGameOverTextSize           = 28;           // Y offset for playes grid
 const cNextTetriminoGridXOffset   = 15;           // 15 pixels between grid and next tetriminos
 const cAttackColumnCellSizeFactor = 1.5;          // Attack queue display is 1.5 a cell size
 const cNextTetriminoZoomFactor    = 0.75; 
+const cWeightDarkeningFactor      = 0.6;          // Darken tetrimino in the grid by 40% for each weight unit above 1
 const cNextTetriminoHeight        = cCellSize * 2.5 * cNextTetriminoZoomFactor; // Plan two rows per tetrimino
 const cHoldTetriminoHeight        = cCellSize * 4.0 * cNextTetriminoZoomFactor; // Up to fout rows for the bat when rotated vertically
 
@@ -185,7 +187,8 @@ const cColorPurple                = [128, 0, 128];// Purple
 const cColorGreen                 = [0, 255, 0];  // Green
 const cColorBlue                  = [0, 0, 255];  // Blue
 const cColorOrange                = [255, 165, 0];// Orange
-const cMediumGrey                 = [128,128,128];// Medium Grey color
+const cColorMediumGrey            = [128,128,128];// Medium Grey color
+const cColorHighLightedCell       = [240,160,160]; // Color for highlighing cells of completed line before they deaseper
 const cColorDarkGrey              = 80;           // dark grey color for the tetrimino placed in the grid
 const cGreyBackground             = 200;
 
@@ -195,7 +198,7 @@ const cTetriminoDefaultColor      = cColorRed;    // default red for falling te
 const cTetriminoShadowColor       = [250,200,200];// default light red color for falling te
 const cBonusQueueColor            = [200,200,200];//  
 const cAttackQueueColor           = [200,200,200];//  
-const cHighLightedCell            = 20;           // Cells to be highlightd before removed
+const cHighLightedCell            = "H";          // Cells to be highlightd before removed
 const cEmptyPos                   = 0;            // cell grid not filled with  a tetrimino
 const cStandardFilledCell         = "F";          // medium grey
 const cInfiniteTTL                = -1;           // infinite tiem to live
@@ -485,9 +488,9 @@ function handleInput(pPlayerContext) {
       } else if (keyIsDown(pPlayerContext.inputSettings.right)) {
         pPlayerContext.tetrimino.moveHorizontally(pPlayerContext.grid, 1);
       } else if (keyIsDown(pPlayerContext.inputSettings.rotateRight)) {
-        pPlayerContext.tetrimino.rotate(1);
+        pPlayerContext.tetrimino.rotate(pPlayerContext.grid, 1);
       } else if (keyIsDown(pPlayerContext.inputSettings.rotateLeft)) {
-        pPlayerContext.tetrimino.rotate(3);
+        pPlayerContext.tetrimino.rotate(pPlayerContext.grid,3);
       } else if (keyIsDown(pPlayerContext.inputSettings.accelerate)) {
         pPlayerContext.tetrimino.speed = Math.max(
           cAccelerateDefaultSpeed,

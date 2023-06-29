@@ -119,10 +119,11 @@ class Grid {
   // clone()
 
   // setup a cell at pRowand pCol position to pValue
-  // with all other attributes weight, effect and timeToLive to standard values
-  setupStandardCell(pRow, pCol, pValue ){
+  // weight will be cDefaultCellWeight if not set
+  // with all other attributes effect and timeToLive to standard values
+  setupStandardCell(pRow, pCol, pValue, pWeight = cDefaultCellWeight ){
     this.cells[pRow][pCol] = {
-      weight: cDefaultCellWeight,
+      weight: pWeight,
       content: pValue,
       effect: cDefaultCellEffect,
       timeToLive: cDefaultCellTimeToLive
@@ -217,7 +218,7 @@ class Grid {
         if (pTetrimino.shapeObject.shape[row][col] !== 0) {
           const newRow = row + pTetrimino.position.y;
           const newCol = col + pTetrimino.position.x;
-          this.setupStandardCell(newRow, newCol, cStandardFilledCell);
+          this.setupStandardCell(newRow, newCol, cStandardFilledCell, pTetrimino.shapeObject.weight);
         }
       }
     }
@@ -441,16 +442,26 @@ class Grid {
         let x = col * this.cellSize + pxOffset;
         let y = row * this.cellSize + pyOffset;
 
-        // Draw the cell if it's not empty
-        if (this.cells[row][col].content == cEmptyPos) {
-          //fill(this.cells[row][col]);
-          fill(cWhiteColor);
-        } else if (this.cells[row][col].content == cHighLightedCell) {
-          // Cell to highlight
-          fill(50);
-        } else if (this.cells[row][col].content == cStandardFilledCell) {
-          fill(cMediumGrey); // Fill the empty cells with white
-        }
+        // Get the cell's weight
+        let cellWeight = this.cells[row][col].weight;
+
+        // Define the color based on the cell's content and weight
+        // for each weight above 1, the cell color will be 20% darker
+        let cellColor;
+        if (this.cells[row][col].content === cEmptyPos) {
+          cellColor = cWhiteColor;
+        } else if (this.cells[row][col].content === cHighLightedCell) {
+          cellColor = cColorHighLightedCell;
+//      } else if (this.cells[row][col].content === cStandardFilledCell) {
+        } else { 
+          // otherwize : cStandardFilledCell or bonusTypes         
+          // darken by cWeightDarkeningFactor% the cell each time the weight increase by one (above 1)
+          const colorMultiplier = Math.pow(cWeightDarkeningFactor, cellWeight - 1);
+          cellColor = cColorMediumGrey.map((value) => value * colorMultiplier);
+        } 
+
+        // Draw the cell with the defined color
+        fill(cellColor);
         rect(x, y, this.cellSize, this.cellSize);
       }
     }

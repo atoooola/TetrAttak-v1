@@ -157,14 +157,14 @@ class Player {
     if (this.holdedTetrimino === null) {
       // If there is no held Tetrimino, put a copy of the current Tetrimino in hold
       this.holdedTetrimino = this.tetrimino.clone(this.grid);;
-      this.tetrimino.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
+      this.tetrimino.spawnNewTetrimino(this.grid, this.tetriminoQueue.getNext(this.playerID));
     } else {
       // If there is already an held Tetrimino, swap it with the current Tetrimino
-      const tempShape = this.tetrimino.shape;
+      const tempShape = this.tetrimino.shapeObject;
       const tempShapeID = this.tetrimino.shapeID;
       this.tetrimino.shapeID = this.holdedTetrimino.shapeID;
-      this.tetrimino.shape = this.holdedTetrimino.shape;
-      this.holdedTetrimino.shape = tempShape;
+      this.tetrimino.shapeObject = this.holdedTetrimino.shapeObject;
+      this.holdedTetrimino.shapeObject = tempShape;
       this.holdedTetrimino.shapeID = tempShapeID;
     }
     // Reset the time counter and prevent holding again until the current Tetrimino is placed
