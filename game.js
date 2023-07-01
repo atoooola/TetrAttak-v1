@@ -22,6 +22,7 @@ class Game {
 
     /// setup event handler
     this.eventBus.subscribe(cEventSwapGrid, this.eventSwapGrid.bind(this));
+    this.eventBus.subscribe(cEventSendPlusTetrimino, this.eventSendPlusTetrimino.bind(this));
 
   }
 
@@ -50,6 +51,28 @@ class Game {
         console.log(cLogErrorText + cLogSeparator + cEventSwapGrid + cLogSeparator + pEmittingPlayerID + cLogSeparator + "Cannot swap grid. No grid found for" + pTargetPlayerID);
     }
   }
+
+    /// Send + tetrimino in the hold queue
+    eventSendPlusTetrimino(pTargetPlayerID, pEmittingPlayerID) {
+      // Find each players context 
+      const targetPlayer = this.playerContexts.find((player) => player.playerID === pTargetPlayerID );
+      const emittingPlayer = this.playerContexts.find((player) => player.playerID === pEmittingPlayerID );
+    
+      if (targetPlayer && emittingPlayer) {
+        targetPlayer.holdedTetrimino = new Tetrimino(targetPlayer.grid, this.tetriminoQueue, this.eventBus, pTargetPlayerID, cPlusTetrimino, targetPlayer.gamelevel, cTetriminoDefaultColor); 
+
+      //   // Swap the grid references of both players & bot that hald a copy of the handler
+      //   const tempGrid = targetPlayer.grid;
+      //   targetPlayer.grid = emittingPlayer.grid;
+      //   targetPlayer.bot.grid = emittingPlayer.grid;
+      //   ///targetPlayer.tetrimino.grid = emittingPlayer.grid;
+      //   emittingPlayer.grid = tempGrid;
+      //   emittingPlayer.bot.grid = tempGrid;
+      //   ///emittingPlayer.tetrimino.grid = tempGrid;
+      // } else if (cLogError == true ) {
+      //     console.log(cLogErrorText + cLogSeparator + cEventSwapGrid + cLogSeparator + pEmittingPlayerID + cLogSeparator + "Cannot swap grid. No grid found for" + pTargetPlayerID);
+      }
+    }
 
   // ////////////////////////////////////////////////////////////////////////////////////////////
   // Players management 
