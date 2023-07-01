@@ -1,6 +1,7 @@
 // Add documentation module JSDoc ?
 // Add "+" attack
 // display color of tetrimino should take account of density/weight
+// when displaying next tetrimino, consider the height of tetriminos
 
 // remove grid parameter from tetrimo creation. Need to pass grid width & heigth ?
 
@@ -122,9 +123,10 @@
 // Debug & log
 const cInputEventsDebug         = false;        // Debug Keyboard detection
 const cScoringDebug             = false;        // DebudFlag
-const cDebugSamePiece           = true;         // only use one piece (no random)
-const cDebugPieceID             = "I";          // 
+const cDebugSamePiece           = false;         // only use one piece (no random)
+const cDebugPieceID             = "P";          // 
 const cDebugBotAttack           = true;         // activate keyboard to capture attack key
+const cDebugGridClass           = false;         // activate keyboard to capture attack key
 
 const cLogError                 = true;         // Log error message
 const cLogWarning               = true;         // Log warning message

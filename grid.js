@@ -138,8 +138,10 @@ class Grid {
       this.columnsNb,
       this.cellSize,
       this.playerID,
-      this.eventBus
+      this.eventBus,
+      this.bonusHandler
     ); 
+
     for (let row = 0; row < this.rowsNb; row++) {
       // copies  values of the cells array using the slice() method to creates a shallow copy of the array,.
       // This ensures that the clonedGrid has a separate copy of the cells array.
@@ -165,20 +167,54 @@ class Grid {
 
   // Remove a line by setting all its values to cEmptyPos
   // Then shift down all lines above
+  // removeLine(pRow) {
+  //   // Shift all lines above the given row down by one
+  //   for (let i = pRow - 1; i >= 0; i--) {
+  //     for (let col = 0; col < this.columnsNb; col++) {
+  //       // uses ... spread syntax to create a shallow copy of the cell object into a new object.
+  //       this.cells[i + 1][col] = { ...this.cells[i][col] };
+  //     }
+  //   }
+  //   // Create a new empty line
+  //   //this.cells[0] = new Array(this.columnsNb).fill({ weight: 1, content: cEmptyPos, effect: null, timeToLive: cInfiniteTTL });
+  //   this.cells[0] = new Array(this.columnsNb);
+  //   for (let col = 0; col < this.columnsNb; col++) { 
+  //     this.setupStandardCell(0, col, cEmptyPos); 
+  //   }
+  // }
+
   removeLine(pRow) {
-    // Shift all lines above the given row down by one
-    for (let i = pRow - 1; i >= 0; i--) {
+
+    if ( cDebugGridClass == true ) {this.dumpGrid(); }
+
+    for (let row = pRow; row > 0; row--) {
+
+      // for (let col = 0; col < this.columnsNb; col++) {
+      //   // Decrease the weight by one for the completed row  
+      //   this.cells[row][col].weight -= 1;
+      // }
+      if ( row == pRow ) {
+        this.cells[row].forEach((cell, col) => {
+          // Decrease the weight by one for the completed row
+          cell.weight -= 1;
+        });
+      }
+
       for (let col = 0; col < this.columnsNb; col++) {
-        // uses ... spread syntax to create a shallow copy of the cell object into a new object.
-        this.cells[i + 1][col] = { ...this.cells[i][col] };
+  
+        // Shift down the cell if its weight is equal to 1
+        if (this.cells[row][col].weight <= 0) {
+          for (let i = row; i > 0; i--) {
+            this.cells[i][col] = this.cells[i - 1][col];
+          }
+          // Create a new first cell
+          this.cells[0][col] = { weight: cDefaultCellWeight, content: cEmptyPos, effect: null, timeToLive: cInfiniteTTL };
+        }
       }
     }
-    // Create a new empty line
-    //this.cells[0] = new Array(this.columnsNb).fill({ weight: 1, content: cEmptyPos, effect: null, timeToLive: cInfiniteTTL });
-    this.cells[0] = new Array(this.columnsNb);
-    for (let col = 0; col < this.columnsNb; col++) { 
-      this.setupStandardCell(0, col, cEmptyPos); 
-    }
+    
+    if ( cDebugGridClass == true ) {this.dumpGrid(); }
+
   }
 
   // Remove a line & reset all cells attributes
@@ -424,6 +460,7 @@ class Grid {
 
   /// DISPLAY /////////////////////////////////////////////////////////////
   /// displayGrid(pxOffset, pyOffset, pCellsize)
+  /// dumpGrid()
 
   // Display the grid on the canvas
   displayGrid(pxOffset, pyOffset, pCellsize) {
@@ -480,4 +517,24 @@ class Grid {
       }
     }
   }
+
+  dumpGrid() {
+    this.cells.forEach((rowCells, rowIndex) => {
+      let rowString = '';
+      rowCells.forEach((cell, col) => {
+        if(col < this.columnsNb) {
+          let cellString = '';
+          if (cell.content in this.bonusHandler.bonusTypes) {
+            cellString = `${cell.content}`;
+          } else if (cell.content === cEmptyPos) {
+            cellString = ' ';
+          } else {
+            cellString = `${cell.weight}`;
+          }
+          rowString += `${cellString[0]}` + ' ';  // Gets only the first character of cell content
+        }
+      });
+      console.log(`Row ${(rowIndex+1).toString().padStart(2, '0')}: ${rowString}`); // Adds leading zero to single-digit row numbers
+    });
+  } 
 }

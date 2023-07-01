@@ -77,7 +77,7 @@ class Tetrimino {
       ],
       color: cColorMediumGrey, 
       weight: 2,
-      probability: 0,
+      probability: 5,
     },
   };
 
