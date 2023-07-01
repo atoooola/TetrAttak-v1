@@ -1,6 +1,8 @@
 // Add documentation module JSDoc ?
 // Add "+" attack
+// display color of tetrimino should take account of density/weight
 
+// remove grid parameter from tetrimo creation. Need to pass grid width & heigth ?
 
 // Feature List
 // > (done) gameplay > same shape order for all players
@@ -229,6 +231,7 @@ const cEventHoldTetrimino         = "cEventHoldTetrimino";
 const cEventBonusesWon            = "cEventBonusesWon";
 const cEventAttackReceived        = "cEventAttackReceived";
 const cEventSwapGrid              = "cEventSwapGrid";
+const cEventSendPlusTetrimino     = "cEventSendPlusTetrimino";
 
 // Attack target
 const cAttackOwn                  = "own";            // send effect to own player
@@ -242,7 +245,17 @@ const cBonusClearLine             = "C";              // clear bottom line
 const cBonusGravity               = "G";              // fill all holes with the block above
 const cBonusNuke                  = "N";              // Efface tous les blocs du terrain ciblé
 const cBonusSwap                  = "S";              // Swap game fields
-const cBonusPlus                  = "+";              // Swap Hold with plus tetrimino
+const cBonusPlus                  = "P";              // Swap Hold with plus tetrimino
+
+// Tetrimino ID
+const cPlusTetrimino              = "P";              //  
+const cLTetriminoID               = "L";              //  
+const cITetriminoID               = "I";              //  
+const cZTetriminoID               = "Z";              //  
+const cJTetriminoID               = "J";              //  
+const cOTetriminoID               = "O";              //  
+const cTTetriminoID               = "T";              //  
+const cSTetriminoID               = "S";              //  
 
 // Player 1 default keyboard setting
 const cP1InputSettings = {
@@ -440,6 +453,7 @@ function keyPressed() {
         if (keyCode === playerContext.inputSettings.attackOwn) {     
           // send to own
           playerContext.sendAttack(playerContext.playerID, playerContext.playerID );
+
         } else if (keyCode === playerContext.inputSettings.attackLeft) {
           // Send to previous player
           const cNextPlayerID = activeGame.getNextPlayerIDByScore(playerContext.playerID);
@@ -449,6 +463,7 @@ function keyPressed() {
           // Send to previous player
           const cPreviousPlayerID = activeGame.getPreviousPlayerIDByScore(playerContext.playerID);
           playerContext.sendAttack(cPreviousPlayerID, playerContext.playerID);
+
         } else if (keyCode === playerContext.inputSettings.drop) {
           // managed drop as keypressed to avoid fast auto-repeat
           playerContext.tetrimino.drop(playerContext.grid);

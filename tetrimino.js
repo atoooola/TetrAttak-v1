@@ -1,5 +1,5 @@
 class Tetrimino {
-  // Define the SshapesTypes so it can be accessed from other classes as Tetrimino.shapesTypes
+  // Define the ShapesTypes so it can be accessed from other classes as Tetrimino.shapesTypes
   static shapesTypes = {
     I: {
       shapeID: "I",
@@ -68,7 +68,7 @@ class Tetrimino {
       weight: 1,
       probability: 1,
     },
-    '+': {
+    'P': {
       shapeID: "+",
       shape: [
         [0, 1, 0],

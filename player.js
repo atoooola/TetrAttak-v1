@@ -107,6 +107,7 @@ class Player {
             emittingPLayerID: pEmittingPlayerID
           };
         });
+
       } else {
         // If only a single bonusID have been received, transform it into an array
         attacksToAdd = [{
@@ -213,15 +214,15 @@ class Player {
           else if (attackBonusToProcess.bonusID == cBonusGravity) {   }
           else if (attackBonusToProcess.bonusID == cBonusNuke) { this.grid.removeAllLine(); }                    // Clear last line
           else if (attackBonusToProcess.bonusID == cBonusSwap) {
-          // Swap the grid of emitting & receiving player
-          // Can only be handle at Game level since we don't have acces to other players grid
-          if (attackBonusToProcess.emittingPLayerID == attackBonusToProcess.targetPlayerID) {
-            if (cLogInformation == true ) {
-              console.log(cLogInformationText + cLogSeparator + "Player.ProcessAttackQueue" + cLogSeparator + "Void Swap action. Source playerID " + attackBonusToProcess.emittingPLayerID + " is the same as target player");
-            }
-          } else { this.eventBus.emit(cEventSwapGrid, attackBonusToProcess.targetPlayerID, attackBonusToProcess.emittingPLayerID); }
-           
-        } else if (attackBonusToProcess.bonusID == cBonusPlus) { }       
+            // Swap the grid of emitting & receiving player
+            // Can only be handle at Game level since we don't have acces to other players grid
+            if (attackBonusToProcess.emittingPLayerID == attackBonusToProcess.targetPlayerID) {
+              if (cLogInformation == true ) {
+                console.log(cLogInformationText + cLogSeparator + "Player.ProcessAttackQueue" + cLogSeparator + "Void Swap action. Source playerID " + attackBonusToProcess.emittingPLayerID + " is the same as target player");
+              }
+            } else { this.eventBus.emit(cEventSwapGrid, attackBonusToProcess.targetPlayerID, attackBonusToProcess.emittingPLayerID); }
+          } 
+          else if (attackBonusToProcess.bonusID == cBonusPlus) {this.eventBus.emit(cEventSendPlusTetrimino, attackBonusToProcess.targetPlayerID, attackBonusToProcess.emittingPLayerID); }       
       }
     }
   }
