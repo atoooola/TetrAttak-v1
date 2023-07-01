@@ -19,7 +19,6 @@ class TetriminoQueue {
     
     // Related Objects handler
     this.tetriminoQueue = [];                            // Queue of shapes
-    //this.tetrimino = new Tetrimino();                    // Setup a broken Tetrimino just to access default shapesTypes
 
     // SetupQueue
     this.generateBatch();

@@ -15,7 +15,7 @@ class Player {
     this.bonusFifoQueue = []; // Store bonus gathered on the grid in FIFO mode
     this.receivedAttackQueue = []; // Store attacks received from other players
     this.grid = new Grid(cNbRows, cNbColumns, pCellSize, pPlayerID, pEventBus, this.bonusHandler);
-    this.tetrimino = new Tetrimino(this.grid, pTetriminoQueue, pEventBus, pPlayerID, this.tetriminoQueue.getNext(this.playerID), this.gamelevel, cTetriminoDefaultColor); 
+    this.tetrimino = new Tetrimino(pTetriminoQueue, pEventBus, pPlayerID, this.tetriminoQueue.getNext(this.playerID), this.gamelevel, cTetriminoDefaultColor, createVector(floor(this.grid.columnsNb / 2) - 1, 0)); 
     this.holdedTetrimino = null;                                 // nothing in the holdTetrimino position by default
     this.bot = new BotPlayer(this.grid, this.tetrimino);         // Store tetris bot context
     // Statistics
@@ -157,8 +157,8 @@ class Player {
 
     if (this.holdedTetrimino === null) {
       // If there is no held Tetrimino, put a copy of the current Tetrimino in hold
-      this.holdedTetrimino = this.tetrimino.clone(this.grid);;
-      this.tetrimino.spawnNewTetrimino(this.grid, this.tetriminoQueue.getNext(this.playerID));
+      this.holdedTetrimino = this.tetrimino.clone();;
+      this.tetrimino.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
     } else {
       // If there is already an held Tetrimino, swap it with the current Tetrimino
       const tempShape = this.tetrimino.shapeObject;
@@ -335,7 +335,7 @@ displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize) {
     const nextTetriminos = this.tetriminoQueue.readNext(this.playerID, pNbTetriminoToDisplay);
 
     nextTetriminos.forEach((tetriminoShapeID, index) => {
-      const tetrimino = new Tetrimino(this.grid, this.tetriminoQueue, this.eventBus, this.playerID, tetriminoShapeID, this.gamelevel, cTetriminoDefaultColor );
+      const tetrimino = new Tetrimino(this.tetriminoQueue, this.eventBus, this.playerID, tetriminoShapeID, this.gamelevel, cTetriminoDefaultColor, createVector(floor(this.grid.columnsNb / 2) - 1, 0) );
       tetrimino.position.x = 0; //by default, new tetrimino are centered
       const xOffset = pXOffset + (this.grid.columnsNb * this.cellSize) + cNextTetriminoGridXOffset;
       const yOffset = pYOffset + (index * cNextTetriminoHeight) ;

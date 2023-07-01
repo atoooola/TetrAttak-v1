@@ -82,7 +82,6 @@ class Tetrimino {
   };
 
   constructor(
-    pGrid,                        // Grid handler
     pTetriminoQueue,              // Shared tetrimino queue handler
     pEventBus,                    // Shared bus event handler
     pPlayerID,                    // ID of the player
@@ -90,10 +89,10 @@ class Tetrimino {
     pShapeID,                     // ID of the shape
     pPlayerLevel,                 // Current player level
     pColor,                       // tetrimino color
+    pPosition,                    // Position of the new tetrimino
     pSimulationMode = false,      // Optional simulation mode for Not desabling events
   ) {
     // Other object handlers  
-    // this.grid = pGrid;
     this.tetriminoQueue = pTetriminoQueue;
     this.eventBus = pEventBus;
 
@@ -117,18 +116,19 @@ class Tetrimino {
     this.shapesTypes = Tetrimino.shapesTypes; // for reverse compatibility
     
     // sprawn an active tetrimino
-    this.spawnNewTetrimino(pGrid, pShapeID);
+    this.sprawnPosition = pPosition; // Use a copy 
+    this.spawnNewTetrimino(pShapeID);
   }
 
   // Add the Tetrimino with ID provided as parameter
   // sets the initial position at the top center of the grid,
   // and initializes the speed and elapsedTime properties.
-  spawnNewTetrimino(pGrid, pShapeID) {
+  spawnNewTetrimino(pShapeID) {
     this.shapeID = pShapeID;
     this.shapeObject = this.shapesTypes[pShapeID];
-    this.position = createVector(floor(pGrid.columnsNb / 2) - 1, 0);
+    //this.position = createVector(floor(pGrid.columnsNb / 2) - 1, 0);
+    this.position = Object.assign({}, this.sprawnPosition); // Use a copy 
     this.timeCounter = 0;
-    //this.canHoldTetrimino = true; // Enable tetrimino holdind at each new shape
   }
 
   // Check if tetrimino is in end-game situation
@@ -142,16 +142,15 @@ class Tetrimino {
 
   // Clone a tetrimino and its shapes
   // Shapes remains a shared reference
-  clone(pGrid) {
+  clone() {
     const clone = new Tetrimino(
-      pGrid,
       this.tetriminoQueue,
       this.eventBus,
       this.playerID,
-      this.shapeRef,
+      this.shapeID,
       this.speed,
-      //this.position,
-      this.color
+      this.color,
+      this.position,
     );
 
     clone.timeCounter = this.timeCounter;
@@ -186,7 +185,7 @@ class Tetrimino {
         // no valid position on the next line
         // Add to shape to the grid then generate a new tetrimino on the top
         pGrid.addTetriminoToGrid(this);
-        this.spawnNewTetrimino(pGrid, this.tetriminoQueue.getNext(this.playerID));
+        this.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
         this.eventBus.emit(cEventTetriminoAdded, this.playerID); // Emit event for updating score       
         this.isEndGameTetriminoPosition(pGrid); // check end of game situation where new tetrimino is invalid
       }
@@ -206,7 +205,7 @@ class Tetrimino {
       this.position.y++;
     }
     pGrid.addTetriminoToGrid(this);
-    this.spawnNewTetrimino(pGrid, this.tetriminoQueue.getNext(this.playerID));
+    this.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
     if (this.simulationMode==false) { 
       // if not in simulation mode generate event for player metrics update and sending attack events
       this.eventBus.emit(cEventTetriminoAdded, this.playerID); // Emit event for updating score       

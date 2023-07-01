@@ -56,23 +56,14 @@ class Game {
     eventSendPlusTetrimino(pTargetPlayerID, pEmittingPlayerID) {
       // Find each players context 
       const targetPlayer = this.playerContexts.find((player) => player.playerID === pTargetPlayerID );
-      const emittingPlayer = this.playerContexts.find((player) => player.playerID === pEmittingPlayerID );
+      //const emittingPlayer = this.playerContexts.find((player) => player.playerID === pEmittingPlayerID );
     
-      if (targetPlayer && emittingPlayer) {
-        targetPlayer.holdedTetrimino = new Tetrimino(targetPlayer.grid, this.tetriminoQueue, this.eventBus, pTargetPlayerID, cPlusTetrimino, targetPlayer.gamelevel, cTetriminoDefaultColor); 
-
-      //   // Swap the grid references of both players & bot that hald a copy of the handler
-      //   const tempGrid = targetPlayer.grid;
-      //   targetPlayer.grid = emittingPlayer.grid;
-      //   targetPlayer.bot.grid = emittingPlayer.grid;
-      //   ///targetPlayer.tetrimino.grid = emittingPlayer.grid;
-      //   emittingPlayer.grid = tempGrid;
-      //   emittingPlayer.bot.grid = tempGrid;
-      //   ///emittingPlayer.tetrimino.grid = tempGrid;
-      // } else if (cLogError == true ) {
-      //     console.log(cLogErrorText + cLogSeparator + cEventSwapGrid + cLogSeparator + pEmittingPlayerID + cLogSeparator + "Cannot swap grid. No grid found for" + pTargetPlayerID);
+      if (targetPlayer ) {
+        targetPlayer.holdedTetrimino = new Tetrimino(this.tetriminoQueue, this.eventBus, pTargetPlayerID, cPlusTetrimino, targetPlayer.gamelevel, cTetriminoDefaultColor, createVector(floor(targetPlayer.grid.columnsNb / 2) - 1, 0)); 
+      } else if (cLogError == true ) {
+         console.log(cLogErrorText + cLogSeparator + cEventSendPlusTetrimino + cLogSeparator + pTargetPlayerID + cLogSeparator + "Cannot set + tetrimino. Unable to retrieve arget player context.");
       }
-    }
+    } 
 
   // ////////////////////////////////////////////////////////////////////////////////////////////
   // Players management 
