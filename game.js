@@ -33,6 +33,7 @@ class Game {
 
 
   /// Swap Emitting & Target player grids
+  // Those events are registered only once per game so no need to check for playersID
   eventSwapGrid(pTargetPlayerID, pEmittingPlayerID) {
     // Find each players context 
     const targetPlayer = this.playerContexts.find((player) => player.playerID === pTargetPlayerID );
