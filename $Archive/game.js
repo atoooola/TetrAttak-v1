@@ -1,7 +1,5 @@
 // A game enable several players or bots to play each others
 // Methods
-//
-//
 
 class Game {
   constructor(pMaxPlayerNb, pBigGridsToDisplay) {

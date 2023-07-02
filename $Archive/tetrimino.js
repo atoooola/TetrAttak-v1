@@ -262,15 +262,24 @@ class Tetrimino {
   }
 
   // show current tetrimino
-  display(xOffset, yOffset, pCellSize, pColor = this.color, pPosition = this.position) {
+  // pPosition enables to use a different position of the tetrimino one (for shadow)
+  // pTakeWeightIntoAccount enable to activate or not tetrimiono weight to change its color
+  display(xOffset, yOffset, pCellSize, pColor = this.color, pPosition = this.position, pTakeWeightIntoAccount = true) {
 
     push();
+    
+    let cellColor = pColor;
+    if (pTakeWeightIntoAccount == true ) {
+      // darken by cWeightDarkeningFactor% the cell each time the weight increase by one (above 1)
+      const colorMultiplier = Math.pow(cWeightDarkeningFactor, this.shapeObject.weight - 1);
+      cellColor = pColor.map((value) => value * colorMultiplier);
+    }
 
     for (let row = 0; row < this.shapeObject.shape.length; row++) {
       for (let col = 0; col < this.shapeObject.shape[row].length; col++) {
         if (this.shapeObject.shape[row][col] !== 0) {
           // Use spread operator (...) to expand the array elements as separate 3 arguments
-          fill.apply(null, pColor);
+          fill.apply(null, cellColor);
           //fill.apply(null, [128,0,0]);
           rect(
             (pPosition.x + col) * pCellSize + xOffset,
@@ -299,6 +308,7 @@ class Tetrimino {
       shadowPositionCopy.y++;
     }
 
-    this.display(pXOffset, pYOffset, pGrid.cellSize, pColor, shadowPositionCopy)
+    // display shadow at a different position from the one of tetrimino without taking weight into account
+    this.display(pXOffset, pYOffset, pGrid.cellSize, pColor, shadowPositionCopy, false)
   }
 }

@@ -197,6 +197,7 @@ class Grid {
         this.cells[row].forEach((cell, col) => {
           // Decrease the weight by one for the completed row
           cell.weight -= 1;
+          if (cell.content == cHighLightedCell ) { cell.content = cStandardFilledCell }  // Remove the highlighted effect
         });
       }
 

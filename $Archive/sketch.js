@@ -1,9 +1,12 @@
-// Add documentation module JSDoc ?
-// Add "+" attack
-// display color of tetrimino should take account of density/weight
-// when displaying next tetrimino, consider the height of tetriminos
+// Typescript configuration //////////////
+// npm install -g typescript                    // Install TypeScript
+// npm install typescript ts-node --save-dev    // Install dependencies: 
+// npx tsc --init                               // Setup Typescript compiler options 
+// npx tsc                                      // Compile .ts files and generate .js
+// npx tsc --outDir compiledJs                  // Compile .ts files and generate .js in "compiledJS" folder
 
-// remove grid parameter from tetrimo creation. Need to pass grid width & heigth ?
+
+// Add documentation module JSDoc ?
 
 // Feature List
 // > (done) gameplay > same shape order for all players
@@ -20,13 +23,18 @@
 // > (done) Core > Describes grill cells not only as a shape but as objectwith color & dureté/weight attribute to tetrimino
 // > (done) Core > Split bonus in a specific Class
 // > (done) Core > Remove grid reference from tetrimino object
+// >        Core > New tetrimino appears from their last row now first row (one row at a time)
+// >        Core > remove grid parameter from tetrimo creation. Need to pass grid width & heigth ?
 // > (done) Rendering > Line(s) cleared blink a few moment on the screen before being removed
 // >        Rendering > Add color to tetromino for each shape falling & in next preview
 // >        Rendering > Adapt grid size to screen size with minimum size 
+// > (done) Rendering > display color of grid cells taking into account density/weight
+// > xxxxx  Rendering > display color of Tetrimino  taking into account density/weight
 // > (done) Rendering > Display shadow of bottom position for active  tetrimino
 // > (done) Rendering > Game over blinking on the screen screen
 // >        Rendering > Place opponent grid depending on their ranking before or after the active player
 // > (done) Rendering > Display Grid number / Player name
+// > (done) Randering > Next tetriminos display taking into account tetrimino heigth
 // > (done) Rendering > (bug) Display bug after Tetris and bonus generated. The grid color on bonus bar + text shift from 3/5 pix
 //                      console.log all display parameters. Text size ? Text bold ?                
 // > (done) Metrics > Improve text layout
@@ -92,7 +100,7 @@
 // > (done) bonus mode > B (Special Blocks Clear) : Transforme les blocs spéciaux sur le terrain de la cible en blocs normaux. N'affecte pas les blocs de l'inventaire.
 // > (done) bonus mode > C (Clear Line) : Supprime la ligne la plus basse du terrain de la cible.
 // >        bonus mode > G (Block Gravity) : Fait tomber les blocs en porte-à-faux du terrain ciblé.
-// > (1111) bonus mode > + (plus shape) : send plus shape (8th shape) in hold or active tetrimino
+// > (done) bonus mode > + (plus shape) : send plus shape (8th shape) in hold or active tetrimino
 // >        bonus mode > > (speed) : accelerate speed for 10 seconds
 // > (done) bonus mode > N (Nuke Field) : Efface tous les blocs du terrain ciblé.
 // >        bonus mode > O (Block Bomb) : Fait exploser les blocs O du terrain ciblé. Si le bloc O est au milieu d'autres blocs, il créera simplement un trou de 3x3. S'il est situé dans les lignes supérieures, certains blocs "voleront" plusieurs lignes au-dessus, isolés.
@@ -102,7 +110,7 @@
 // >        bonus mode > L (Left Gravity) : Même effet que Block Gravity, sauf que les pièces "tombent" sur le côté gauche du terrain au lieu de tomber sur le bas.
 // >        bonus mode > P (Piece Change) : Change la pièce qui est en train de tomber sur le terrain de la cible en une autre pièce (choisie aléatoirement).
 // >        bonus mode > Z (Zebra Field) : Supprime une colonne sur deux dans le terrain ciblé. Il ne reste après que des lignes.
-// >        bonus mode > BUG - if not enough blocks are fillef some/all addBonus are not added
+// > (done) bonus mode > BUG - if not enough blocks are filled some/all addBonus are not added
 // >        Workflow >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 // >        Documentation > Game documentation using JDoc ?
 // ---------------------------------------------------------------------------------------
@@ -205,7 +213,7 @@ const cAttackQueueColor           = [200,200,200];//
 const cHighLightedCell            = "H";          // Cells to be highlightd before removed
 const cEmptyPos                   = 0;            // cell grid not filled with  a tetrimino
 const cStandardFilledCell         = "F";          // medium grey
-const cInfiniteTTL                = -1;           // infinite tiem to live
+const cInfiniteTTL                = -1;           // infinite time to live
 const cDefaultCellWeight          = 1;            // each cell weight one per default
 const cDefaultCellTimeToLive      = cInfiniteTTL; //
 const cDefaultCellEffect          = null;

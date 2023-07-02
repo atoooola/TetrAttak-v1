@@ -333,14 +333,19 @@ displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize) {
 
     // Ranomly generate  next shape
     const nextTetriminos = this.tetriminoQueue.readNext(this.playerID, pNbTetriminoToDisplay);
+    let yOffset = pYOffset;
 
     nextTetriminos.forEach((tetriminoShapeID, index) => {
       const tetrimino = new Tetrimino(this.tetriminoQueue, this.eventBus, this.playerID, tetriminoShapeID, this.gamelevel, cTetriminoDefaultColor, createVector(floor(this.grid.columnsNb / 2) - 1, 0) );
       tetrimino.position.x = 0; //by default, new tetrimino are centered
-      const xOffset = pXOffset + (this.grid.columnsNb * this.cellSize) + cNextTetriminoGridXOffset;
-      const yOffset = pYOffset + (index * cNextTetriminoHeight) ;
 
+      const xOffset = pXOffset + (this.grid.columnsNb * this.cellSize) + cNextTetriminoGridXOffset;
+      //const yOffset = pYOffset + (index * cNextTetriminoHeight) ;
+      // Calculate the y offset based on the number of shape rows
+      const tetriminoHeight = tetrimino.shapeObject.shape.length; // Number of rows in tetrimino shape
       tetrimino.display(xOffset, yOffset, this.cellSize * cNextTetriminoZoomFactor, this.tetrimino.color); 
+
+      yOffset += tetriminoHeight * ( this.cellSize * ( cNextTetriminoZoomFactor + 0.2 ));
     });
 
     pop(); // restore context
