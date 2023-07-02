@@ -3,168 +3,188 @@
 // ///////////////////////////////////////////////////////////////////
 
 // Debug & log
-const cInputEventsDebug         = false;        // Debug Keyboard detection
-const cScoringDebug             = false;        // DebudFlag
-const cDebugSamePiece           = false;         // only use one piece (no random)
-const cDebugPieceID             = "P";          // 
-const cDebugBotAttack           = true;         // activate keyboard to capture attack key
-const cDebugGridClass           = false;         // activate keyboard to capture attack key
+export const cInputEventsDebug: boolean = false; // Debug Keyboard detection
+export const cScoringDebug: boolean = false; // DebudFlag
+export const cDebugSamePiece: boolean = false; // only use one piece (no random)
+export const cDebugPieceID: string = "P";
+export const cDebugBotAttack: boolean = true; // activate keyboard to capture attack key
+export const cDebugGridClass: boolean = false; // activate keyboard to capture attack key
 
-const cLogError                 = true;         // Log error message
-const cLogWarning               = true;         // Log warning message
-const cLogInformation           = true;         // Log warning message
+export const cLogError: boolean = true; // Log error message
+export const cLogWarning: boolean = true; // Log warning message
+export const cLogInformation: boolean = true; // Log warning message
 
 // Log constants
-const cLogErrorText             = "ERRR";
-const cLogWarningText           = "WARN";
-const cLogInformationText       = "INFO";
-const cLogSeparator             = ";"; 
+export const cLogErrorText: string = "ERRR";
+export const cLogWarningText: string = "WARN";
+export const cLogInformationText: string = "INFO";
+export const cLogSeparator: string = ";";
 
+// Sizing
+export const cQueueBatchSize: number = 10; // #Tetrino batch size for the queue
+export const cNbNextTetriminoToDisplay: number = 3;
 
-// Sizing 
-const cQueueBatchSize             = 10;           // #Tetrino batch size for the queue
-const cNbNextTetriminoToDisplay   = 3;
-
-// Game sizing  
-const cNbRows                     = 20;           // Grid is 20 lines
-const cNbColumns                  = 10;           // Per 10 Columns
-const cDefaultPlayersNb           = 2;
-const cMaxPlayersNb               = 2;            // 3 player max
+// Game sizing
+export const cNbRows: number = 20; // Grid is 20 lines
+export const cNbColumns: number = 10; // Per 10 Columns
+export const cDefaultPlayersNb: number = 2;
+export const cMaxPlayersNb: number = 2; // 3 player max
 
 // Display control - Global
-const cWidth                      = 800;
-const cHeight                     = 550;
-const cMainGridsToDisplay         = 2;            // Number of large grids displayed on the screen
-const cGameMenuScreen             = "GameMenuScreen";
-const cGameBoardScreen            = "GameBoardScreen";
-let   gActiveScreen               = cGameMenuScreen;
-const cFrameRate                  = 60;
+export const cWidth: number = 800;
+export const cHeight: number = 550;
+export const cMainGridsToDisplay: number = 2; // Number of large grids displayed on the screen
+export const cGameMenuScreen: string = "GameMenuScreen";
+export const cGameBoardScreen: string = "GameBoardScreen";
+export let gActiveScreen: string = cGameMenuScreen;
+export const cFrameRate: number = 60;
 
 // Display control - Tetris game screen
-const cCellSize                   = 20;           // 20 pixels by default
-const cBonusDrawSizeFactor        = 0.9;          // Bonus is 90% of cellSize
-const cCellSizeSmall              = 7;
-const cGridYOffset                = 75;           // Y offset for playes grid
-const cTextSize                   = 20;           // Y offset for playes grid
-const cGameOverTextSize           = 28;           // Y offset for playes grid
-const cNextTetriminoGridXOffset   = 15;           // 15 pixels between grid and next tetriminos
-const cAttackColumnCellSizeFactor = 1.5;          // Attack queue display is 1.5 a cell size
-const cNextTetriminoZoomFactor    = 0.75; 
-const cWeightDarkeningFactor      = 0.6;          // Darken tetrimino in the grid by 40% for each weight unit above 1
-const cNextTetriminoHeight        = cCellSize * 2.5 * cNextTetriminoZoomFactor; // Plan two rows per tetrimino
-const cHoldTetriminoHeight        = cCellSize * 4.0 * cNextTetriminoZoomFactor; // Up to fout rows for the bat when rotated vertically
+export const cCellSize: number = 20; // 20 pixels by default
+export const cBonusDrawSizeFactor: number = 0.9; // Bonus is 90% of cellSize
+export const cCellSizeSmall: number = 7;
+export const cGridYOffset: number = 75; // Y offset for players grid
+export const cTextSize: number = 20; // Y offset for players grid
+export const cGameOverTextSize: number = 28; // Y offset for players grid
+export const cNextTetriminoGridXOffset: number = 15; // 15 pixels between grid and next tetriminos
+export const cAttackColumnCellSizeFactor: number = 1.5; // Attack queue display is 1.5 a cell size
+export const cNextTetriminoZoomFactor: number = 0.75;
+export const cWeightDarkeningFactor: number = 0.6; // Darken tetrimino in the grid by 40% for each weight unit above 1
+export const cNextTetriminoHeight: number = cCellSize * 2.5 * cNextTetriminoZoomFactor; // Plan two rows per tetrimino
+export const cHoldTetriminoHeight: number = cCellSize * 4.0 * cNextTetriminoZoomFactor; // Up to four rows for the bat when rotated vertically
 
 // Gameplay
-const cActiveAttacksTimeToLive   = cFrameRate * 5; // TimeToLeave between attack reception & ignition
-
+export const cActiveAttacksTimeToLive = cFrameRate * 5; // TimeToLeave between attack reception & ignition
 
 // Speed control
-const cRemovedLineDelay           = 200;          // Delay before removing the lines cleared in ms
-const cStartLevel                 = 2;            // player starting level
-const cKeyRepeatThreshold         = 8;            // threesold for trigerring left-right key repeatition
-const cAccelerateDefaultSpeed     = 20;           // when presseing accelerate key, the default speed is level 10 (but can be more depending on active level)
+export const cRemovedLineDelay = 200; // Delay before removing the lines cleared in ms
+export const cStartLevel = 2; // player starting level
+export const cKeyRepeatThreshold = 8; // threesold for trigerring left-right key repeatition
+export const cAccelerateDefaultSpeed = 20; // when pressing accelerate key, the default speed is level 10 (but can be more depending on active level)
 
 // color
-const cColorRed                   = [128,0,0];    // red color
-const cWhiteColor                 = [255,255,255];// white color
-const cColorYellow                = [255, 255, 0];// Yellow
-const cColorCyan                  = [0, 255, 255];// Cyan
-const cColorPurple                = [128, 0, 128];// Purple
-const cColorGreen                 = [0, 255, 0];  // Green
-const cColorBlue                  = [0, 0, 255];  // Blue
-const cColorOrange                = [255, 165, 0];// Orange
-const cColorMediumGrey            = [128,128,128];// Medium Grey color
-const cColorHighLightedCell       = [240,160,160]; // Color for highlighing cells of completed line before they deaseper
-const cColorDarkGrey              = 80;           // dark grey color for the tetrimino placed in the grid
-const cGreyBackground             = 200;
-
+export const cColorRed = [128, 0, 0]; // red color
+export const cWhiteColor = [255, 255, 255]; // white color
+export const cColorYellow = [255, 255, 0]; // Yellow
+export const cColorCyan = [0, 255, 255]; // Cyan
+export const cColorPurple = [128, 0, 128]; // Purple
+export const cColorGreen = [0, 255, 0]; // Green
+export const cColorBlue = [0, 0, 255]; // Blue
+export const cColorOrange = [255, 165, 0]; // Orange
+export const cColorMediumGrey = [128, 128, 128]; // Medium Grey color
+export const cColorHighLightedCell = [240, 160, 160]; // Color for highlighting cells of completed line before they disappear
+export const cColorDarkGrey = 80; // dark grey color for the tetrimino placed in the grid
+export const cGreyBackground = 200;
 
 // Grid Cells values & color
-const cTetriminoDefaultColor      = cColorRed;    // default red for falling te
-const cTetriminoShadowColor       = [250,200,200];// default light red color for falling te
-const cBonusQueueColor            = [200,200,200];//  
-const cAttackQueueColor           = [200,200,200];//  
-const cHighLightedCell            = "H";          // Cells to be highlightd before removed
-const cEmptyPos                   = 0;            // cell grid not filled with  a tetrimino
-const cStandardFilledCell         = "F";          // medium grey
-const cInfiniteTTL                = -1;           // infinite time to live
-const cDefaultCellWeight          = 1;            // each cell weight one per default
-const cDefaultCellTimeToLive      = cInfiniteTTL; //
-const cDefaultCellEffect          = null;
+export const cTetriminoDefaultColor = cColorRed;        // default red for falling te
+export const cTetriminoShadowColor  = [250, 200, 200];  // default light red color for falling te
+export const cBonusQueueColor       = [200, 200, 200];
+export const cDefaultBonusColor     = cColorMediumGrey;
+export const cAttackQueueColor      = [200, 200, 200];
+export const cHighLightedCell       = "H";              // Cells to be highlighted before removed
+export const cEmptyPos              = 0;                // cell grid not filled with a tetrimino
+export const cStandardFilledCell    = "F";              // medium grey
+export const cInfiniteTTL           = -1;               // infinite time to live
+export const cDefaultCellWeight     = 1;                // each cell weight one per default
+export const cDefaultCellTimeToLive = cInfiniteTTL;
+export const cDefaultCellEffect     = null;
 
 // player type
-const cLocalPlayer                = "local";
-const cLocalBotPlayer             = "localBot";
-const cBotPlayer                  = "bot";
-const cNetworkPlayer              = "network";
+export const cLocalPlayer = "local";
+export const cLocalBotPlayer = "localBot";
+export const cBotPlayer = "bot";
+export const cNetworkPlayer = "network";
 
 // PlayerIDs
-const cQueueIDPlayers = Array.from({ length: 8 }, (_, i) => i); //Setup Players IDs with numbers from 1 to 8
+export const cQueueIDPlayers = Array.from({ length: 8 }, (_, i) => i); // Setup Players IDs with numbers from 1 to 8
 
 // Bot config
-const cRandomSelectOneOfBestMove= false;          // when several move have the same score, randomly select one
-
+export const cRandomSelectOneOfBestMove = false; // when several moves have the same score, randomly select one
 
 // holds player data and provides functions to update the score
-const cPointPerTetrimino          = 1;            // 10 points for each valid tetrimino placed
-const cPointPerLine               = 10;           // 100 points for the first line
-const cEventLinesCleared          = "cEventLinesCleared";
-const cEventTetriminoAdded        = "cEventTetriminoAdded";
-const cEventGameOver              = "cEventGameOver";
-const cEventHoldTetrimino         = "cEventHoldTetrimino";
-const cEventBonusesWon            = "cEventBonusesWon";
-const cEventAttackReceived        = "cEventAttackReceived";
-const cEventSwapGrid              = "cEventSwapGrid";
-const cEventSendPlusTetrimino     = "cEventSendPlusTetrimino";
+export const cPointPerTetrimino = 1; // 10 points for each valid tetrimino placed
+export const cPointPerLine = 10; // 100 points for the first line
+export const cEventLinesCleared = "cEventLinesCleared";
+export const cEventTetriminoAdded = "cEventTetriminoAdded";
+export const cEventGameOver = "cEventGameOver";
+export const cEventHoldTetrimino = "cEventHoldTetrimino";
+export const cEventBonusesWon = "cEventBonusesWon";
+export const cEventAttackReceived = "cEventAttackReceived";
+export const cEventSwapGrid = "cEventSwapGrid";
+export const cEventSendPlusTetrimino = "cEventSendPlusTetrimino";
 
 // Attack target
-const cAttackOwn                  = "own";            // send effect to own player
-const cAttackPreviousPlayer       = "AttackPrevious"; // send effect to player scoring before
-const cAttackNextPlayer           = "AttackNext";     // send effect to next  player
+export const cAttackOwn = "own"; // send effect to own player
+export const cAttackPreviousPlayer = "AttackPrevious"; // send effect to player scoring before
+export const cAttackNextPlayer = "AttackNext"; // send effect to next player
 
 // Bonus ID
-const cBonusAttack                = "A";              // Add a line bonus 
-const cBonusSpecialBlocksClear    = "B";              // Special block clear
-const cBonusClearLine             = "C";              // clear bottom line
-const cBonusGravity               = "G";              // fill all holes with the block above
-const cBonusNuke                  = "N";              // Efface tous les blocs du terrain ciblé
-const cBonusSwap                  = "S";              // Swap game fields
-const cBonusPlus                  = "P";              // Swap Hold with plus tetrimino
+export const cBonusAttack = "A"; // Add a line bonus
+export const cBonusSpecialBlocksClear = "B"; // Special block clear
+export const cBonusClearLine = "C"; // clear bottom line
+export const cBonusGravity = "G"; // fill all holes with the block above
+export const cBonusNuke = "N"; // Efface tous les blocs du terrain ciblé
+export const cBonusSwap = "S"; // Swap game fields
+export const cBonusPlus = "P"; // Swap Hold with plus tetrimino
 
 // Tetrimino ID
-const cPlusTetrimino              = "P";              //  
-const cLTetriminoID               = "L";              //  
-const cITetriminoID               = "I";              //  
-const cZTetriminoID               = "Z";              //  
-const cJTetriminoID               = "J";              //  
-const cOTetriminoID               = "O";              //  
-const cTTetriminoID               = "T";              //  
-const cSTetriminoID               = "S";              //  
+export const cPlusTetrimino = "P";
+export const cLTetriminoID = "L";
+export const cITetriminoID = "I";
+export const cZTetriminoID = "Z";
+export const cJTetriminoID = "J";
+export const cOTetriminoID = "O";
+export const cTTetriminoID = "T";
+export const cSTetriminoID = "S";
+
 
 // Player 1 default keyboard setting
-const cP1InputSettings = {
+export const cP1InputSettings: {
+  left: number;
+  right: number;
+  rotateLeft: number;
+  rotateRight: number;
+  drop: number;
+  accelerate: number;
+  hold: number;
+  attackLeft: number;
+  attackOwn: number;
+  attackRight: number;
+} = {
   left: 74, // Keycode for "j"
   right: 76, // Keycode for "l"
   rotateLeft: 75, // Keycode for "k"
-  rotateRight: 73, // Keycode for "i"  
+  rotateRight: 73, // Keycode for "i"
   drop: 32, // space
   accelerate: 17, // CTRL
-  hold : 72, //h
-  attackLeft : 81, //q
-  attackOwn : 83, //s
-  attackRight : 68 //d
+  hold: 72, //h
+  attackLeft: 81, //q
+  attackOwn: 83, //s
+  attackRight: 68 //d
 };
 
 // Player 2 default keyboard setting
-const cP2iInputSettings = {
+export const cP2iInputSettings: {
+  left: number;
+  right: number;
+  rotateLeft: number;
+  rotateRight: number;
+  drop: number;
+  accelerate: number;
+  hold: number;
+  attackLeft: number;
+  attackOwn: number;
+  attackRight: number;
+} = {
   left: 97, // Keycode for numpad 1
   right: 99, // Keycode for numpad 3
   rotateLeft: 98, // Keycode for numpad 2
   rotateRight: 101, // Keycode for numpad 5
-  drop: 40,      // down arrow
+  drop: 40, // down arrow
   accelerate: 38, // up arrow
-  hold : 39, // right arrow
-  attackLeft : 103, //7 for numpad
-  attackOwn : 104, //8
-  attackRight : 105 //9
+  hold: 39, // right arrow
+  attackLeft: 103, //7 for numpad
+  attackOwn: 104, //8
+  attackRight: 105 //9
 };

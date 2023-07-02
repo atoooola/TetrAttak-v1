@@ -6,40 +6,52 @@ class Grid {
   // Manage grid of pNbRows and pNbColumns with each cell of pCellSize pixels
   // Start level is setup at the beginning
   // Level will impact tetrimino speed
+
+  // Grid definition
+  rowsNb: number;
+  columnsNb: number;
+  cellSize: number;
+  // Status
+  isWaiting: boolean; // Prevent code from being executed several times while waiting async delay
+  simulationMode: boolean; // Simulation mode enables to block event management when simulating bot move
+  // Grid content
+  cells: Cell[][];
+  // Context
+  playerID: string;
+  // Handler
+  eventBus: EventBus;
+  bonusHandler: BonusHandler;
+
   constructor(
-    public rowsNb: number;
-    public columnsNb: number;
-    public cellSize: number;
-    public cells: Array<Array<Cell>>;
-    private bonusHandler: BonusHandler;
-    public playerID: number;
-    public eventBus: EventBus;
-    public simulationMode: boolean;
-    private isWaiting: boolean;
+    pNbRows: number,
+    pNbColumns: number,
+    pCellSize: number,
+    pPlayerID: string,
+    pEventbus: EventBus,
+    pBonusHandler: BonusHandler,
+    pSimulationMode: boolean = false
   ) {
     // Grid definition
     this.rowsNb = pNbRows;
     this.columnsNb = pNbColumns;
     this.cellSize = pCellSize;
     // Status
-    this.isWaiting = false; // prevent code to be executed several time while waiting async delay
-    this.simulationMode = pSimulationMode; // Simulation mode enable to bloc event management when simulating bot move
-    // Grid content
-    this.cells = []; // Array containing grid cells
+    this.isWaiting = false;
+    this.simulationMode = pSimulationMode;
+    this.cells = [];                          // Array containing grid cells
     // Context
     this.playerID = pPlayerID;
     // Handler
     this.eventBus = pEventbus;
     this.bonusHandler = pBonusHandler;
 
-    // Setup an array of arrays with this.rowsNb rows and this.columnsNb columns.
+    // Setup an array of arrays with this.rowsNb  rows and this.columnsNb  columns.
     // initialized each cell with the value cEmptyPos
     // Array.from() method will create a new array with the length of this.rowsNb.
     // For each row, it will call the arrow function to create a new array with the length of this.columnsNb and fill it with 0.
     // this.cells = Array.from({ length: this.rowsNb }, () => Array(this.columnsNb).fill(0));
     for (let i = 0; i < this.rowsNb; i++) {
-      // this.cells[i] = new Array(this.columnsNb).fill({ weight: cDefaultCellWeight, content: cEmptyPos, effect: null, timeToLive: cInfiniteTTL });
-      this.cells[i] = new Array(this.columnsNb);
+      this.cells[i] = new Array<Cell>(this.columnsNb);
       for (let j = 0; j < this.columnsNb; j++) {
         this.setupStandardCell(i, j, cEmptyPos);
       }

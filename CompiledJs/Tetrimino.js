@@ -1,0 +1,272 @@
+"use strict";
+// Define the ShapesTypes so it can be accessed from other classes as Tetrimino.shapesTypes
+Object.defineProperty(exports, "__esModule", { value: true });
+class Tetrimino {
+    constructor(pTetriminoQueue, // Shared tetrimino queue handler
+    pEventBus, // Shared bus event handler
+    pPlayerID, // ID of the player
+    //pShapeRef,                  // Reference positon of the shape in the shapes[] ref table
+    pShapeID, // ID of the shape
+    pPlayerLevel, // Current player level
+    pColor, // tetrimino color
+    pPosition, // Position of the new tetrimino
+    pSimulationMode = false) {
+        // Other object handlers  
+        this.tetriminoQueue = pTetriminoQueue;
+        this.eventBus = pEventBus;
+        // Context
+        this.playerID = pPlayerID;
+        // Tetrimino characteristics
+        this.shapeID = pShapeID; // ID of the shape
+        this.speed = pPlayerLevel;
+        this.position;
+        this.color = pColor;
+        this.timeCounter; // Time counter controlling tetrimino fall to the next row
+        // Status
+        this.simulationMode = pSimulationMode;
+        // Detailed shape content
+        this.shapeObject = []; // current shape (cells and rotations applied)
+        // Tetrimino shapes reference definition
+        this.shapesTypes = Tetrimino.shapesTypes; // for reverse compatibility
+        // spawn an active tetrimino
+        this.sprawnPosition = pPosition; // Use a copy 
+        this.spawnNewTetrimino(pShapeID);
+    }
+    // Add the Tetrimino with ID provided as parameter
+    // sets the initial position at the top center of the grid,
+    // and initializes the speed and elapsedTime properties.
+    spawnNewTetrimino(pShapeID) {
+        this.shapeID = pShapeID;
+        this.shapeObject = this.shapesTypes[pShapeID];
+        //this.position = createVector(floor(pGrid.columnsNb / 2) - 1, 0);
+        this.position = Object.assign({}, this.sprawnPosition); // Use a copy 
+        this.timeCounter = 0;
+    }
+    // Check if tetrimino is in end-game situation
+    isEndGameTetriminoPosition(pGrid) {
+        // check end of game situation where new tetrimino is invalid and we not in simulation mode
+        if (!pGrid.isValidPosition(this.shapeObject, this.position) && this.simulationMode == false) {
+            this.eventBus.emit(cEventGameOver, this.playerID);
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+    // Clone a tetrimino and its shapes
+    // Shapes remains a shared reference
+    clone() {
+        const clone = new Tetrimino(this.tetriminoQueue, this.eventBus, this.playerID, this.shapeID, this.speed, this.color, this.position);
+        clone.timeCounter = this.timeCounter;
+        clone.shapes = this.shapesTypes;
+        // create a deep copy of the this.shapeObject and assign it to the shapeObject property of the clone object
+        // "JSON.stringify(this.shape)" converts object into a JSON string
+        // JSON.parse() convert the JSON string back into a JavaScript object
+        clone.shapeObject = JSON.parse(JSON.stringify(this.shapeObject));
+        return clone;
+    }
+    // Update active tetrimino position every pFrameBetweenUpdate frames
+    // pSkipTimeCounterControl boolean enable to by-pass wait cycle for simulation purpose
+    updatePosition(pGrid, pFrameBetweenUpdate, pSkipTimeCounterControl = false) {
+        // Update wait cycle counter
+        if (!pSkipTimeCounterControl) {
+            this.timeCounter += this.speed;
+        }
+        // If the time/frame interval have been passed then move the shape one line down
+        if (this.timeCounter >= pFrameBetweenUpdate || pSkipTimeCounterControl == true) {
+            if (pGrid.isValidPosition(this.shapeObject, createVector(this.position.x, this.position.y + 1))) {
+                // Valid position on the next row => Move one line down
+                if (!pSkipTimeCounterControl) {
+                    this.position.y++;
+                }
+            }
+            else {
+                // no valid position on the next line
+                // Add to shape to the grid then generate a new tetrimino on the top
+                pGrid.addTetriminoToGrid(this);
+                this.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
+                this.eventBus.emit(cEventTetriminoAdded, this.playerID); // Emit event for updating score       
+                this.isEndGameTetriminoPosition(pGrid); // check end of game situation where new tetrimino is invalid
+            }
+            if (!pSkipTimeCounterControl) {
+                this.timeCounter = 0;
+            }
+        }
+    }
+    // move the Tetrimino down as long as it has a valid position.
+    // When it reaches an invalid position, the Tetrimino will be added to the grid, and the reset() method will be called to spawn a new Tetrimino.
+    drop(pGrid) {
+        while (pGrid.isValidPosition(this.shapeObject, { x: this.position.x, y: this.position.y + 1 })) {
+            this.position.y++;
+        }
+        pGrid.addTetriminoToGrid(this);
+        this.spawnNewTetrimino(this.tetriminoQueue.getNext(this.playerID));
+        if (this.simulationMode == false) {
+            // if not in simulation mode generate event for player metrics update and sending attack events
+            this.eventBus.emit(cEventTetriminoAdded, this.playerID); // Emit event for updating score       
+            this.isEndGameTetriminoPosition(pGrid); // check end of game situation where new tetrimino is invalid
+        }
+    }
+    // Move horizontally from pXVector (typically -1 or +1)
+    // return "false" if the move cannot be executed
+    moveHorizontally(pGrid, pXVector) {
+        let newPosition = createVector(this.position.x + pXVector, this.position.y);
+        if (pGrid.isValidPosition(this.shapeObject, newPosition)) {
+            this.position = newPosition;
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+    // Rotate a tetrimino pRotationsNb times
+    // return "false" if the rotation 
+    rotate(pGrid, pRotationsNb = 1) {
+        for (let i = 0; i < pRotationsNb; i++) {
+            //let newShapeObject = this.shapeObject;
+            let newShapeObject = Object.assign({}, this.shapeObject); // Create a copy of the shapeObject
+            newShapeObject.shape = this.transpose(this.shapeObject.shape, true);
+            if (pGrid.isValidPosition(newShapeObject, this.position)) {
+                this.shapeObject = newShapeObject;
+            }
+            else {
+                return false;
+            }
+        }
+        return true;
+    }
+    // Transpose a matrix once in clockwise direction
+    transpose(pMatrix, pClockwise = true) {
+        const rows = pMatrix.length;
+        const cols = pMatrix[0].length;
+        // creates a new array with a length of cols of the transposed matrix.
+        const transposed = new Array(cols)
+            .fill(null) // fill each element with null
+            .map(() => new Array(rows).fill(0)); // for each row, create an array of rows elements 
+        for (let row = 0; row < rows; row++) {
+            for (let col = 0; col < cols; col++) {
+                if (pClockwise) {
+                    transposed[col][rows - row - 1] = pMatrix[row][col];
+                }
+                else {
+                    transposed[cols - col - 1][row] = pMatrix[row][col];
+                }
+            }
+        }
+        return transposed;
+    }
+    // show current tetrimino
+    // pPosition enables to use a different position of the tetrimino one (for shadow)
+    // pTakeWeightIntoAccount enable to activate or not tetrimiono weight to change its color
+    display(xOffset, yOffset, pCellSize, pColor = this.color, pPosition = this.position, pTakeWeightIntoAccount = true) {
+        push();
+        let cellColor = pColor;
+        if (pTakeWeightIntoAccount == true) {
+            // darken by cWeightDarkeningFactor% the cell each time the weight increases by one (above 1)
+            const colorMultiplier = Math.pow(cWeightDarkeningFactor, this.shapeObject.weight - 1);
+            cellColor = pColor.map((value) => value * colorMultiplier);
+        }
+        for (let row = 0; row < this.shapeObject.shape.length; row++) {
+            for (let col = 0; col < this.shapeObject.shape[row].length; col++) {
+                if (this.shapeObject.shape[row][col] !== 0) {
+                    // Use spread operator (...) to expand the array elements as separate 3 arguments
+                    fill.apply(null, cellColor);
+                    //fill.apply(null, [128,0,0]);
+                    rect((pPosition.x + col) * pCellSize + xOffset, (pPosition.y + row) * pCellSize + yOffset, pCellSize, pCellSize);
+                }
+            }
+        }
+        pop();
+    }
+    // Display the shadow of the current tetrimino where it will fall if dropped
+    displayShadow(pGrid, pXOffset, pYOffset, pColor) {
+        // clone this.position object 
+        // The cloned object is then assigned to the variable shadowPositionCopy.
+        let shadowPositionCopy = Object.assign({}, this.position);
+        while (pGrid.isValidPosition(this.shapeObject, { x: shadowPositionCopy.x, y: shadowPositionCopy.y + 1 })) {
+            shadowPositionCopy.y++;
+        }
+        // display shadow at a different position from the one of tetrimino without taking weight into account
+        this.display(pXOffset, pYOffset, pGrid.cellSize, pColor, shadowPositionCopy, false);
+    }
+}
+Tetrimino.shapesTypes = {
+    I: {
+        shapeID: "I",
+        shape: [[1, 1, 1, 1]],
+        color: cColorMediumGrey,
+        weight: 1,
+        probability: 1,
+    },
+    O: {
+        shapeID: "O",
+        shape: [
+            [1, 1],
+            [1, 1],
+        ],
+        color: cColorMediumGrey,
+        weight: 1,
+        probability: 1,
+    },
+    T: {
+        shapeID: "T",
+        shape: [
+            [0, 1, 0],
+            [1, 1, 1],
+        ],
+        color: [128, 0, 128],
+        weight: 1,
+        probability: 1,
+    },
+    S: {
+        shapeID: "S",
+        shape: [
+            [0, 1, 1],
+            [1, 1, 0],
+        ],
+        color: [0, 255, 0],
+        weight: 1,
+        probability: 1,
+    },
+    Z: {
+        shapeID: "Z",
+        shape: [
+            [1, 1, 0],
+            [0, 1, 1],
+        ],
+        color: [255, 0, 0],
+        weight: 1,
+        probability: 1,
+    },
+    J: {
+        shapeID: "J",
+        shape: [
+            [1, 0, 0],
+            [1, 1, 1],
+        ],
+        color: [0, 0, 255],
+        weight: 1,
+        probability: 1,
+    },
+    L: {
+        shapeID: "L",
+        shape: [
+            [0, 0, 1],
+            [1, 1, 1],
+        ],
+        color: [255, 165, 0],
+        weight: 1,
+        probability: 1,
+    },
+    'P': {
+        shapeID: "+",
+        shape: [
+            [0, 1, 0],
+            [1, 1, 1],
+            [0, 1, 0],
+        ],
+        color: cColorMediumGrey,
+        weight: 2,
+        probability: 5,
+    },
+};

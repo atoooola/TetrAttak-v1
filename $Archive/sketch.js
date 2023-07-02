@@ -209,6 +209,7 @@ const cGreyBackground             = 200;
 const cTetriminoDefaultColor      = cColorRed;    // default red for falling te
 const cTetriminoShadowColor       = [250,200,200];// default light red color for falling te
 const cBonusQueueColor            = [200,200,200];//  
+const cDefaultBonusColor          = cColorMediumGrey;
 const cAttackQueueColor           = [200,200,200];//  
 const cHighLightedCell            = "H";          // Cells to be highlightd before removed
 const cEmptyPos                   = 0;            // cell grid not filled with  a tetrimino

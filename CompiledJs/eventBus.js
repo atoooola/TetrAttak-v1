@@ -4,6 +4,7 @@
 // npm install typescript ts-node --save-dev    // Install dependencies: 
 // npx tsc --init                               // Setup Typescript compiler options 
 // npx tsc                                      // Compile .ts files and generate .js
+// npx tsc --outDir compiledJs                  // Compile .ts files and generate .js in "compiledJS" folder
 class EventBus {
     constructor() {
         this.listeners = {};

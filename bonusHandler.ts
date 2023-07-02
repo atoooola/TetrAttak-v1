@@ -1,4 +1,7 @@
 import * as constants from './constants';
+// import { cLogErrorText, cLogSeparator, cDefaultBonusColor, cBonusAttack, cBonusSpecialBlocksClear, cBonusClearLine, cBonusGravity, cBonusNuke, cBonusSwap, cBonusPlus, cLogError } from './constants';
+import * as p5 from 'p5';
+//import { push, pop, fill } from 'p5';
 
 // Bonus interface definition
 interface Bonus {
@@ -8,47 +11,47 @@ interface Bonus {
   probability: number;
 }
 
-class BonusHandler {
+export class BonusHandler {
   // Define all available bonus types
   static bonusTypes: { [key: string]: Bonus } = {
     A: {
-      bonusID: cBonusAttack,
+      bonusID: constants.cBonusAttack,
       color: [180, 0, 0], // Red
       name: "Add Line",
       probability: 0.3,
     },
     B: {
-      bonusID: cBonusSpecialBlocksClear,
+      bonusID: constants.cBonusSpecialBlocksClear,
       color: [120, 0, 0], // Red
       name: "Special Blocks Clear",
       probability: 0.3,
     },
     C: {
-      bonusID: cBonusClearLine,
+      bonusID: constants.cBonusClearLine,
       color: [0, 0, 180], // Blue
       name: "Clear Line",
       probability: 0.2,
     },
     G: {
-      bonusID: cBonusGravity,
+      bonusID: constants.cBonusGravity,
       color: [0, 0, 180], // Blue
       name: "Block Gravity",
       probability: 0.1,
     },
     N: {
-      bonusID: cBonusNuke,
+      bonusID: constants.cBonusNuke,
       color: [0, 0, 180], // Blue
       name: "Nuke Field",
       probability: 0.1,
     },
     S: {
-      bonusID: cBonusSwap,
+      bonusID: constants.cBonusSwap,
       color: [180, 0, 0], // Red
       name: "Nuke Field",
       probability: 0.1,
     },
     P: {
-      bonusID: cBonusPlus,
+      bonusID: constants.cBonusPlus,
       color: [180, 0, 0], // Red
       name: "Plus in hold",
       probability: 9.1,
@@ -86,8 +89,8 @@ class BonusHandler {
     }
 
     // If no bonus is selected, return null or handle it as desired
-    if (cLogError == true ) {
-      console.log(cLogErrorText + cLogSeparator + "Bonus.bonusRandomSelect()" + cLogSeparator + this.player.playerID + cLogSeparator + "Unable to allocate a bonus.");
+    if (constants.cLogError == true ) {
+      console.log(constants.cLogErrorText + constants.cLogSeparator + "Bonus.bonusRandomSelect()" + constants.cLogSeparator + this.player.playerID + constants.cLogSeparator + "Unable to allocate a bonus.");
     }
     return null;
   }
@@ -97,7 +100,7 @@ class BonusHandler {
     if (this.bonusTypes.hasOwnProperty(pBonusID)) {
       return this.bonusTypes[pBonusID].color;
     }
-    return cDefaultBonusColor;
+    return constants.cDefaultBonusColor;
   }
 
   // Draw a bonus at the defined position with its letter in the middle
@@ -105,28 +108,28 @@ class BonusHandler {
     if (pBonusID in this.bonusTypes) {
       const bonusColor = this.getBonusColor(pBonusID);
       
-      push(); // Save current drawing context
+      p5.push(); // Save current drawing context
 
       // Set the fill and stroke properties for the bonus pastille
-      fill(bonusColor);
-      stroke(255);
-      strokeWeight(1);
+      p5.fill(bonusColor);
+      p5.stroke(255);
+      p5.strokeWeight(1);
 
       // Draw the bonus pastille
-      ellipse(pX, pY, pBonusSize, pBonusSize);
+      p5.ellipse(pX, pY, pBonusSize, pBonusSize);
 
       // Set the text properties for the bonus letter
-      textSize(pBonusSize * 0.8);
-      textAlign(CENTER, CENTER);
-      textStyle(BOLD);
+      p5.textSize(pBonusSize * 0.8);
+      p5.textAlign(p5.CENTER, p5.CENTER);
+      p5.textStyle(p5.BOLD);
 
       // Set the fill color for the bonus letter to white
-      fill(255);
+      p5.fill(255);
 
       // Draw the bonus letter at the center of the pastille
-      text(pBonusID, pX, pY + 1);
+      p5.text(pBonusID, pX, pY + 1);
 
-      pop(); // restore context
+      p5.pop(); // restore context
     }
   }
 }
