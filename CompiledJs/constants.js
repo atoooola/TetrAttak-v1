@@ -3,8 +3,8 @@
 // Constant & parameters definition
 // ///////////////////////////////////////////////////////////////////
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.cColorBlue = exports.cColorGreen = exports.cColorPurple = exports.cColorCyan = exports.cColorYellow = exports.cWhiteColor = exports.cColorRed = exports.cAccelerateDefaultSpeed = exports.cKeyRepeatThreshold = exports.cStartLevel = exports.cRemovedLineDelay = exports.cActiveAttacksTimeToLive = exports.cHoldTetriminoHeight = exports.cNextTetriminoHeight = exports.cWeightDarkeningFactor = exports.cNextTetriminoZoomFactor = exports.cAttackColumnCellSizeFactor = exports.cNextTetriminoGridXOffset = exports.cGameOverTextSize = exports.cTextSize = exports.cGridYOffset = exports.cCellSizeSmall = exports.cBonusDrawSizeFactor = exports.cCellSize = exports.cFrameRate = exports.gActiveScreen = exports.cGameBoardScreen = exports.cGameMenuScreen = exports.cMainGridsToDisplay = exports.cHeight = exports.cWidth = exports.cMaxPlayersNb = exports.cDefaultPlayersNb = exports.cNbColumns = exports.cNbRows = exports.cNbNextTetriminoToDisplay = exports.cQueueBatchSize = exports.cLogSeparator = exports.cLogInformationText = exports.cLogWarningText = exports.cLogErrorText = exports.cLogInformation = exports.cLogWarning = exports.cLogError = exports.cDebugGridClass = exports.cDebugBotAttack = exports.cDebugPieceID = exports.cDebugSamePiece = exports.cScoringDebug = exports.cInputEventsDebug = void 0;
-exports.cTTetriminoID = exports.cOTetriminoID = exports.cJTetriminoID = exports.cZTetriminoID = exports.cITetriminoID = exports.cLTetriminoID = exports.cPlusTetrimino = exports.cBonusPlus = exports.cBonusSwap = exports.cBonusNuke = exports.cBonusGravity = exports.cBonusClearLine = exports.cBonusSpecialBlocksClear = exports.cBonusAttack = exports.cAttackNextPlayer = exports.cAttackPreviousPlayer = exports.cAttackOwn = exports.cEventSendPlusTetrimino = exports.cEventSwapGrid = exports.cEventAttackReceived = exports.cEventBonusesWon = exports.cEventHoldTetrimino = exports.cEventGameOver = exports.cEventTetriminoAdded = exports.cEventLinesCleared = exports.cPointPerLine = exports.cPointPerTetrimino = exports.cRandomSelectOneOfBestMove = exports.cQueueIDPlayers = exports.cNetworkPlayer = exports.cBotPlayer = exports.cLocalBotPlayer = exports.cLocalPlayer = exports.cDefaultCellEffect = exports.cDefaultCellTimeToLive = exports.cDefaultCellWeight = exports.cInfiniteTTL = exports.cStandardFilledCell = exports.cEmptyPos = exports.cHighLightedCell = exports.cAttackQueueColor = exports.cDefaultBonusColor = exports.cBonusQueueColor = exports.cTetriminoShadowColor = exports.cTetriminoDefaultColor = exports.cGreyBackground = exports.cColorDarkGrey = exports.cColorHighLightedCell = exports.cColorMediumGrey = exports.cColorOrange = void 0;
+exports.cColorPurple = exports.cColorCyan = exports.cColorYellow = exports.cWhiteColor = exports.cColorRed = exports.cAccelerateDefaultSpeed = exports.cKeyRepeatThreshold = exports.cStartLevel = exports.cRemovedLineDelay = exports.cPointPerLine = exports.cPointPerTetrimino = exports.cActiveAttacksTimeToLive = exports.cHoldTetriminoHeight = exports.cNextTetriminoHeight = exports.cWeightDarkeningFactor = exports.cNextTetriminoZoomFactor = exports.cAttackColumnCellSizeFactor = exports.cNextTetriminoGridXOffset = exports.cGameOverTextSize = exports.cTextSize = exports.cGridYOffset = exports.cCellSizeSmall = exports.cBonusDrawSizeFactor = exports.cCellSize = exports.cFrameRate = exports.gActiveScreen = exports.cGameBoardScreen = exports.cGameMenuScreen = exports.cMainGridsToDisplay = exports.cHeight = exports.cWidth = exports.cMaxPlayersNb = exports.cDefaultPlayersNb = exports.cNbColumns = exports.cNbRows = exports.cNbNextTetriminoToDisplay = exports.cQueueBatchSize = exports.cLogSeparator = exports.cLogInformationText = exports.cLogWarningText = exports.cLogErrorText = exports.cLogInformation = exports.cLogWarning = exports.cLogError = exports.cDebugGridClass = exports.cDebugBotAttack = exports.cDebugPieceID = exports.cDebugSamePiece = exports.cScoringDebug = exports.cInputEventsDebug = void 0;
+exports.cTTetriminoID = exports.cOTetriminoID = exports.cJTetriminoID = exports.cZTetriminoID = exports.cITetriminoID = exports.cLTetriminoID = exports.cPlusTetrimino = exports.cBonusPlus = exports.cBonusSwap = exports.cBonusNuke = exports.cBonusGravity = exports.cBonusClearLine = exports.cBonusSpecialBlocksClear = exports.cBonusAttack = exports.cAttackNextPlayer = exports.cAttackPreviousPlayer = exports.cAttackOwn = exports.cEventSendPlusTetrimino = exports.cEventSwapGrid = exports.cEventAttackReceived = exports.cEventBonusesWon = exports.cEventHoldTetrimino = exports.cEventGameOver = exports.cEventTetriminoAdded = exports.cEventLinesCleared = exports.cRandomSelectOneOfBestMove = exports.cQueueIDPlayers = exports.cNetworkPlayer = exports.cBotPlayer = exports.cLocalBotPlayer = exports.cLocalPlayer = exports.cDefaultCellEffect = exports.cDefaultCellTimeToLive = exports.cDefaultCellWeight = exports.cInfiniteTTL = exports.cStandardFilledCell = exports.cEmptyPos = exports.cHighLightedCell = exports.cAttackQueueColor = exports.cDefaultBonusColor = exports.cBonusQueueColor = exports.cTetriminoShadowColor = exports.cTetriminoDefaultColor = exports.cGreyBackground = exports.cColorDarkGrey = exports.cColorHighLightedCell = exports.cColorMediumGrey = exports.cColorOrange = exports.cColorBlue = exports.cColorGreen = void 0;
 exports.cP2iInputSettings = exports.cP1InputSettings = exports.cSTetriminoID = void 0;
 // Debug & log
 exports.cInputEventsDebug = false; // Debug Keyboard detection
@@ -52,6 +52,8 @@ exports.cNextTetriminoHeight = exports.cCellSize * 2.5 * exports.cNextTetriminoZ
 exports.cHoldTetriminoHeight = exports.cCellSize * 4.0 * exports.cNextTetriminoZoomFactor; // Up to four rows for the bat when rotated vertically
 // Gameplay
 exports.cActiveAttacksTimeToLive = exports.cFrameRate * 5; // TimeToLeave between attack reception & ignition
+exports.cPointPerTetrimino = 1; // 10 points for each valid tetrimino placed
+exports.cPointPerLine = 10; // 100 points for the first line
 // Speed control
 exports.cRemovedLineDelay = 200; // Delay before removing the lines cleared in ms
 exports.cStartLevel = 2; // player starting level
@@ -68,8 +70,8 @@ exports.cColorBlue = [0, 0, 255]; // Blue
 exports.cColorOrange = [255, 165, 0]; // Orange
 exports.cColorMediumGrey = [128, 128, 128]; // Medium Grey color
 exports.cColorHighLightedCell = [240, 160, 160]; // Color for highlighting cells of completed line before they disappear
-exports.cColorDarkGrey = 80; // dark grey color for the tetrimino placed in the grid
-exports.cGreyBackground = 200;
+exports.cColorDarkGrey = [80, 80, 80]; // dark grey color for the tetrimino placed in the grid
+exports.cGreyBackground = [200, 200, 200];
 // Grid Cells values & color
 exports.cTetriminoDefaultColor = exports.cColorRed; // default red for falling te
 exports.cTetriminoShadowColor = [250, 200, 200]; // default light red color for falling te
@@ -77,7 +79,7 @@ exports.cBonusQueueColor = [200, 200, 200];
 exports.cDefaultBonusColor = exports.cColorMediumGrey;
 exports.cAttackQueueColor = [200, 200, 200];
 exports.cHighLightedCell = "H"; // Cells to be highlighted before removed
-exports.cEmptyPos = 0; // cell grid not filled with a tetrimino
+exports.cEmptyPos = "0"; // cell grid not filled with a tetrimino
 exports.cStandardFilledCell = "F"; // medium grey
 exports.cInfiniteTTL = -1; // infinite time to live
 exports.cDefaultCellWeight = 1; // each cell weight one per default
@@ -93,8 +95,6 @@ exports.cQueueIDPlayers = Array.from({ length: 8 }, function (_, i) { return i; 
 // Bot config
 exports.cRandomSelectOneOfBestMove = false; // when several moves have the same score, randomly select one
 // holds player data and provides functions to update the score
-exports.cPointPerTetrimino = 1; // 10 points for each valid tetrimino placed
-exports.cPointPerLine = 10; // 100 points for the first line
 exports.cEventLinesCleared = "cEventLinesCleared";
 exports.cEventTetriminoAdded = "cEventTetriminoAdded";
 exports.cEventGameOver = "cEventGameOver";

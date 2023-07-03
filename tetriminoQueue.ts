@@ -4,9 +4,9 @@
 
 // Import dependencies with Tetrimino class
 import * as constants from './constants';
-import { Tetrimino } from './Tetrimino';        // Import Tetrimino class from './Tetrimino' file
+import { Tetrimino } from './tetrimino';        // Import Tetrimino class from './Tetrimino' file
 
-class TetriminoQueue {
+export class TetriminoQueue {
     batchSize: number;
     nbTetriminoShapes: number;
     tetriminoShapesKeys: string[];
@@ -64,15 +64,13 @@ class TetriminoQueue {
         }
       }
   
-      if (cLogError == true) {
+      if (constants.cLogError == true) {
         console.log(
-          cLogErrorText +
-            cLogSeparator +
-            "TetriminoQueue.getRandomTetriminoID()" +
-            cLogSeparator +
-            this.player.playerID +
-            cLogSeparator +
-            "Unable to allocate a tetrimino shape."
+          constants.cLogErrorText +
+          constants.cLogSeparator +
+          "TetriminoQueue.getRandomTetriminoID()" +
+           constants.cLogSeparator +
+           "Unable to allocate a tetrimino shape."
         );
       }
   
@@ -82,8 +80,8 @@ class TetriminoQueue {
     // Generate batchSize tetrimino shapes in the queue
     generateBatch(): void {
       for (let i = 0; i < this.batchSize; i++) {
-        if (cDebugSamePiece) {
-          this.tetriminoQueue.push(cDebugPieceID);
+        if (constants.cDebugSamePiece) {
+          this.tetriminoQueue.push(constants.cDebugPieceID);
         } else {
           const tetriminoShapeID = this.getRandomTetriminoID();
           if (tetriminoShapeID != null) {
@@ -97,13 +95,13 @@ class TetriminoQueue {
     // Generate new tetrimino shapes when the queue gets less than batchSize items
     // Remove tetrimino shapes in queue when they have been used by all active players
     getNext(pPlayerIndex: number): string | null {
-      const cPlayerShapePosition = this.playersPositions[pPlayerIndex];
-      const cNextTetrimino = this.tetriminoQueue[cPlayerShapePosition];
+      const playerShapePosition = this.playersPositions[pPlayerIndex];
+      const nextTetrimino = this.tetriminoQueue[playerShapePosition];
       this.playersPositions[pPlayerIndex]++;
   
       let allPlayersDone = this.playersPositions.every((pPosition) => {
         return (
-          pPosition > cPlayerShapePosition ||
+          pPosition > playerShapePosition ||
           pPosition === this.tetriminoQueue.length
         );
       });
@@ -120,20 +118,20 @@ class TetriminoQueue {
         this.generateBatch();
       }
   
-      return cNextTetrimino;
+      return nextTetrimino;
     }
   
     // Return an array with the list of next shapes for the player
     readNext(pPlayerID: number, pNumberOfShapes: number): string[] {
-      const cPlayerShapePosition = this.playersPositions[pPlayerID];
+      const playerShapePosition = this.playersPositions[pPlayerID];
       const nextPieces: string[] = [];
   
       for (let i = 0; i < pNumberOfShapes; i++) {
-        if (cPlayerShapePosition + i >= this.tetriminoQueue.length) {
+        if (playerShapePosition + i >= this.tetriminoQueue.length) {
           this.generateBatch();
         }
   
-        nextPieces.push(this.tetriminoQueue[cPlayerShapePosition + i]);
+        nextPieces.push(this.tetriminoQueue[playerShapePosition + i]);
       }
   
       return nextPieces;

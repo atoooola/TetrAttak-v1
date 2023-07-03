@@ -154,7 +154,7 @@ class Tetrimino {
     );
 
     clone.timeCounter = this.timeCounter;
-    clone.shapes = this.shapesTypes;
+    clone.shapesTypes = this.shapesTypes;
 
     // create a deep copy of the this.shapeObject and assign it to the shapeObject property of the clone object
     // "JSON.stringify(this.shape)" converts object into a JSON string

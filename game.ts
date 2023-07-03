@@ -17,7 +17,7 @@ interface PlayerContext {
     // ... other properties of PlayerContext
   }
   
-  class Game {
+  export class Game {
     private bigGridsToDisplay: number;
     private maxPlayerNb: number;
     private activeNbOfPlayers: number;

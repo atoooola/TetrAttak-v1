@@ -9,7 +9,7 @@ import { Tetrimino } from './Tetrimino'; // Replace './Tetrimino' with the actua
 // Bot class
 const cTopGrid = 0.33; // Top of grid = 25% of the top rows. Factor used to score grid configuration
 
-class BotPlayer {
+export class BotPlayer {
   private grid: any;
   private currentTetrimino: any;
   private onGoingMove: boolean;

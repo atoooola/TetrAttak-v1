@@ -6,7 +6,7 @@
 // npx tsc --outDir compiledJs                  // Compile .ts files and generate .js in "compiledJS" folder
 
 
-class EventBus {
+export class EventBus {
     private listeners: { [eventName: string]: Array<(...args: any[]) => void> };
   
     constructor() {

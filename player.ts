@@ -5,7 +5,7 @@ import { Grid } from './Grid'; // Replace './Grid' with the actual path to the G
 import { Tetrimino } from './Tetrimino'; // Replace './Tetrimino' with the actual path to the Tetrimino class file
 
 
-class Player {
+export class Player {
     private playerID: number;
     private playerName: string;
     private playerType: string;
