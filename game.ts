@@ -1,28 +1,29 @@
 // Importing necessary classes and constants
 import p5 from 'p5';
 import * as constants from './constants';
-import { TetriminoQueue } from 'path/to/TetriminoQueue';
-import { EventBus } from 'path/to/EventBus';
-import { Player } from 'path/to/Player';
+import { TetriminoQueue } from './tetriminoQueue';
+import { EventBus } from './eventBus';
+import { Tetrimino } from './tetrimino';
+import { Player } from './player';
 
 
-interface PlayerContext {
-    playerID: number;
-    playerType: string;
-    tetriminoQueue: TetriminoQueue;
-    eventBus: EventBus;
-    startLevel: number;
-    cellSize: number;
-    inputSettings: any; // Replace `any` with the actual type
-    // ... other properties of PlayerContext
-  }
+// interface PlayerContext {
+//     playerID: number;
+//     playerType: string;
+//     tetriminoQueue: TetriminoQueue;
+//     eventBus: EventBus;
+//     startLevel: number;
+//     cellSize: number;
+//     inputSettings: any; // Replace `any` with the actual type
+//     // ... other properties of PlayerContext
+//   }
   
   export class Game {
-    private bigGridsToDisplay: number;
+    public  bigGridsToDisplay: number;
     private maxPlayerNb: number;
-    private activeNbOfPlayers: number;
+    public  activeNbOfPlayers: number;
     private totalScore: number;
-    private playerContexts: Player[];
+    public  playerContexts: Player[];
     private tetriminoQueue: TetriminoQueue;
     private eventBus: EventBus;
   
@@ -39,12 +40,12 @@ interface PlayerContext {
       this.playerContexts = [];                     // Store reference for each player context object
   
       /// Create event handlers shared between players
-      this.tetriminoQueue = new TetriminoQueue(cQueueBatchSize, pMaxPlayerNb);
+      this.tetriminoQueue = new TetriminoQueue(constants.cQueueBatchSize, pMaxPlayerNb);
       this.eventBus = new EventBus();
   
       /// setup event handler
-      this.eventBus.subscribe(cEventSwapGrid, this.eventSwapGrid.bind(this));
-      this.eventBus.subscribe(cEventSendPlusTetrimino, this.eventSendPlusTetrimino.bind(this));
+      this.eventBus.subscribe(constants.cEventSwapGrid, this.eventSwapGrid.bind(this));
+      this.eventBus.subscribe(constants.cEventSendPlusTetrimino, this.eventSendPlusTetrimino.bind(this));
   
     }
   
@@ -67,8 +68,8 @@ interface PlayerContext {
       targetPlayer.bot.grid = emittingPlayer.grid;
       emittingPlayer.grid = tempGrid;
       emittingPlayer.bot.grid = tempGrid;
-    } else if (cLogError === true) {
-      console.log(cLogErrorText + cLogSeparator + cEventSwapGrid + cLogSeparator + pEmittingPlayerID + cLogSeparator + "Cannot swap grid. No grid found for" + pTargetPlayerID);
+    } else if (constants.cLogError === true) {
+      console.log(constants.cLogErrorText + constants.cLogSeparator + constants.cEventSwapGrid + constants.cLogSeparator + pEmittingPlayerID + constants.cLogSeparator + "Cannot swap grid. No grid found for" + pTargetPlayerID);
     }
   }
 
@@ -78,9 +79,9 @@ interface PlayerContext {
     const targetPlayer = this.playerContexts.find((player) => player.playerID === pTargetPlayerID);
 
     if (targetPlayer) {
-      targetPlayer.holdedTetrimino = new Tetrimino(this.tetriminoQueue, this.eventBus, pTargetPlayerID, cPlusTetrimino, targetPlayer.gamelevel, cTetriminoDefaultColor, createVector(Math.floor(targetPlayer.grid.columnsNb / 2) - 1, 0));
-    } else if (cLogError === true) {
-      console.log(cLogErrorText + cLogSeparator + cEventSendPlusTetrimino + cLogSeparator + pTargetPlayerID + cLogSeparator + "Cannot set + tetrimino. Unable to retrieve target player context.");
+      targetPlayer.holdedTetrimino = new Tetrimino(this.tetriminoQueue, this.eventBus, pTargetPlayerID, constants.cPlusTetrimino, targetPlayer.gamelevel, constants.cTetriminoDefaultColor, p5.createVector(Math.floor(targetPlayer.grid.columnsNb / 2) - 1, 0));
+    } else if (constants.cLogError === true) {
+      console.log(constants.cLogErrorText + constants.cLogSeparator + constants.cEventSendPlusTetrimino + constants.cLogSeparator + pTargetPlayerID + constants.cLogSeparator + "Cannot set + tetrimino. Unable to retrieve target player context.");
     }
   }
 
@@ -132,11 +133,11 @@ interface PlayerContext {
   // Send the playerID of the player just before in terms of scoring
   // The number of positions before or after (gap) is given as a parameter
   // return -1 if no active player is found
-  private getNextPlayerIDByScore(pActivePlayerID: number): number {
+  public getNextPlayerIDByScore(pActivePlayerID: number): number {
     return this.getPlayerIDByScoreGivenAGap(pActivePlayerID, 1.0);
   }
 
-  private getPreviousPlayerIDByScore(pActivePlayerID: number): number {
+  public getPreviousPlayerIDByScore(pActivePlayerID: number): number {
     return this.getPlayerIDByScoreGivenAGap(pActivePlayerID, -1.0);
   }
 
@@ -164,70 +165,70 @@ interface PlayerContext {
 
   public drawGameFrame(): void {
     // Refresh the screen
-    background(220);
+    p5.background(220);
 
     // Update and display the game for each player
     let xOffset = 0;
-    let yOffset = cGridYOffset;
+    let yOffset = constants.cGridYOffset;
     let newTotalScores = 0; // compute total score to identify change & need to reorder ranking
 
     // Process each player turn
     for (let i = 0; i < this.playerContexts.length; i++) {
-      const cPlayerContext = this.playerContexts[i];
+      const playerContext = this.playerContexts[i];
 
-      newTotalScores += cPlayerContext.playerScore; // calculate total score for limiting the playerContexts need of re-ordering by score
-      cPlayerContext.processAttackQueue(); // Process attack queue
+      newTotalScores += playerContext.playerScore; // calculate total score for limiting the playerContexts need of re-ordering by score
+      playerContext.processAttackQueue(); // Process attack queue
 
       // Update player position
-      if (!cPlayerContext.gameOver) {
-        cPlayerContext.tetrimino.updatePosition(cPlayerContext.grid, cFrameRate);
+      if (!playerContext.gameOver) {
+        playerContext.tetrimino.updatePosition(playerContext.grid, constants.cFrameRate);
       }
 
       // Calculate Attack column width
-      const cAttackColumnWidth = cAttackColumnCellSizeFactor * cPlayerContext.cellSize;
+      const cAttackColumnWidth = constants.cAttackColumnCellSizeFactor * playerContext.cellSize;
 
       // Display context
       if (
-        cPlayerContext.playerType === cLocalPlayer ||
-        cPlayerContext.playerType === cLocalBotPlayer
+        playerContext.playerType === constants.cLocalPlayer ||
+        playerContext.playerType === constants.cLocalBotPlayer
       ) {
-        cPlayerContext.displayAttackQueue(xOffset, yOffset, cPlayerContext.cellSize);
-        cPlayerContext.displayScore(xOffset, yOffset, cTextSize);
+        playerContext.displayAttackQueue(xOffset, yOffset, playerContext.cellSize);
+        playerContext.displayScore(xOffset, yOffset, constants.cTextSize);
         xOffset += cAttackColumnWidth; // Shift right after Attack bonus display column
-        cPlayerContext.displayNextTetriminos(xOffset, yOffset, cNbNextTetriminoToDisplay, cTextSize);
-        cPlayerContext.displayHoldTetrimino(xOffset, yOffset, cTextSize);
-        cPlayerContext.displayBonusQueue(xOffset, yOffset, cTextSize);
+        playerContext.displayNextTetriminos(xOffset, yOffset, constants.cNbNextTetriminoToDisplay, constants.cTextSize);
+        playerContext.displayHoldTetrimino(xOffset, yOffset, constants.cTextSize);
+        playerContext.displayBonusQueue(xOffset, yOffset, constants.cTextSize);
       }
 
       // Refresh grid
-      cPlayerContext.grid.removeCompletedLinesAndDisplayBlink();
-      cPlayerContext.grid.displayGrid(xOffset, yOffset, cPlayerContext.cellSize);
-      cPlayerContext.tetrimino.displayShadow(cPlayerContext.grid, xOffset, yOffset, cTetriminoShadowColor);
+      playerContext.grid.removeCompletedLinesAndDisplayBlink();
+      playerContext.grid.displayGrid(xOffset, yOffset, playerContext.cellSize);
+      playerContext.tetrimino.displayShadow(playerContext.grid, xOffset, yOffset, constants.cTetriminoShadowColor);
       // display tetrimino after its shadow to be on the front layer
-      cPlayerContext.tetrimino.display(xOffset, yOffset, cPlayerContext.cellSize, cTetriminoDefaultColor);
+      playerContext.tetrimino.display(xOffset, yOffset, playerContext.cellSize, constants.cTetriminoDefaultColor);
 
-      cPlayerContext.displayGameOver(xOffset, yOffset, cTextSize);
+      playerContext.displayGameOver(xOffset, yOffset, constants.cTextSize);
 
       // Determine next move
-      if (!cPlayerContext.gameOver) {
-        if (cPlayerContext.playerType === cLocalPlayer) {
+      if (!playerContext.gameOver) {
+        if (playerContext.playerType === constants.cLocalPlayer) {
           // this.handleInput(pPlayerContext);
         } else if (
-          cPlayerContext.playerType === cLocalBotPlayer ||
-          cPlayerContext.playerType === cBotPlayer
+          playerContext.playerType === constants.cLocalBotPlayer ||
+          playerContext.playerType === constants.cBotPlayer
         ) {
-          cPlayerContext.bot.makeMove();
+          playerContext.bot.makeMove();
           // Check if debug mode enabled to manually capture keyboard attack keys
-          if (cDebugBotAttack === true) {
-            handleInput(cPlayerContext);
+          if (constants.cDebugBotAttack === true) {
+            handleInput(playerContext);
           }
         }
       }
 
       // Update display Offset
       if (
-        cPlayerContext.playerType === cLocalPlayer ||
-        cPlayerContext.playerType === cLocalBotPlayer
+        playerContext.playerType === constants.cLocalPlayer ||
+        playerContext.playerType === constants.cLocalBotPlayer
       ) {
         xOffset += 300;
       } else {

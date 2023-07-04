@@ -91,7 +91,7 @@ export const cStandardFilledCell:string       = "F";              // medium grey
 export const cInfiniteTTL:number              = -1;               // infinite time to live
 export const cDefaultCellWeight:number        = 1;                // each cell weight one per default
 export const cDefaultCellTimeToLive:number    = cInfiniteTTL;
-export const cDefaultCellEffect:string        = null;
+export const cDefaultCellEffect:string        = "null";
 
 // player type
 export const cLocalPlayer:string              = "local";
@@ -141,7 +141,7 @@ export const cSTetriminoID:string             = "S";
 
 
 // Player 1 default keyboard setting
-export const cP1InputSettings: {
+export type InputSettings = {
   left: number;
   right: number;
   rotateLeft: number;
@@ -152,7 +152,9 @@ export const cP1InputSettings: {
   attackLeft: number;
   attackOwn: number;
   attackRight: number;
-} = {
+}
+
+export const cP1InputSettings: InputSettings = {
   left: 74, // Keycode for "j"
   right: 76, // Keycode for "l"
   rotateLeft: 75, // Keycode for "k"
@@ -166,18 +168,7 @@ export const cP1InputSettings: {
 };
 
 // Player 2 default keyboard setting
-export const cP2iInputSettings: {
-  left: number;
-  right: number;
-  rotateLeft: number;
-  rotateRight: number;
-  drop: number;
-  accelerate: number;
-  hold: number;
-  attackLeft: number;
-  attackOwn: number;
-  attackRight: number;
-} = {
+export const cP2iInputSettings:InputSettings = {
   left: 97, // Keycode for numpad 1
   right: 99, // Keycode for numpad 3
   rotateLeft: 98, // Keycode for numpad 2

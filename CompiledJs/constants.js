@@ -84,7 +84,7 @@ exports.cStandardFilledCell = "F"; // medium grey
 exports.cInfiniteTTL = -1; // infinite time to live
 exports.cDefaultCellWeight = 1; // each cell weight one per default
 exports.cDefaultCellTimeToLive = exports.cInfiniteTTL;
-exports.cDefaultCellEffect = null;
+exports.cDefaultCellEffect = "null";
 // player type
 exports.cLocalPlayer = "local";
 exports.cLocalBotPlayer = "localBot";
@@ -124,7 +124,6 @@ exports.cJTetriminoID = "J";
 exports.cOTetriminoID = "O";
 exports.cTTetriminoID = "T";
 exports.cSTetriminoID = "S";
-// Player 1 default keyboard setting
 exports.cP1InputSettings = {
     left: 74,
     right: 76,

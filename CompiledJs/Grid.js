@@ -60,7 +60,6 @@ var Grid = /** @class */ (function () {
         // Status
         this.isWaiting = false;
         this.simulationMode = pSimulationMode;
-        this.cells = []; // Array containing grid cells
         // Context
         this.playerID = pPlayerID;
         // Handler

@@ -1,31 +1,38 @@
 
+// Import dependencies
 import * as constants from './constants';
-import { BonusHandler } from './BonusHandler';
-import { Grid } from './Grid'; // Replace './Grid' with the actual path to the Grid class file
-import { Tetrimino } from './Tetrimino'; // Replace './Tetrimino' with the actual path to the Tetrimino class file
+import * as p5 from 'p5';
+import { EventBus } from './eventBus';
+import { TetriminoQueue } from './tetriminoQueue';
+import { BonusHandler } from './bonusHandler';
+import { Grid } from './Grid';  
+import { Tetrimino } from './tetrimino';  
+import { BotPlayer } from './botPlayer';   
 
 
 export class Player {
-    private playerID: number;
-    private playerName: string;
-    private playerType: string;
-    private gamelevel: number;
-    private gameOver: boolean;
-    private tetriminoQueue: any; // Type for pTetriminoQueue is not provided
-    private eventBus: any; // Type for pEventBus is not provided
+    public  playerID: number;
+    public  playerName: string;
+    public  playerType: string;
+    public  gamelevel: number;
+    public  gameOver: boolean;
+    private tetriminoQueue: TetriminoQueue;               // Shared pool of tetriminos to play
+    private eventBus: EventBus;                           // shared Event queue between players
     private bonusHandler: BonusHandler;
-    private bonusFifoQueue: any[]; // Type for bonusFifoQueue elements is not provided
-    private receivedAttackQueue: any[]; // Type for receivedAttackQueue elements is not provided
-    private grid: Grid;
-    private tetrimino: Tetrimino;
-    private holdedTetrimino: Tetrimino | null;
-    private bot: BotPlayer;
+    public  grid: Grid;
+    public  tetrimino: Tetrimino;
+    public  holdedTetrimino: Tetrimino | null;
+    public  bot: BotPlayer;
     private nbTetriminoPlayed: number;
     private nbLinesCleared: number;
-    private playerScore: number;
-    private inputSettings: any; // Type for pInputSettings is not provided
-    private keyMoveDelay: number;
-    private cellSize: number;
+    public  playerScore: number;
+    public  inputSettings: any; // Type for pInputSettings is not provided
+    public  keyMoveDelay: number;
+    public  cellSize: number;
+
+    private receivedAttackQueue: any[]; // Type for receivedAttackQueue elements is not provided
+    private bonusFifoQueue: any[]; // Type for bonusFifoQueue elements is not provided
+
 
     constructor(
         pPlayerID: number,
@@ -50,8 +57,8 @@ export class Player {
         this.bonusFifoQueue = []; // Store bonus gathered on the grid in FIFO mode
         this.receivedAttackQueue = []; // Store attacks received from other players
         this.grid = new Grid(
-            cNbRows,
-            cNbColumns,
+            constants.cNbRows,
+            constants.cNbColumns,
             pCellSize,
             pPlayerID,
             pEventBus,
@@ -63,8 +70,8 @@ export class Player {
             pPlayerID,
             this.tetriminoQueue.getNext(this.playerID),
             this.gamelevel,
-            cTetriminoDefaultColor,
-            createVector(floor(this.grid.columnsNb / 2) - 1, 0)
+            constants.cTetriminoDefaultColor,
+            p5.createVector(Math.floor(this.grid.columnsNb / 2) - 1, 0)
         );
         this.holdedTetrimino = null; // nothing in the holdTetrimino position by default
         this.bot = new BotPlayer(this.grid, this.tetrimino); // Store tetris bot context
@@ -79,27 +86,12 @@ export class Player {
         this.cellSize = pCellSize;
 
         //setup event handlers
-        this.eventBus.subscribe(
-            cEventLinesCleared,
-            this.eventLinesCleared.bind(this)
-        );
-        this.eventBus.subscribe(
-            cEventTetriminoAdded,
-            this.eventTetriminoAdded.bind(this)
-        );
-        this.eventBus.subscribe(cEventGameOver, this.eventGameOver.bind(this));
-        this.eventBus.subscribe(
-            cEventHoldTetrimino,
-            this.eventHoldTetrimino.bind(this)
-        );
-        this.eventBus.subscribe(
-            cEventBonusesWon,
-            this.eventBonusesWon.bind(this)
-        );
-        this.eventBus.subscribe(
-            cEventAttackReceived,
-            this.eventAttackReceived.bind(this)
-        );
+        this.eventBus.subscribe( constants.cEventLinesCleared, this.eventLinesCleared.bind(this) );
+        this.eventBus.subscribe( constants.cEventTetriminoAdded, this.eventTetriminoAdded.bind(this) );
+        this.eventBus.subscribe( constants.cEventGameOver, this.eventGameOver.bind(this));
+        this.eventBus.subscribe( constants.cEventHoldTetrimino, this.eventHoldTetrimino.bind(this) );
+        this.eventBus.subscribe( constants.cEventBonusesWon, this.eventBonusesWon.bind(this) );
+        this.eventBus.subscribe( constants.cEventAttackReceived, this.eventAttackReceived.bind(this) );
     }
 
     // ////////////////////////////////////////////////////////////////////////////////////////////
@@ -127,7 +119,7 @@ export class Player {
     eventTetriminoAdded(pClearingPlayerID: number) {
         if (pClearingPlayerID == this.playerID) {
             // checks if the player who cleared the lines is the current player
-            this.playerScore += cPointPerTetrimino * this.gamelevel;
+            this.playerScore += constants.cPointPerTetrimino * this.gamelevel;
             this.nbTetriminoPlayed++;
             this.bot.onGoingMove = false; // if bot player, start evaluating a new move
         }
@@ -174,11 +166,11 @@ export class Player {
                 // Slice the received bonuses to fit the available space
                 //create attackToAdd[] from taking remainingSpace portion of the pAttackQueue[] list of bonus received
                 //and mapping its elements to objects with two attributes: timeToLeave and bonus.
-                attacksToAdd = pAttackQueue
+                attacksToAdd = pAttackIdQueue
                     .slice(0, remainingSpace)
                     .map((bonusID) => {
                         return {
-                            timeToLeave: cActiveAttacksTimeToLive,
+                            timeToLeave: constants.cActiveAttacksTimeToLive,
                             bonusID: bonusID,
                             targetPlayerID: pTargetPlayerID,
                             emittingPLayerID: pEmittingPlayerID,
@@ -188,7 +180,7 @@ export class Player {
                 // If only a single bonusID have been received, transform it into an array
                 attacksToAdd = [
                     {
-                        timeToLeave: cActiveAttacksTimeToLive,
+                        timeToLeave: constants.cActiveAttacksTimeToLive,
                         bonusID: pAttackIdQueue,
                         targetPlayerID: pTargetPlayerID,
                         emittingPLayerID: pEmittingPlayerID,
@@ -200,16 +192,16 @@ export class Player {
             this.receivedAttackQueue.push(...attacksToAdd);
 
             if (
-                cLogInformation == true &&
+                constants.cLogInformation == true &&
                 remainingSpace < pAttackIdQueue.length
             ) {
                 console.log(
-                    cLogInformationText +
-                    cLogSeparator +
-                    cEventAttackReceived +
-                    cLogSeparator +
-                    pHoldingPlayerID +
-                    cLogSeparator +
+                    constants.cLogInformationText +
+                    constants.cLogSeparator +
+                    constants.cEventAttackReceived +
+                    constants.cLogSeparator +
+                    pTargetPlayerID +
+                    constants.cLogSeparator +
                     "Attack dropped. Queue already full"
                 );
             }
@@ -228,7 +220,7 @@ export class Player {
     updateScoreForLinesCleared(pNbLinesCleared: number) {
         if (pNbLinesCleared > 0) {
             this.playerScore +=
-                cPointPerLine * pNbLinesCleared * pNbLinesCleared * this.gamelevel;
+            constants.cPointPerLine * pNbLinesCleared * pNbLinesCleared * this.gamelevel;
             this.nbLinesCleared += pNbLinesCleared;
 
             const minGamelevel = Math.floor(this.nbLinesCleared / 10);
@@ -262,21 +254,21 @@ export class Player {
         this.tetrimino.timeCounter = 0;
 
         // Emit hold event
-        this.eventBus.emit(cEventHoldTetrimino, this.playerID);
+        this.eventBus.emit(constants.cEventHoldTetrimino, this.playerID);
     }
 
     // Send an attack to another player
-    sendAttack(pTargetPlayerID: number, pSourcePlayerID: number) {
-        if (this.receivedAttackQueue.length > 0) {
-            const attackToSend = this.receivedAttackQueue.shift(); // Retrieve the oldest attack from the queue
-            this.eventBus.emit(
-                cEventAttackReceived,
-                pTargetPlayerID,
-                attackToSend.bonusID,
-                pSourcePlayerID
-            ); // Send the attack to the targeted player
-        }
-    }
+    // sendAttack(pTargetPlayerID: number, pSourcePlayerID: number) {
+    //     if (this.receivedAttackQueue.length > 0) {
+    //         const attackToSend = this.receivedAttackQueue.shift(); // Retrieve the oldest attack from the queue
+    //         this.eventBus.emit(
+    //             constants.cEventAttackReceived,
+    //             pTargetPlayerID,
+    //             attackToSend.bonusID,
+    //             pSourcePlayerID
+    //         ); // Send the attack to the targeted player
+    //     }
+    // }
 
     // Send current active attack to the target player specified and remove it from queue
     // return false is there is no attack to send
@@ -284,14 +276,14 @@ export class Player {
 
         // check that there is an active bonus in current player queue
         if (this.bonusFifoQueue.length == 0) {
-            if (cLogInformation == true) {
+            if (constants.cLogInformation == true) {
                 console.log(
-                    cLogInformationText +
-                    cLogSeparator +
-                    cEventAttackReceived +
-                    cLogSeparator +
+                    constants.cLogInformationText +
+                    constants.cLogSeparator +
+                    constants.cEventAttackReceived +
+                    constants.cLogSeparator +
                     this.playerID +
-                    cLogSeparator +
+                    constants.cLogSeparator +
                     "Cannot send attack. Queue is empty"
                 );
             }
@@ -301,7 +293,7 @@ export class Player {
         // send active bonus & flush it from queue
         const activeBonus = this.bonusFifoQueue.shift(); // Remove the first bonus from the player's bonus queue
         this.eventBus.emit(
-            cEventAttackReceived,
+            constants.cEventAttackReceived,
             pTargetPlayerID,
             activeBonus,
             pSourcePlayerID
@@ -321,28 +313,28 @@ export class Player {
                 this.receivedAttackQueue.shift();
 
                 // Process the attack
-                if (attackBonusToProcess.bonusID === cBonusAttack) {
+                if (attackBonusToProcess.bonusID === constants.cBonusAttack) {
                     this.grid.raiseGrid(1); // Raise by one line
-                } else if (attackBonusToProcess.bonusID === cBonusSpecialBlocksClear) {
+                } else if (attackBonusToProcess.bonusID === constants.cBonusSpecialBlocksClear) {
                     this.grid.clearBonuses();
-                } else if (attackBonusToProcess.bonusID === cBonusClearLine) {
+                } else if (attackBonusToProcess.bonusID === constants.cBonusClearLine) {
                     this.grid.removeLine(this.grid.rowsNb - 1);
-                } else if (attackBonusToProcess.bonusID === cBonusGravity) {
-                } else if (attackBonusToProcess.bonusID === cBonusNuke) {
+                } else if (attackBonusToProcess.bonusID === constants.cBonusGravity) {
+                } else if (attackBonusToProcess.bonusID === constants.cBonusNuke) {
                     this.grid.removeAllLine();
-                } else if (attackBonusToProcess.bonusID === cBonusSwap) {
+                } else if (attackBonusToProcess.bonusID === constants.cBonusSwap) {
                     // Swap the grid of emitting & receiving player
                     // Can only be handle at Game level since we don't have acces to other players grid
                     if (
                         attackBonusToProcess.emittingPLayerID ===
                         attackBonusToProcess.targetPlayerID
                     ) {
-                        if (cLogInformation == true) {
+                        if (constants.cLogInformation == true) {
                             console.log(
-                                cLogInformationText +
-                                cLogSeparator +
+                                constants.cLogInformationText +
+                                constants.cLogSeparator +
                                 "Player.ProcessAttackQueue" +
-                                cLogSeparator +
+                                constants.cLogSeparator +
                                 "Void Swap action. Source playerID " +
                                 attackBonusToProcess.emittingPLayerID +
                                 " is the same as target player"
@@ -350,14 +342,14 @@ export class Player {
                         }
                     } else {
                         this.eventBus.emit(
-                            cEventSwapGrid,
+                            constants.cEventSwapGrid,
                             attackBonusToProcess.targetPlayerID,
                             attackBonusToProcess.emittingPLayerID
                         );
                     }
-                } else if (attackBonusToProcess.bonusID === cBonusPlus) {
+                } else if (attackBonusToProcess.bonusID === constants.cBonusPlus) {
                     this.eventBus.emit(
-                        cEventSendPlusTetrimino,
+                        constants.cEventSendPlusTetrimino,
                         attackBonusToProcess.targetPlayerID,
                         attackBonusToProcess.emittingPLayerID
                     );
@@ -376,70 +368,62 @@ export class Player {
 
     // Update the score based on the number of lines that have been cleared
     displayScore(pXOffset: number, pYOffset: number, pTextSize: number) {
-        push(); // Save current drawing context
+        p5.push(); // Save current drawing context
 
         // Display scores
-        textStyle(NORMAL);
-        fill(0);
-        strokeWeight(1);
+        p5.textStyle(p5.NORMAL)
+            .fill(0)
+            .strokeWeight(1);
 
         // Write Player ID
-        textAlign(LEFT);
-        textStyle(BOLD);
-        textSize(pTextSize * 1.8);
-        text(`${this.playerID}`, pXOffset, pYOffset * 0.95);
+        p5.textAlign(p5.LEFT)
+            .textStyle(p5.BOLD)
+            .textSize(pTextSize * 1.8);
+        p5.text(`${this.playerID}`, pXOffset, pYOffset * 0.95);
 
         // If local player with attack queue display, shift text from this extra width
         if (
-            this.playerType === cLocalPlayer ||
-            this.playerType === cLocalBotPlayer
+            this.playerType === constants.cLocalPlayer || this.playerType === constants.cLocalBotPlayer
         ) {
-            pXOffset = pXOffset + cAttackColumnCellSizeFactor * this.cellSize;
+            pXOffset = pXOffset + constants.cAttackColumnCellSizeFactor * this.cellSize;
         }
 
         // Write Lines & Score
-        textSize(pTextSize * 0.7);
-        textStyle(NORMAL);
-        textAlign(RIGHT);
-        const textRightXOffset =
-            pXOffset + this.grid.columnsNb * this.cellSize;
-        text(
-            `Pieces ${this.nbTetriminoPlayed}`,
-            textRightXOffset,
-            pYOffset * 0.95 - pTextSize * 0.7 * 2
-        );
-        text(
-            `Lines ${this.nbLinesCleared}`,
-            textRightXOffset,
-            pYOffset * 0.95 - pTextSize * 0.7
-        );
-        text(`Score ${this.playerScore}`, textRightXOffset, pYOffset * 0.95);
+        const textRightXOffset = pXOffset + this.grid.columnsNb * this.cellSize;
+
+        p5.textSize(pTextSize * 0.7)
+            .textStyle(p5.NORMAL)
+            .textAlign(p5.RIGHT);
+        p5.text( `Pieces ${this.nbTetriminoPlayed}`, textRightXOffset, pYOffset * 0.95 - pTextSize * 0.7 * 2 );
+        p5.text( `Lines ${this.nbLinesCleared}`, textRightXOffset, pYOffset * 0.95 - pTextSize * 0.7 );
+        p5.text(`Score ${this.playerScore}`, textRightXOffset, pYOffset * 0.95);
 
         // Write Level
-        textAlign(LEFT);
-        textStyle(NORMAL);
-        textSize(pTextSize * 1.1);
         const textXOffsetLeft = pXOffset;
-        text(`Level ${this.gamelevel}`, textXOffsetLeft, pYOffset * 0.95);
+        p5.textAlign(p5.LEFT)
+            .textStyle(p5.NORMAL)
+            .textSize(pTextSize * 1.1)
+            .text(`Level ${this.gamelevel}`, textXOffsetLeft, pYOffset * 0.95);
 
         // write player name
-        textStyle(NORMAL);
-        textSize(pTextSize * 1.3);
         const textYOffsetLeft = pYOffset * 0.95 - pTextSize * 1.3;
-        text(`${this.playerName}`, textXOffsetLeft, textYOffsetLeft);
-        pop(); // restore context
+        p5.textStyle(p5.NORMAL)
+            .textSize(pTextSize * 1.3)
+            .text(`${this.playerName}`, textXOffsetLeft, textYOffsetLeft);
+
+        p5.pop(); // restore context
     }
 
     /// Display game over
     displayGameOver(pXOffset: number, pYOffset: number, pTextSize: number) {
-        push();
+        p5.push();
 
         if (this.gameOver == true) {
-            textStyle(BOLD);
-            textSize(pTextSize * 1.3);
-            textAlign(LEFT);
-            fill(0);
-            strokeWeight(1);
+            p5.textStyle(p5.BOLD)
+                .textSize(pTextSize * 1.3)
+                .textAlign(p5.LEFT)
+                .fill(0)
+                .strokeWeight(1);
 
             // Calculate the center position of the grid for the "GAME OVER" text
             const gridCenterX = pXOffset + (this.grid.columnsNb * this.cellSize) / 2;
@@ -447,16 +431,16 @@ export class Player {
 
             // Center the text horizontally
             const gameOverText = "GAME OVER";
-            const textWidthGameOver = textWidth(gameOverText);
+            const textWidthGameOver = p5.textWidth(gameOverText);
             const gameOverX = gridCenterX - textWidthGameOver / 2;
 
             // Create a blinking effect by controlling the text visibility using frameCount
-            if (frameCount % cFrameRate < cFrameRate / 2) {
-                text(gameOverText, gameOverX, gridCenterY);
+            if (p5.frameCount % constants.cFrameRate < constants.cFrameRate / 2) {
+                p5.text(gameOverText, gameOverX, gridCenterY);
             }
         }
 
-        pop();
+        p5.pop();
     }
 
     /// Display next tetrimino area
@@ -466,19 +450,19 @@ export class Player {
         pNbTetriminoToDisplay: number,
         pTextSize: number
     ) {
-        push(); // Save current drawing context
+        p5.push(); // Save current drawing context
 
         // Display Next
-        textStyle(NORMAL);
-        textSize(pTextSize * 0.8);
-        fill(0);
-        strokeWeight(1);
+        p5.textStyle(p5.NORMAL)
+            .textSize(pTextSize * 0.8)
+            .fill(0)
+            .strokeWeight(1);
 
         // Write Lines & Score
-        textAlign(LEFT);
+        p5.textAlign(p5.LEFT);
         const textRightXOffset =
             pXOffset + 15 + this.grid.columnsNb * this.cellSize;
-        text(`NEXT`, textRightXOffset, pYOffset + pTextSize - 5);
+        p5.text(`NEXT`, textRightXOffset, pYOffset + pTextSize - 5);
 
         pYOffset += pTextSize + 5;
 
@@ -496,47 +480,47 @@ export class Player {
                 this.playerID,
                 tetriminoShapeID,
                 this.gamelevel,
-                cTetriminoDefaultColor,
-                createVector(floor(this.grid.columnsNb / 2) - 1, 0)
+                constants.cTetriminoDefaultColor,
+                p5.createVector(Math.floor(this.grid.columnsNb / 2) - 1, 0)
             );
             tetrimino.position.x = 0; //by default, new tetrimino are centered
 
             const xOffset =
-                pXOffset + this.grid.columnsNb * this.cellSize + cNextTetriminoGridXOffset;
+                pXOffset + this.grid.columnsNb * this.cellSize + constants.cNextTetriminoGridXOffset;
             //const yOffset = pYOffset + (index * cNextTetriminoHeight) ;
             // Calculate the y offset based on the number of shape rows
             const tetriminoHeight = tetrimino.shapeObject.shape.length; // Number of rows in tetrimino shape
             tetrimino.display(
                 xOffset,
                 yOffset,
-                this.cellSize * cNextTetriminoZoomFactor,
+                this.cellSize * constants.cNextTetriminoZoomFactor,
                 this.tetrimino.color
             );
 
-            yOffset += tetriminoHeight * (this.cellSize * (cNextTetriminoZoomFactor + 0.2));
+            yOffset += tetriminoHeight * (this.cellSize * (constants.cNextTetriminoZoomFactor + 0.2));
         });
 
-        pop(); // restore context
+        p5.pop(); // restore context
     }
 
     /// Display tetrimino in the Hold area
     displayHoldTetrimino(pXOffset: number, pYOffset: number, pTextSize: number): void {
-        push(); // Save current drawing context
+        p5.push(); // Save current drawing context
 
         // Display Hold
-        textStyle(NORMAL);
-        textSize(pTextSize * 0.8);
-        strokeWeight(1);
-        fill(0);
+        p5.textStyle(p5.NORMAL)
+            .textSize(pTextSize * 0.8)
+            .strokeWeight(1)
+            .fill(0);
 
         // calculate X offset to be positioned on the right of the grid as for NextTetriminos
-        const xOffset = pXOffset + this.grid.columnsNb * this.cellSize + cNextTetriminoGridXOffset;
+        const xOffset = pXOffset + this.grid.columnsNb * this.cellSize + constants.cNextTetriminoGridXOffset;
         // Calculate Y from the bottom minus the height of a shape plus the text label
-        const yOffset = pYOffset + this.grid.rowsNb * this.cellSize - cHoldTetriminoHeight - pTextSize * 0.8;
+        const yOffset = pYOffset + this.grid.rowsNb * this.cellSize - constants.cHoldTetriminoHeight - pTextSize * 0.8;
 
         // Write Hold
-        textAlign(LEFT);
-        text(`HOLD`, xOffset, yOffset + 5);
+        p5.textAlign(p5.LEFT);
+        p5.text(`HOLD`, xOffset, yOffset + 5);
 
         // Display the held tetrimino
         if (typeof this.holdedTetrimino === 'object' && this.holdedTetrimino !== null) {
@@ -544,31 +528,31 @@ export class Player {
             this.holdedTetrimino.display(
                 xOffset,
                 yOffset + pTextSize * 0.8,
-                this.cellSize * cNextTetriminoZoomFactor,
+                this.cellSize * constants.cNextTetriminoZoomFactor,
                 this.holdedTetrimino.color
             );
         }
 
-        pop(); // restore context
+        p5.pop(); // restore context
     }
 
     /// display below the grid the cNbColumns first bonus from left to right
     displayBonusQueue(pXOffset: number, pYOffset: number, pTextSize: number): void {
-        push(); // Save current drawing context
+        p5.push(); // Save current drawing context
 
         // Display BonusQueue description
-        fill(0);
-        textStyle(BOLD);
-        textSize(pTextSize * 0.8);
-        stroke(cAttackQueueColor);
-        strokeWeight(1);
-        fill(0);
-        textAlign(LEFT);
-        text(`BONUS`, pXOffset, pYOffset + (this.grid.rowsNb + 1) * this.cellSize);
+        p5.fill(0)
+            .textStyle(p5.BOLD)
+            .textSize(pTextSize * 0.8)
+            .stroke(constants.cAttackQueueColor)
+            .strokeWeight(1)
+            .fill(0)
+            .textAlign(p5.LEFT)
+            .text(`BONUS`, pXOffset, pYOffset + (this.grid.rowsNb + 1) * this.cellSize);
 
         // Draw the bonus bar and active bonuses
-        stroke(cBonusQueueColor);
-        strokeWeight(1);
+        p5.stroke(constants.cBonusQueueColor);
+        p5.strokeWeight(1);
 
         let bonusIndex = 0;
 
@@ -576,8 +560,8 @@ export class Player {
             const bonusXOffset = pXOffset + i * this.cellSize;
             const bonusYOffset = pYOffset + this.grid.rowsNb * this.cellSize + 3;
 
-            fill(cBonusQueueColor); // Fill the empty cells with white
-            rect(bonusXOffset, bonusYOffset + pTextSize * 1.2, this.cellSize, this.cellSize);
+            p5.fill(constants.cBonusQueueColor); // Fill the empty cells with white
+            p5.rect(bonusXOffset, bonusYOffset + pTextSize * 1.2, this.cellSize, this.cellSize);
 
             // set index to i when smaller than nb of bonus in queue, otherwise null
             // const bonusIndex = i < this.bonusFifoQueue.length ? i : null;
@@ -588,33 +572,33 @@ export class Player {
                     bonusID,
                     bonusXOffset + this.cellSize / 2,
                     bonusYOffset + pTextSize * 1.2 + this.cellSize / 2,
-                    this.cellSize * cBonusDrawSizeFactor
+                    this.cellSize * constants.cBonusDrawSizeFactor
                 );
             }
 
             bonusIndex++; // get next available bonus
         }
         // Draw bold square around active bonus
-        stroke(cColorRed);
-        strokeWeight(3);
-        noFill();
-        rect(
+        p5.stroke(constants.cColorRed);
+        p5.strokeWeight(3);
+        p5.noFill();
+        p5.rect(
             pXOffset + (this.grid.columnsNb - 1) * this.cellSize,
             pYOffset + this.grid.rowsNb * this.cellSize + pTextSize * 1.2 + 2,
             this.cellSize,
             this.cellSize + 2
         );
 
-        pop(); // restore context
+        p5.pop(); // restore context
     }
 
     // display on the left of the grid the cNbRows first bonus in the attack queue from bottom to top
     displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void {
-        push(); // Save current drawing context
+        p5.push(); // Save current drawing context
 
         // Draw the bonus bar and active bonuses
-        stroke(cAttackQueueColor);
-        strokeWeight(1);
+        p5.stroke(p5.cAttackQueueColor);
+        p5.strokeWeight(1);
 
         let bonusIndex = 0;
 
@@ -622,8 +606,8 @@ export class Player {
             const bonusXOffset = pXOffset;
             const bonusYOffset = pYOffset + i * this.cellSize;
 
-            fill(cAttackQueueColor); // Fill the empty cells with white
-            rect(bonusXOffset, bonusYOffset, this.cellSize, this.cellSize);
+            p5.fill(constants.cAttackQueueColor); // Fill the empty cells with white
+            p5.rect(bonusXOffset, bonusYOffset, this.cellSize, this.cellSize);
 
             // set index to i when smaller than nb of bonus in queue, otherwise null
             // const bonusIndex = i < this.bonusFifoQueue.length ? i : null;
@@ -632,25 +616,25 @@ export class Player {
                 // retrieve bonusID & timeToLeave
                 const attack = this.receivedAttackQueue[bonusIndex];
                 const bonusID = attack.bonusID;
-                const timeToLeave = Math.floor(attack.timeToLeave / cFrameRate); // Convert time to leave in second with no digit
+                const timeToLeave = Math.floor(attack.timeToLeave / p5.cFrameRate); // Convert time to leave in second with no digit
 
                 this.grid.bonusHandler.drawBonus(
                     bonusID,
                     bonusXOffset + this.cellSize / 2,
                     bonusYOffset + this.cellSize / 2,
-                    this.cellSize * cBonusDrawSizeFactor
+                    this.cellSize * p5.cBonusDrawSizeFactor
                 );
 
                 // Display timeToLeave on the right of the first bonusID in the queue
                 if (i === this.grid.rowsNb - 1) {
                     // make timeToLeave blink every half second using framecount and modulo operator
-                    const displayTimeToLeave = frameCount % cFrameRate < cFrameRate / 2 ? timeToLeave : '';
-                    textStyle(BOLD)
+                    const displayTimeToLeave = p5.frameCount % constants.cFrameRate < constants.cFrameRate / 2 ? timeToLeave : '';
+                    p5.textStyle(p5.BOLD)
                         .textSize(pTextSize)
-                        .stroke(cAttackQueueColor)
+                        .stroke(constants.cAttackQueueColor)
                         .strokeWeight(1)
                         .fill(0)
-                        .textAlign(CENTER)
+                        .textAlign(p5.CENTER)
                         .text(displayTimeToLeave, bonusXOffset + this.cellSize / 2, bonusYOffset + this.cellSize * 2);
                 }
             }
@@ -658,23 +642,23 @@ export class Player {
         }
 
         // Draw bold square around active bonus
-        stroke(cColorRed)
+        p5.stroke(constants.cColorRed)
             .strokeWeight(3)
             .noFill()
             .rect(pXOffset, pYOffset + (this.grid.rowsNb - 1) * this.cellSize, this.cellSize, this.cellSize + 2);
 
         // Display BonusQueue description
-        textStyle(NORMAL)
+        p5.textStyle(p5.NORMAL)
             .textSize(pTextSize)
-            .stroke(cAttackQueueColor)
+            .stroke(constants.cAttackQueueColor)
             .strokeWeight(1)
             .fill(0)
-            .textAlign(LEFT)
+            .textAlign(p5.LEFT)
             .translate(pXOffset, pYOffset)
-            .rotate(HALF_PI)
+            .rotate(p5.HALF_PI)
             .text(`ATTACK`, 0, -2);
 
-        pop(); // restore context
+        p5.pop(); // restore context
     }
 
 }

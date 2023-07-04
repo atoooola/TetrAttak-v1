@@ -48,7 +48,6 @@ export class Grid {
     // Status
     this.isWaiting = false;
     this.simulationMode = pSimulationMode;
-    this.cells = [];                          // Array containing grid cells
     // Context
     this.playerID = pPlayerID;
     // Handler
@@ -203,7 +202,7 @@ export class Grid {
 
   // Remove a line by setting all its values to constants.cEmptyPos
   // Then shift down all lines above
-  removeLine(pRow: number) {
+  public  removeLine(pRow: number) {
     if (constants.cDebugGridClass == true) {
       this.dumpGrid();
     }
@@ -243,7 +242,7 @@ export class Grid {
 
   // Remove a line & reset all cells attributes
   // Then shift down all lines above
-  removeAllLine() {
+  public removeAllLine() {
     // Shift all lines above the given row down by one
     for (let row = 0; row < this.rowsNb; row++) {
       for (let col = 0; col < this.columnsNb; col++) {
@@ -259,7 +258,7 @@ export class Grid {
   }
 
   // Clear all the bonuses in the grid by setting their content to constants.cEmptyPos
-  clearBonuses() {
+  public clearBonuses() {
     for (let row = 0; row < this.rowsNb; row++) {
       for (let col = 0; col < this.columnsNb; col++) {
         if (this.cells[row][col].content in this.bonusHandler.bonusTypes) {
@@ -269,14 +268,14 @@ export class Grid {
     }
   }
 
-  highlightLine(pRow: number) {
+  private highlightLine(pRow: number) {
     for (let col = 0; col < this.columnsNb; col++) {
       this.cells[pRow][col].content = constants.cHighLightedCell; // Assign cHighLightedCell to indicate a highlighted cell
     }
   }
 
   // Add a tetrimino to the grid when it cannot move anymore (isValidPosition == false)
-  addTetriminoToGrid(pTetrimino: any) {
+  public addTetriminoToGrid(pTetrimino: any) {
     // Transfer the color of each unit of the tetrimino to the grid cells array
     for (let row = 0; row < pTetrimino.shape.length; row++) {
       for (let col = 0; col < pTetrimino.shape[row].length; col++) {
@@ -291,7 +290,7 @@ export class Grid {
 
   // Add random bonus in one of the filled cell of the grid
   // taking into account the various probabilities of each bonus
-  private addBonusInActivePlayerGrid(pNbBonus: number): void {
+  public addBonusInActivePlayerGrid(pNbBonus: number): void {
     let firstNonEmptyRow = this.firstNonEmptyRow(); // limit bad allocation by limiting search to nonEmpty rows
 
     // if no bonus can be added because the grid is empty, add enough cells on the last row
@@ -344,7 +343,7 @@ export class Grid {
   }
 
   // raise grid by several lines following another player attack
-  private raiseGrid(pNbLinesCleared: number): void {
+  public raiseGrid(pNbLinesCleared: number): void {
     if (pNbLinesCleared == 0) {
       return;
     } else {
@@ -389,7 +388,7 @@ export class Grid {
 
   // Check for completed lines, remove them and shift the remaining lines down
   // return the number of lines deleted between 0 and 4
-  private removeCompletedLines(): number {
+  public removeCompletedLines(): number {
     let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
 
     for (let row = this.rowsNb - 1; row >= 0;) {
@@ -424,7 +423,7 @@ export class Grid {
   // Emit "constants.cEventLinesCleared" event with the number of lines cleared
   // If not in simulation mode, Emit "constants.cEventBonusesWon" event with the Bonus that were present in the lines cleared
   // return the number of lines deleted between 0 and 4
-  private async removeCompletedLinesAndDisplayBlink(pDisplay = true): Promise<number> {
+  public async removeCompletedLinesAndDisplayBlink(pDisplay = true): Promise<number> {
     let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
     const bonusesWon: string[] = []; // array to store the bonuses won in the completed lines
 
@@ -475,7 +474,7 @@ export class Grid {
     return linesToBeCleared;
   }
 
-  async delay(pDelayMs: number): Promise<void> {
+  private async delay(pDelayMs: number): Promise<void> {
     // creates a "Promise" object to handle asynchronous operations 
     // A Promise is an object that represents the eventual completion (or failure) of an asynchronous operation and its resulting value.
     // resolve function should be called with the resulting value when the asynchronous operation is successful.
@@ -483,7 +482,7 @@ export class Grid {
   }
 
   // Display the grid on the canvas
-  displayGrid(pxOffset: number, pyOffset: number, pCellsize: number): void {
+  public displayGrid(pxOffset: number, pyOffset: number, pCellsize: number): void {
     // Draw a grey background for the grid
     p5.fill(constants.cColorDarkGrey);
     p5.strokeWeight(1);
@@ -537,7 +536,7 @@ export class Grid {
     }
   }
 
-  dumpGrid(): void {
+  public dumpGrid(): void {
     this.cells.forEach((rowCells, rowIndex) => {
       let rowString = '';
       rowCells.forEach((cell, col) => {

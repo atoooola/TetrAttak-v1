@@ -103,15 +103,15 @@ export class Tetrimino {
 
     private tetriminoQueue: TetriminoQueue;               // Shared pool of tetriminos to play
     private eventBus: EventBus;                           // shared Event queue between players
-    private playerID: number;                             // Player ID between 0 & 99
-    private shapeID: string;                              // Tetrimino Shaped ID
-    private speed: number;                                // Current game speed of Tetrimino
-    private position: p5.Vector;                          // current Tetrimino position  
+    public  playerID: number;                             // Player ID between 0 & 99
+    public  shapeID: string;                              // Tetrimino Shaped ID
+    public  speed: number;                                // Current game speed of Tetrimino
+    public  position: p5.Vector;                          // current Tetrimino position  
     private sprawnPosition: p5.Vector;                    // position where the tetrimino should sprawn
-    private color: number[];                              //  
-    private timeCounter: number;                          // Time counter controlling tetrimino fall to the next row
-    private simulationMode: boolean;                      // Used in simulation mode to avoid raising events
-    private shapeObject: TetriminoShapeType;              // Tetrimino shape
+    public  color: number[];                              //  
+    public  timeCounter: number;                          // Time counter controlling tetrimino fall to the next row
+    public  simulationMode: boolean;                      // Used in simulation mode to avoid raising events
+    public  shapeObject: TetriminoShapeType;              // Tetrimino shape
     private shapesTypes: typeof Tetrimino.shapesTypes;    // Reference to the static member shapesTypes for reverse compatibility
   
     constructor(

@@ -6,7 +6,6 @@
 // npx tsc                                      // Compile .ts files and generate .js
 // npx tsc --outDir compiledJs                  // Compile .ts files and generate .js in "compiledJS" folder
 
-
 // Add documentation module JSDoc ?
 
 // Feature List
@@ -125,182 +124,18 @@
 
 // Note pretty print : ctrl k + ctrl f or shift alt f
 
-// ///////////////////////////////////////////////////////////////////
-// Constant & parameters definition
-// ///////////////////////////////////////////////////////////////////
-
-// Debug & log
-const cInputEventsDebug         = false;        // Debug Keyboard detection
-const cScoringDebug             = false;        // DebudFlag
-const cDebugSamePiece           = false;         // only use one piece (no random)
-const cDebugPieceID             = "P";          // 
-const cDebugBotAttack           = true;         // activate keyboard to capture attack key
-const cDebugGridClass           = false;         // activate keyboard to capture attack key
-
-const cLogError                 = true;         // Log error message
-const cLogWarning               = true;         // Log warning message
-const cLogInformation           = true;         // Log warning message
-
-// Log constants
-const cLogErrorText             = "ERRR";
-const cLogWarningText           = "WARN";
-const cLogInformationText       = "INFO";
-const cLogSeparator             = ";"; 
-
-
-// Sizing 
-const cQueueBatchSize             = 10;           // #Tetrino batch size for the queue
-const cNbNextTetriminoToDisplay   = 3;
-
-// Game sizing  
-const cNbRows                     = 20;           // Grid is 20 lines
-const cNbColumns                  = 10;           // Per 10 Columns
-const cDefaultPlayersNb           = 2;
-const cMaxPlayersNb               = 2;            // 3 player max
-
-// Display control - Global
-const cWidth                      = 800;
-const cHeight                     = 550;
-const cMainGridsToDisplay         = 2;            // Number of large grids displayed on the screen
-const cGameMenuScreen             = "GameMenuScreen";
-const cGameBoardScreen            = "GameBoardScreen";
-let   gActiveScreen               = cGameMenuScreen;
-const cFrameRate                  = 60;
-
-// Display control - Tetris game screen
-const cCellSize                   = 20;           // 20 pixels by default
-const cBonusDrawSizeFactor        = 0.9;          // Bonus is 90% of cellSize
-const cCellSizeSmall              = 7;
-const cGridYOffset                = 75;           // Y offset for playes grid
-const cTextSize                   = 20;           // Y offset for playes grid
-const cGameOverTextSize           = 28;           // Y offset for playes grid
-const cNextTetriminoGridXOffset   = 15;           // 15 pixels between grid and next tetriminos
-const cAttackColumnCellSizeFactor = 1.5;          // Attack queue display is 1.5 a cell size
-const cNextTetriminoZoomFactor    = 0.75; 
-const cWeightDarkeningFactor      = 0.6;          // Darken tetrimino in the grid by 40% for each weight unit above 1
-const cNextTetriminoHeight        = cCellSize * 2.5 * cNextTetriminoZoomFactor; // Plan two rows per tetrimino
-const cHoldTetriminoHeight        = cCellSize * 4.0 * cNextTetriminoZoomFactor; // Up to fout rows for the bat when rotated vertically
-
-// Gameplay
-const cActiveAttacksTimeToLive   = cFrameRate * 5; // TimeToLeave between attack reception & ignition
-
-
-// Speed control
-const cRemovedLineDelay           = 200;          // Delay before removing the lines cleared in ms
-const cStartLevel                 = 2;            // player starting level
-const cKeyRepeatThreshold         = 8;            // threesold for trigerring left-right key repeatition
-const cAccelerateDefaultSpeed     = 20;           // when presseing accelerate key, the default speed is level 10 (but can be more depending on active level)
-
-// color
-const cColorRed                   = [128,0,0];    // red color
-const cWhiteColor                 = [255,255,255];// white color
-const cColorYellow                = [255, 255, 0];// Yellow
-const cColorCyan                  = [0, 255, 255];// Cyan
-const cColorPurple                = [128, 0, 128];// Purple
-const cColorGreen                 = [0, 255, 0];  // Green
-const cColorBlue                  = [0, 0, 255];  // Blue
-const cColorOrange                = [255, 165, 0];// Orange
-const cColorMediumGrey            = [128,128,128];// Medium Grey color
-const cColorHighLightedCell       = [240,160,160]; // Color for highlighing cells of completed line before they deaseper
-const cColorDarkGrey              = 80;           // dark grey color for the tetrimino placed in the grid
-const cGreyBackground             = 200;
-
-
-// Grid Cells values & color
-const cTetriminoDefaultColor      = cColorRed;    // default red for falling te
-const cTetriminoShadowColor       = [250,200,200];// default light red color for falling te
-const cBonusQueueColor            = [200,200,200];//  
-const cAttackQueueColor           = [200,200,200];//  
-const cHighLightedCell            = "H";          // Cells to be highlightd before removed
-const cEmptyPos                   = 0;            // cell grid not filled with  a tetrimino
-const cStandardFilledCell         = "F";          // medium grey
-const cInfiniteTTL                = -1;           // infinite time to live
-const cDefaultCellWeight          = 1;            // each cell weight one per default
-const cDefaultCellTimeToLive      = cInfiniteTTL; //
-const cDefaultCellEffect          = null;
-
-// player type
-const cLocalPlayer                = "local";
-const cLocalBotPlayer             = "localBot";
-const cBotPlayer                  = "bot";
-const cNetworkPlayer              = "network";
-
-// PlayerIDs
-const cQueueIDPlayers = Array.from({ length: 8 }, (_, i) => i); //Setup Players IDs with numbers from 1 to 8
-
-// Bot config
-const cRandomSelectOneOfBestMove= false;          // when several move have the same score, randomly select one
-
-
-// holds player data and provides functions to update the score
-const cPointPerTetrimino          = 1;            // 10 points for each valid tetrimino placed
-const cPointPerLine               = 10;           // 100 points for the first line
-const cEventLinesCleared          = "cEventLinesCleared";
-const cEventTetriminoAdded        = "cEventTetriminoAdded";
-const cEventGameOver              = "cEventGameOver";
-const cEventHoldTetrimino         = "cEventHoldTetrimino";
-const cEventBonusesWon            = "cEventBonusesWon";
-const cEventAttackReceived        = "cEventAttackReceived";
-const cEventSwapGrid              = "cEventSwapGrid";
-const cEventSendPlusTetrimino     = "cEventSendPlusTetrimino";
-
-// Attack target
-const cAttackOwn                  = "own";            // send effect to own player
-const cAttackPreviousPlayer       = "AttackPrevious"; // send effect to player scoring before
-const cAttackNextPlayer           = "AttackNext";     // send effect to next  player
-
-// Bonus ID
-const cBonusAttack                = "A";              // Add a line bonus 
-const cBonusSpecialBlocksClear    = "B";              // Special block clear
-const cBonusClearLine             = "C";              // clear bottom line
-const cBonusGravity               = "G";              // fill all holes with the block above
-const cBonusNuke                  = "N";              // Efface tous les blocs du terrain ciblé
-const cBonusSwap                  = "S";              // Swap game fields
-const cBonusPlus                  = "P";              // Swap Hold with plus tetrimino
-
-// Tetrimino ID
-const cPlusTetrimino              = "P";              //  
-const cLTetriminoID               = "L";              //  
-const cITetriminoID               = "I";              //  
-const cZTetriminoID               = "Z";              //  
-const cJTetriminoID               = "J";              //  
-const cOTetriminoID               = "O";              //  
-const cTTetriminoID               = "T";              //  
-const cSTetriminoID               = "S";              //  
-
-// Player 1 default keyboard setting
-const cP1InputSettings = {
-  left: 74, // Keycode for "j"
-  right: 76, // Keycode for "l"
-  rotateLeft: 75, // Keycode for "k"
-  rotateRight: 73, // Keycode for "i"  
-  drop: 32, // space
-  accelerate: 17, // CTRL
-  hold : 72, //h
-  attackLeft : 81, //q
-  attackOwn : 83, //s
-  attackRight : 68 //d
-};
-
-// Player 2 default keyboard setting
-const cP2iInputSettings = {
-  left: 97, // Keycode for numpad 1
-  right: 99, // Keycode for numpad 3
-  rotateLeft: 98, // Keycode for numpad 2
-  rotateRight: 101, // Keycode for numpad 5
-  drop: 40,      // down arrow
-  accelerate: 38, // up arrow
-  hold : 39, // right arrow
-  attackLeft : 103, //7 for numpad
-  attackOwn : 104, //8
-  attackRight : 105 //9
-};
+// Import dependencies
+import * as constants from './constants';
+import * as p5 from 'p5';
+import { Game } from './game';
+import { Player } from './player';
 
 // ///////////////////////////////////////////////////////////////////
 // Global variables
 // ///////////////////////////////////////////////////////////////////
 
 let gGame: Game[] = []; // Store all the game
+let gActiveScreen:string = constants.cGameMenuScreen;
 
 // ///////////////////////////////////////////////////////////////////
 // Game management
@@ -308,8 +143,8 @@ let gGame: Game[] = []; // Store all the game
 
 function setup(): void {
   // Setup canvas
-  createCanvas(cWidth, cHeight);
-  frameRate(cFrameRate);  
+  p5.createCanvas(constants.cWidth, constants.cHeight);
+  p5.frameRate(constants.cFrameRate);  
 }
 
 // ///////////////////////////////////////////////////////////////////
@@ -317,27 +152,28 @@ function setup(): void {
 // ///////////////////////////////////////////////////////////////////
 
 function draw(): void {
-  if (gActiveScreen == cGameMenuScreen) {
+  if (gActiveScreen == constants.cGameMenuScreen) {
     drawMenuScreen();
-  } else if (gActiveScreen == cGameBoardScreen) {
+  } else if (gActiveScreen == constants.cGameBoardScreen) {
     drawGameScreen();
   }
 }
   
 function drawMenuScreen(): void {
   // Setup context
-  push(); // Store default draw context
-  background(220); // Flush screen
+  p5.push() // Store default draw context
+    .background(220); // Flush screen
 
   // Title
-  fill(0);
-  textSize(cTextSize*1.6);    //32
-  textAlign(CENTER, CENTER);
+  p5.fill(0)
+    .textSize(constants.cTextSize*1.6)    //32
+    .textAlign(p5.CENTER, p5.CENTER);
+  
   // ASCII art title
-  fill(0);
-  textSize(cTextSize*.8);     //16
-  textAlign(CENTER, TOP);
-  textFont('Courier New');
+  p5.fill(0)
+    .textSize(constants.cTextSize*.8)     //16
+    .textAlign(p5.CENTER, p5.TOP)
+    .textFont('Courier New');
   const asciiArt = `
     ______    ___ ______  ____     ____  ______   ____  __  _ 
    |      |  /  _]      ||    \\  /    ||      | /    ||  |/ ]
@@ -347,69 +183,69 @@ function drawMenuScreen(): void {
       |  |  |     | |  |  |  .  \\|  |  |  |  |  |  |  ||  .  |
       |__|  |_____| |__|  |__|\\_||__|__|  |__|  |__|__||__|\\_|'`;
 
-  text(asciiArt, width / 2, height / 8);
+  p5.text(asciiArt, p5.width / 2, p5.height / 8);
 
   // Display the options
   // Start one player game option
-  if (frameCount % cFrameRate < cFrameRate * .75) {
-    fill(0);
-    textSize(cTextSize);
-    textAlign(CENTER, CENTER);
-    text("Start one player Game", width / 2, height / 4 * 3);
+  if (p5.frameCount % constants.cFrameRate < constants.cFrameRate * .75) {
+    p5.fill(0)
+      .textSize(constants.cTextSize)
+      .textAlign(p5.CENTER, p5.CENTER);
+    p5.text("Start one player Game", p5.width / 2, p5.height / 4 * 3);
   }
 
   // Start two local players game option
-  if (frameCount % cFrameRate < cFrameRate * .75) {
-    fill(0);
-    textSize(cTextSize);
-    textAlign(CENTER, CENTER);
-    text("Start two local players Game", width / 2, height / 4 * 3 + cTextSize * 2 );
+  if (p5.frameCount % constants.cFrameRate < constants.cFrameRate * .75) {
+    p5.fill(0)
+      .textSize(constants.cTextSize)
+      .textAlign(p5.CENTER, p5.CENTER);
+    p5.text("Start two local players Game", p5.width / 2, p5.height / 4 * 3 + constants.cTextSize * 2 );
   }
 
-  pop(); // restore default context
+  p5.pop(); // restore default context
 
   // Check if any option is clicked
   if (
-    mouseIsPressed &&
-    mouseX >= width / 2 - 100 &&
-    mouseX <= width / 2 + 100 &&
-    mouseY >= (height / 4 * 3) - cTextSize &&
-    mouseY <= (height / 4 * 3) + cTextSize * 3
+    p5.mouseIsPressed &&
+    p5.mouseX >= p5.width / 2 - 100 &&
+    p5.mouseX <= p5.width / 2 + 100 &&
+    p5.mouseY >= (p5.height / 4 * 3) - constants.cTextSize &&
+    p5.mouseY <= (p5.height / 4 * 3) + constants.cTextSize * 3
   ) {
     // Create a game & switch to game mode
-    const game: Game = new Game(cMaxPlayersNb, cMainGridsToDisplay);
+    const game: Game = new Game(constants.cMaxPlayersNb, constants.cMainGridsToDisplay);
     gGame.push(game);
 
-    gActiveScreen = cGameBoardScreen;
+    gActiveScreen = constants.cGameBoardScreen;
     // There is always player 1
-    game.addPlayer(cQueueIDPlayers[0], cLocalPlayer, cStartLevel, cCellSize, cP1InputSettings);
+    game.addPlayer(constants.cQueueIDPlayers[0], constants.cLocalPlayer, constants.cStartLevel, constants.cCellSize, constants.cP1InputSettings);
 
-    if (mouseY <= height / 4 * 3) {
+    if (p5.mouseY <= p5.height / 4 * 3) {
     } else {
       // Start a new two local players game
       // Set the number of local players to 2
-      game.addPlayer(cQueueIDPlayers[1], cLocalPlayer, cStartLevel, cCellSize, cP2iInputSettings);
+      game.addPlayer(constants.cQueueIDPlayers[1], constants.cLocalPlayer, constants.cStartLevel, constants.cCellSize, constants.cP2iInputSettings);
     }
 
     // Add bot players at the remaining seats
-    for (let i = game.playerContexts.length; i < cMaxPlayersNb; i++) {
-      let cellSize: number = cCellSizeSmall;
-      let inputSettings: InputSettings | null = null;   // by default no keys for bots
+    for (let i = game.playerContexts.length; i < constants.cMaxPlayersNb; i++) {
+      let cellSize: number = constants.cCellSizeSmall;
+      let inputSettings:constants.InputSettings | null = null;   // by default no keys for bots
 
       // Bot debug mode where we used player 2 keyboards to generate events
-      if (cDebugBotAttack == true) {
-        inputSettings = cP2iInputSettings;
+      if (constants.cDebugBotAttack == true) {
+        inputSettings = constants.cP2iInputSettings;
       }
 
       // By default bots have small grids except for the 1st bot in two local player mode
       if (i < game.bigGridsToDisplay) {
-        cellSize = cCellSize;
+        cellSize = constants.cCellSize;
       }
       
       game.addPlayer(
-        cQueueIDPlayers[game.activeNbOfPlayers],
-        cLocalBotPlayer,
-        cStartLevel,
+        constants.cQueueIDPlayers[game.activeNbOfPlayers],
+        constants.cLocalBotPlayer,
+        constants.cStartLevel,
         cellSize,
         inputSettings
       ); 
@@ -439,13 +275,13 @@ function drawGameScreen(): void {
 
 function mouseClicked(): void {
   // Handle mouse clicks based on the current game state
-  if (gActiveScreen === cGameMenuScreen) {
+  if (gActiveScreen === constants.cGameMenuScreen) {
     // Check if menu options are clicked
-    if (mouseX >= width / 2 - 100 && mouseX <= width / 2 + 100 &&
-        mouseY >= height / 2 - cTextSize && mouseY <= height / 2 + cTextSize) {
-          gActiveScreen = cGameBoardScreen; // Switch to the game state
+    if (p5.mouseX >= p5.width / 2 - 100 && p5.mouseX <= p5.width / 2 + 100 &&
+        p5.mouseY >= p5.height / 2 - constants.cTextSize && p5.mouseY <= p5.height / 2 + constants.cTextSize) {
+          gActiveScreen = constants.cGameBoardScreen; // Switch to the game state
     }
-  } else if (gActiveScreen === cGameBoardScreen) {
+  } else if (gActiveScreen === constants.cGameBoardScreen) {
     // Handle game-specific mouse interactions
     // ...
     // ...
@@ -456,37 +292,37 @@ function mouseClicked(): void {
 // KeyReleased() and keyPressed need to be implemented to avoid porblem witk KeyIsDonw()
 // If not implemented, it seems that the key events are not properly consumed and keys stays down even after being released
 function keyReleased(): void {
-  if (cInputEventsDebug) {
-    console.log("KEY_RELEASED:", keyCode);
+  if (constants.cInputEventsDebug) {
+    console.log("KEY_RELEASED:", p5.keyCode);
   }
 }
 
 function keyPressed(): void {
   const activeGame: Game = gGame[0];
 
-  if (cInputEventsDebug) {
-    console.log("KEY_PRESSED:", keyCode);
+  if (constants.cInputEventsDebug) {
+    console.log("KEY_PRESSED:", p5.keyCode);
   }
   // Check if gGame is defined and contains at least one element
   if (typeof gGame !== 'undefined' && gGame.length > 0) {
     for (let i = 0; i < activeGame.playerContexts.length; i++) {
-      const playerContext: PlayerContext = activeGame.playerContexts[i];
+      const playerContext:Player = activeGame.playerContexts[i];
       let targetPlayerID: string;
 
       // Handle input of every player with keyboard
       if (playerContext.inputSettings !== null) {
-        if (keyCode === playerContext.inputSettings.attackOwn) {     
+        if (p5.keyCode === playerContext.inputSettings.attackOwn) {     
           // send to own
           playerContext.sendAttack(playerContext.playerID, playerContext.playerID );
-        } else if (keyCode === playerContext.inputSettings.attackLeft) {
+        } else if (p5.keyCode === playerContext.inputSettings.attackLeft) {
           // Send to previous player
-          const cNextPlayerID: string = activeGame.getNextPlayerIDByScore(playerContext.playerID);
+          const cNextPlayerID: number = activeGame.getNextPlayerIDByScore(playerContext.playerID);
           playerContext.sendAttack(cNextPlayerID, playerContext.playerID);
-        } else if (keyCode === playerContext.inputSettings.attackRight) {
+        } else if (p5.keyCode === playerContext.inputSettings.attackRight) {
           // Send to previous player
-          const cPreviousPlayerID: string = activeGame.getPreviousPlayerIDByScore(playerContext.playerID);
+          const cPreviousPlayerID: number = activeGame.getPreviousPlayerIDByScore(playerContext.playerID);
           playerContext.sendAttack(cPreviousPlayerID, playerContext.playerID);
-        } else if (keyCode === playerContext.inputSettings.drop) {
+        } else if (p5.keyCode === playerContext.inputSettings.drop) {
           // managed drop as keypressed to avoid fast auto-repeat
           playerContext.tetrimino.drop(playerContext.grid);
         }  
@@ -496,49 +332,49 @@ function keyPressed(): void {
 }
 
 
-//keyIsDown() checks if a specific key down and support continuous input when moving Tetrimino left, right, or down.
-function handleInput(pPlayerContext: PlayerContext): void {
+//p5.keyIsDown() checks if a specific key down and support continuous input when moving Tetrimino left, right, or down.
+function handleInput(pPlayerContext:Player): void {
   // Increment the move delay counters
   pPlayerContext.keyMoveDelay++;
 
   // Check if at least one key is down
   // avoid consuming the keyMoveDelay even if no key is pressed
   if (
-    keyIsDown(pPlayerContext.inputSettings.left) ||
-    keyIsDown(pPlayerContext.inputSettings.right) ||
-    keyIsDown(pPlayerContext.inputSettings.rotateRight) ||
-    keyIsDown(pPlayerContext.inputSettings.rotateLeft) ||
-    //keyIsDown(pPlayerContext.inputSettings.drop) ||
-    keyIsDown(pPlayerContext.inputSettings.accelerate) ||
-    keyIsDown(pPlayerContext.inputSettings.hold) 
-    //keyIsDown(pPlayerContext.inputSettings.leftAttack) ||
-    //keyIsDown(pPlayerContext.inputSettings.ownAttack) ||
-    //keyIsDown(pPlayerContext.inputSettings.rightAttack) 
+    p5.keyIsDown(pPlayerContext.inputSettings.left) ||
+    p5.keyIsDown(pPlayerContext.inputSettings.right) ||
+    p5.keyIsDown(pPlayerContext.inputSettings.rotateRight) ||
+    p5.keyIsDown(pPlayerContext.inputSettings.rotateLeft) ||
+    //p5.keyIsDown(pPlayerContext.inputSettings.drop) ||
+    p5.keyIsDown(pPlayerContext.inputSettings.accelerate) ||
+    p5.keyIsDown(pPlayerContext.inputSettings.hold) 
+    //p5.keyIsDown(pPlayerContext.inputSettings.leftAttack) ||
+    //p5.keyIsDown(pPlayerContext.inputSettings.ownAttack) ||
+    //p5.keyIsDown(pPlayerContext.inputSettings.rightAttack) 
   ) {
     // Handle inputs for the player
-    if (pPlayerContext.keyMoveDelay >= cKeyRepeatThreshold) {
+    if (pPlayerContext.keyMoveDelay >= constants.cKeyRepeatThreshold) {
       pPlayerContext.keyMoveDelay = 0;      // init keyboard wait cycle
 
-      if (keyIsDown(pPlayerContext.inputSettings.left)) {
+      if (p5.keyIsDown(pPlayerContext.inputSettings.left)) {
         pPlayerContext.tetrimino.moveHorizontally(pPlayerContext.grid, -1);
-      } else if (keyIsDown(pPlayerContext.inputSettings.right)) {
+      } else if (p5.keyIsDown(pPlayerContext.inputSettings.right)) {
         pPlayerContext.tetrimino.moveHorizontally(pPlayerContext.grid, 1);
-      } else if (keyIsDown(pPlayerContext.inputSettings.rotateRight)) {
+      } else if (p5.keyIsDown(pPlayerContext.inputSettings.rotateRight)) {
         pPlayerContext.tetrimino.rotate(pPlayerContext.grid, 1);
-      } else if (keyIsDown(pPlayerContext.inputSettings.rotateLeft)) {
+      } else if (p5.keyIsDown(pPlayerContext.inputSettings.rotateLeft)) {
         pPlayerContext.tetrimino.rotate(pPlayerContext.grid, 3);
-      } else if (keyIsDown(pPlayerContext.inputSettings.accelerate)) {
+      } else if (p5.keyIsDown(pPlayerContext.inputSettings.accelerate)) {
         pPlayerContext.tetrimino.speed = Math.max(
-          cAccelerateDefaultSpeed,
+          constants.cAccelerateDefaultSpeed,
           pPlayerContext.gamelevel
         );
-      } else if (keyIsDown(pPlayerContext.inputSettings.hold)) {
+      } else if (p5.keyIsDown(pPlayerContext.inputSettings.hold)) {
         pPlayerContext.holdTetrimino();
       } 
     }
   }
 
-  if (pPlayerContext.keyMoveDelay >= cKeyRepeatThreshold) {
+  if (pPlayerContext.keyMoveDelay >= constants.cKeyRepeatThreshold) {
     // acceleration stop if the accelerate key is not maintained down
     pPlayerContext.tetrimino.speed = pPlayerContext.gamelevel;
   }
