@@ -1,10 +1,10 @@
 // Importing necessary classes and constants
 import p5 from 'p5';
-import * as constants from './constants';
-import { TetriminoQueue } from './tetriminoQueue';
-import { EventBus } from './eventBus';
-import { Tetrimino } from './tetrimino';
-import { Player } from './player';
+import * as constants from './constants.js';
+import { TetriminoQueue } from './tetriminoQueue.js';
+import { EventBus } from './eventBus.js';
+import { Tetrimino } from './tetrimino.js';
+import { Player } from './player.js';
 
 
 // interface PlayerContext {

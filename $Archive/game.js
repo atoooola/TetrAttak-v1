@@ -4,7 +4,7 @@
 class Game {
   constructor(pMaxPlayerNb, pBigGridsToDisplay) {
     /// Control parameters 
-    this.bigGridsToDisplay = pBigGridsToDisplay;  // Number of main players screens to display (1 or 2)
+    this.bigGridsToDisplay = pBigGridsToDisplayccc;  // Number of main players screens to display (1 or 2)
     this.maxPlayerNb = pMaxPlayerNb;              // PlayerN  umber (act as player ID)
     this.activeNbOfPlayers = 0;                   // Number of active players
 
@@ -21,7 +21,6 @@ class Game {
     /// setup event handler
     this.eventBus.subscribe(cEventSwapGrid, this.eventSwapGrid.bind(this));
     this.eventBus.subscribe(cEventSendPlusTetrimino, this.eventSendPlusTetrimino.bind(this));
-
   }
 
   // ////////////////////////////////////////////////////////////////////////////////////////////

@@ -1,8 +1,8 @@
 
-import * as constants from './constants';
+import * as constants from './constants.js';
 import * as p5 from 'p5';
-import { EventBus } from './eventBus';
-import { BonusHandler } from './bonusHandler';
+import { EventBus } from './eventBus.js';
+import { BonusHandler } from './bonusHandler.js';
 
 // Define the format for a grid Cell
 type Cell = {

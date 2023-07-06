@@ -1,5 +1,6 @@
 // Typescript configuration //////////////
 // npm install -g typescript                    // Install TypeScript
+// npm install p5
 // npm install typescript ts-node --save-dev    // Install dependencies: 
 // npx tsc --init                               // Setup Typescript compiler options 
 // npx tsc                                      // Compile .ts files and generate .js

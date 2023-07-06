@@ -1,13 +1,13 @@
 
 // Import dependencies
-import * as constants from './constants';
+import * as constants from './constants.js';
 import * as p5 from 'p5';
-import { EventBus } from './eventBus';
-import { TetriminoQueue } from './tetriminoQueue';
-import { BonusHandler } from './bonusHandler';
-import { Grid } from './Grid';  
-import { Tetrimino } from './tetrimino';  
-import { BotPlayer } from './botPlayer';   
+import { EventBus } from './eventBus.js';
+import { TetriminoQueue } from './tetriminoQueue.js';
+import { BonusHandler } from './bonusHandler.js';
+import { Grid } from './Grid.js';  
+import { Tetrimino } from './tetrimino.js';  
+import { BotPlayer } from './botPlayer.js';   
 
 
 export class Player {

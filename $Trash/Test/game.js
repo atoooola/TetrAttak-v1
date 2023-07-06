@@ -1,13 +1,10 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.Game = void 0;
 // Importing necessary classes and constants
-var p5_1 = require("p5");
-var constants = require("./constants");
-var tetriminoQueue_1 = require("./tetriminoQueue");
-var eventBus_1 = require("./eventBus");
-var tetrimino_1 = require("./tetrimino");
-var player_1 = require("./player");
+import p5 from 'p5';
+import * as constants from './constants';
+import { TetriminoQueue } from './tetriminoQueue';
+import { EventBus } from './eventBus';
+import { Tetrimino } from './tetrimino';
+import { Player } from './player';
 // interface PlayerContext {
 //     playerID: number;
 //     playerType: string;
@@ -18,8 +15,8 @@ var player_1 = require("./player");
 //     inputSettings: any; // Replace `any` with the actual type
 //     // ... other properties of PlayerContext
 //   }
-var Game = /** @class */ (function () {
-    function Game(pMaxPlayerNb, pBigGridsToDisplay) {
+export class Game {
+    constructor(pMaxPlayerNb, pBigGridsToDisplay) {
         /// Control parameters 
         this.bigGridsToDisplay = pBigGridsToDisplay; // Number of main players screens to display (1 or 2)
         this.maxPlayerNb = pMaxPlayerNb; // PlayerN  umber (act as player ID)
@@ -29,25 +26,26 @@ var Game = /** @class */ (function () {
         /// Game main data
         this.playerContexts = []; // Store reference for each player context object
         /// Create event handlers shared between players
-        this.tetriminoQueue = new tetriminoQueue_1.TetriminoQueue(constants.cQueueBatchSize, pMaxPlayerNb);
-        this.eventBus = new eventBus_1.EventBus();
+        this.tetriminoQueue = new TetriminoQueue(constants.cQueueBatchSize, pMaxPlayerNb);
+        this.eventBus = new EventBus();
         /// setup event handler
         this.eventBus.subscribe(constants.cEventSwapGrid, this.eventSwapGrid.bind(this));
         this.eventBus.subscribe(constants.cEventSendPlusTetrimino, this.eventSendPlusTetrimino.bind(this));
     }
+    
     // ////////////////////////////////////////////////////////////////////////////////////////////
     // Event management functions
     // > eventSwapGrid(pTargetPlayerID, pEmittingPLayerID) 
     // ////////////////////////////////////////////////////////////////////////////////////////////
     /// Swap Emitting & Target player grids
     // Those events are registered only once per game so no need to check for playersID
-    Game.prototype.eventSwapGrid = function (pTargetPlayerID, pEmittingPlayerID) {
+    eventSwapGrid(pTargetPlayerID, pEmittingPlayerID) {
         // Find each player's context
-        var targetPlayer = this.playerContexts.find(function (player) { return player.playerID === pTargetPlayerID; });
-        var emittingPlayer = this.playerContexts.find(function (player) { return player.playerID === pEmittingPlayerID; });
+        const targetPlayer = this.playerContexts.find((player) => player.playerID === pTargetPlayerID);
+        const emittingPlayer = this.playerContexts.find((player) => player.playerID === pEmittingPlayerID);
         if (targetPlayer && emittingPlayer) {
             // Swap the grid references of both players & bot that hold a copy of the handler
-            var tempGrid = targetPlayer.grid;
+            const tempGrid = targetPlayer.grid;
             targetPlayer.grid = emittingPlayer.grid;
             targetPlayer.bot.grid = emittingPlayer.grid;
             emittingPlayer.grid = tempGrid;
@@ -56,18 +54,18 @@ var Game = /** @class */ (function () {
         else if (constants.cLogError === true) {
             console.log(constants.cLogErrorText + constants.cLogSeparator + constants.cEventSwapGrid + constants.cLogSeparator + pEmittingPlayerID + constants.cLogSeparator + "Cannot swap grid. No grid found for" + pTargetPlayerID);
         }
-    };
+    }
     /// Send + tetrimino in the hold queue
-    Game.prototype.eventSendPlusTetrimino = function (pTargetPlayerID, pEmittingPlayerID) {
+    eventSendPlusTetrimino(pTargetPlayerID, pEmittingPlayerID) {
         // Find each player's context
-        var targetPlayer = this.playerContexts.find(function (player) { return player.playerID === pTargetPlayerID; });
+        const targetPlayer = this.playerContexts.find((player) => player.playerID === pTargetPlayerID);
         if (targetPlayer) {
-            targetPlayer.holdedTetrimino = new tetrimino_1.Tetrimino(this.tetriminoQueue, this.eventBus, pTargetPlayerID, constants.cPlusTetrimino, targetPlayer.gamelevel, constants.cTetriminoDefaultColor, p5_1.default.createVector(Math.floor(targetPlayer.grid.columnsNb / 2) - 1, 0));
+            targetPlayer.holdedTetrimino = new Tetrimino(this.tetriminoQueue, this.eventBus, pTargetPlayerID, constants.cPlusTetrimino, targetPlayer.gamelevel, constants.cTetriminoDefaultColor, p5.createVector(Math.floor(targetPlayer.grid.columnsNb / 2) - 1, 0));
         }
         else if (constants.cLogError === true) {
             console.log(constants.cLogErrorText + constants.cLogSeparator + constants.cEventSendPlusTetrimino + constants.cLogSeparator + pTargetPlayerID + constants.cLogSeparator + "Cannot set + tetrimino. Unable to retrieve target player context.");
         }
-    };
+    }
     // ////////////////////////////////////////////////////////////////////////////////////////////
     // Players management 
     // > addPlayer(pPlayerID, pPlayerType, pStartLevel, pCellSize, pInputSettings)
@@ -78,64 +76,64 @@ var Game = /** @class */ (function () {
     // > getPlayerIDByScoreGivenAGap(pActivePlayerID,pGap)
     // ////////////////////////////////////////////////////////////////////////////////////////////
     /// Add a player
-    Game.prototype.addPlayer = function (pPlayerID, pPlayerType, pStartLevel, pCellSize, pInputSettings) {
-        var playerContext = new player_1.Player(pPlayerID, pPlayerType, this.tetriminoQueue, this.eventBus, pStartLevel, pCellSize, pInputSettings);
+    addPlayer(pPlayerID, pPlayerType, pStartLevel, pCellSize, pInputSettings) {
+        const playerContext = new Player(pPlayerID, pPlayerType, this.tetriminoQueue, this.eventBus, pStartLevel, pCellSize, pInputSettings);
         this.playerContexts.push(playerContext);
         this.activeNbOfPlayers++;
-    };
+    }
     /// Remove a player
-    Game.prototype.removePlayer = function (pPlayerID) {
+    removePlayer(pPlayerID) {
         // Find the index of the player with the specified ID
-        var playerIndex = this.playerContexts.findIndex(function (player) { return player.playerID === pPlayerID; });
+        const playerIndex = this.playerContexts.findIndex((player) => player.playerID === pPlayerID);
         // If the player is found, remove it from the playerContexts array
         if (playerIndex !== -1) {
             this.playerContexts.splice(playerIndex, 1); // splice() add or remove 1 array elements starting at playerIndex
             this.activeNbOfPlayers--;
         }
-    };
+    }
     // Sort Players in playerContexts[] from highest to lowest score
     // This enables identifying players before and after the active player for sending attacks
-    Game.prototype.orderPlayersByScore = function () {
-        this.playerContexts.sort(function (playerA, playerB) {
+    orderPlayersByScore() {
+        this.playerContexts.sort((playerA, playerB) => {
             return playerB.playerScore - playerA.playerScore;
         });
-    };
+    }
     // Send the playerID of the player just before in terms of scoring
     // The number of positions before or after (gap) is given as a parameter
     // return -1 if no active player is found
-    Game.prototype.getNextPlayerIDByScore = function (pActivePlayerID) {
+    getNextPlayerIDByScore(pActivePlayerID) {
         return this.getPlayerIDByScoreGivenAGap(pActivePlayerID, 1.0);
-    };
-    Game.prototype.getPreviousPlayerIDByScore = function (pActivePlayerID) {
+    }
+    getPreviousPlayerIDByScore(pActivePlayerID) {
         return this.getPlayerIDByScoreGivenAGap(pActivePlayerID, -1.0);
-    };
-    Game.prototype.getPlayerIDByScoreGivenAGap = function (pActivePlayerID, pGap) {
-        var playerIDs = this.playerContexts.map(function (player) { return player.playerID; }); // Extract ordered list of IDs
-        var activePlayerIndex = playerIDs.indexOf(pActivePlayerID); // Find position of current player
+    }
+    getPlayerIDByScoreGivenAGap(pActivePlayerID, pGap) {
+        const playerIDs = this.playerContexts.map((player) => player.playerID); // Extract ordered list of IDs
+        const activePlayerIndex = playerIDs.indexOf(pActivePlayerID); // Find position of current player
         if (activePlayerIndex === -1) {
             return -1; // No active player found
         }
         // Calculates the index of the previous player in terms of scoring in a circular manner.
         // Adding "this.activeNbOfPlayers" ensures the position is always positive even if the active player is first (index 0)
         // Use "%" to ensure that the index wraps around to the beginning of the player list when it exceeds the total number of players.
-        var previousPlayerIndex = (activePlayerIndex + pGap + this.activeNbOfPlayers) % this.activeNbOfPlayers;
-        var previousPlayerID = playerIDs[previousPlayerIndex];
+        const previousPlayerIndex = (activePlayerIndex + pGap + this.activeNbOfPlayers) % this.activeNbOfPlayers;
+        const previousPlayerID = playerIDs[previousPlayerIndex];
         return previousPlayerID;
-    };
+    }
     // ////////////////////////////////////////////////////////////////////////////////////////////
     // Drawing management 
     // >  drawGameFrame() 
     // ////////////////////////////////////////////////////////////////////////////////////////////
-    Game.prototype.drawGameFrame = function () {
+    drawGameFrame() {
         // Refresh the screen
-        p5_1.default.background(220);
+        p5.background(220);
         // Update and display the game for each player
-        var xOffset = 0;
-        var yOffset = constants.cGridYOffset;
-        var newTotalScores = 0; // compute total score to identify change & need to reorder ranking
+        let xOffset = 0;
+        let yOffset = constants.cGridYOffset;
+        let newTotalScores = 0; // compute total score to identify change & need to reorder ranking
         // Process each player turn
-        for (var i = 0; i < this.playerContexts.length; i++) {
-            var playerContext = this.playerContexts[i];
+        for (let i = 0; i < this.playerContexts.length; i++) {
+            const playerContext = this.playerContexts[i];
             newTotalScores += playerContext.playerScore; // calculate total score for limiting the playerContexts need of re-ordering by score
             playerContext.processAttackQueue(); // Process attack queue
             // Update player position
@@ -143,7 +141,7 @@ var Game = /** @class */ (function () {
                 playerContext.tetrimino.updatePosition(playerContext.grid, constants.cFrameRate);
             }
             // Calculate Attack column width
-            var cAttackColumnWidth = constants.cAttackColumnCellSizeFactor * playerContext.cellSize;
+            const cAttackColumnWidth = constants.cAttackColumnCellSizeFactor * playerContext.cellSize;
             // Display context
             if (playerContext.playerType === constants.cLocalPlayer ||
                 playerContext.playerType === constants.cLocalBotPlayer) {
@@ -191,7 +189,5 @@ var Game = /** @class */ (function () {
             this.orderPlayersByScore();
             this.totalScore = newTotalScores;
         }
-    };
-    return Game;
-}());
-exports.Game = Game;
+    }
+}

@@ -2,10 +2,11 @@
 
 
 // Import dependencies
-import * as constants from './constants';
+import * as constants from './constants.js';
 import * as p5 from 'p5';
-import { EventBus } from './eventBus';
-import { TetriminoQueue } from './tetriminoQueue';
+import { EventBus } from './eventBus.js';
+import { TetriminoQueue } from './tetriminoQueue.js';
+import { Grid } from './grid.js';
 
 /// Define a type for tetriminoShape
 type TetriminoShape = number[][];
@@ -136,7 +137,7 @@ export class Tetrimino {
       this.speed = pPlayerLevel;
       this.position;
       this.color = pColor;
-      this.timeCounter;                                   // Time counter controlling tetrimino fall to the next row
+      this.timeCounter = 0;                               // Time counter controlling tetrimino fall to the next row
   
       // Status
       this.simulationMode = pSimulationMode;
@@ -154,7 +155,7 @@ export class Tetrimino {
     // Add the Tetrimino with ID provided as parameter
     // sets the initial position at the top center of the grid,
     // and initializes the speed and elapsedTime properties.
-    spawnNewTetrimino(pShapeID) {
+    public spawnNewTetrimino(pShapeID:string) {
       this.shapeID = pShapeID;
       this.shapeObject = this.shapesTypes[pShapeID];
       //this.position = createVector(floor(pGrid.columnsNb / 2) - 1, 0);
@@ -163,7 +164,7 @@ export class Tetrimino {
     }
   
     // Check if tetrimino is in end-game situation
-    isEndGameTetriminoPosition(pGrid) {
+    public isEndGameTetriminoPosition(pGrid:Grid) {
       // check end of game situation where new tetrimino is invalid and we not in simulation mode
       if (!pGrid.isValidPosition(this.shapeObject, this.position) && this.simulationMode == false) {
         this.eventBus.emit(constants.cEventGameOver, this.playerID);
@@ -175,7 +176,7 @@ export class Tetrimino {
   
     // Clone a tetrimino and its shapes
     // Shapes remains a shared reference
-    clone() {
+    public clone() {
       const clone = new Tetrimino(
         this.tetriminoQueue,
         this.eventBus,
@@ -199,7 +200,7 @@ export class Tetrimino {
   
     // Update active tetrimino position every pFrameBetweenUpdate frames
     // pSkipTimeCounterControl boolean enable to by-pass wait cycle for simulation purpose
-    updatePosition(pGrid, pFrameBetweenUpdate, pSkipTimeCounterControl = false) {
+    public updatePosition(pGrid:Grid, pFrameBetweenUpdate:number, pSkipTimeCounterControl:boolean = false) {
       
       // Update wait cycle counter
       if (!pSkipTimeCounterControl) { 
@@ -229,7 +230,7 @@ export class Tetrimino {
   
     // move the Tetrimino down as long as it has a valid position.
     // When it reaches an invalid position, the Tetrimino will be added to the grid, and the reset() method will be called to spawn a new Tetrimino.
-    drop(pGrid) {
+    public drop(pGrid:Grid) {
       while (pGrid.isValidPosition(this.shapeObject, { x: this.position.x, y: this.position.y + 1 })) {
         this.position.y++;
       }
@@ -244,7 +245,7 @@ export class Tetrimino {
   
     // Move horizontally from pXVector (typically -1 or +1)
     // return "false" if the move cannot be executed
-    moveHorizontally(pGrid, pXVector) {
+    public moveHorizontally(pGrid:Grid, pXVector:number) {
       let newPosition = p5.createVector(this.position.x + pXVector, this.position.y);
       if (pGrid.isValidPosition(this.shapeObject, newPosition)) {
         this.position = newPosition;
@@ -256,7 +257,7 @@ export class Tetrimino {
   
     // Rotate a tetrimino pRotationsNb times
     // return "false" if the rotation 
-    rotate(pGrid, pRotationsNb = 1) {
+    public rotate(pGrid:Grid, pRotationsNb:number = 1) {
       for (let i = 0; i < pRotationsNb; i++) {
         //let newShapeObject = this.shapeObject;
         let newShapeObject = Object.assign({}, this.shapeObject); // Create a copy of the shapeObject
@@ -271,7 +272,7 @@ export class Tetrimino {
     }
   
     // Transpose a matrix once in clockwise direction
-    transpose(pMatrix, pClockwise = true) {
+    public transpose(pMatrix, pClockwise:boolean = true) {
       const rows = pMatrix.length;
       const cols = pMatrix[0].length;
   
@@ -295,7 +296,7 @@ export class Tetrimino {
     // show current tetrimino
     // pPosition enables to use a different position of the tetrimino one (for shadow)
     // pTakeWeightIntoAccount enable to activate or not tetrimiono weight to change its color
-    display(xOffset, yOffset, pCellSize, pColor = this.color, pPosition = this.position, pTakeWeightIntoAccount = true) {
+    public display(xOffset:number, yOffset:number, pCellSize:number, pColor = this.color, pPosition = this.position, pTakeWeightIntoAccount = true) {
   
       p5.push();
       
@@ -325,7 +326,7 @@ export class Tetrimino {
     }
   
     // Display the shadow of the current tetrimino where it will fall if dropped
-    displayShadow(pGrid, pXOffset, pYOffset, pColor) {
+    public displayShadow(pGrid:Grid, pXOffset:number, pYOffset:number, pColor) {
      
       // clone this.position object 
       // The cloned object is then assigned to the variable shadowPositionCopy.

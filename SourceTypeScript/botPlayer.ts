@@ -1,9 +1,9 @@
 
 import p5 from 'p5';
-import * as constants from './constants';
-import { BonusHandler } from './bonusHandler';
-import { Grid } from './Grid'; // Replace './Grid' with the actual path to the Grid class file
-import { Tetrimino } from './tetrimino'; // Replace './Tetrimino' with the actual path to the Tetrimino class file
+import * as constants from './constants.js';
+import { BonusHandler } from './bonusHandler.js';
+import { Grid } from './Grid.js'; // Replace './Grid' with the actual path to the Grid class file
+import { Tetrimino } from './tetrimino.js'; // Replace './Tetrimino' with the actual path to the Tetrimino class file
 
 
 // Bot class

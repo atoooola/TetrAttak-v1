@@ -1,4 +1,4 @@
-import * as constants from './constants';
+import * as constants from './constants.js';
 // import { cLogErrorText, cLogSeparator, cDefaultBonusColor, cBonusAttack, cBonusSpecialBlocksClear, cBonusClearLine, cBonusGravity, cBonusNuke, cBonusSwap, cBonusPlus, cLogError } from './constants';
 import * as p5 from 'p5';
 
