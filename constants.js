@@ -144,3 +144,4 @@ export const cP2iInputSettings = {
     attackOwn: 104,
     attackRight: 105 //9
 };
+//# sourceMappingURL=constants.js.map

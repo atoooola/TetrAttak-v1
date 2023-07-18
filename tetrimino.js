@@ -1,7 +1,6 @@
 // Define the ShapesTypes so it can be accessed from other classes as Tetrimino.shapesTypes
 // Import dependencies
 import * as constants from './constants.js';
-import * as p5 from 'p5';
 export class Tetrimino {
     constructor(pTetriminoQueue, // Shared tetrimino queue handler
     pEventBus, // Shared bus event handler
@@ -271,3 +270,4 @@ Tetrimino.shapesTypes = {
         probability: 5,
     },
 };
+//# sourceMappingURL=tetrimino.js.map

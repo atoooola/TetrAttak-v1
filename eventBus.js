@@ -1,10 +1,3 @@
-// Typescript configuration //////////////
-// npm install -g typescript                    // Install TypeScript
-// npm install p5
-// npm install typescript ts-node --save-dev    // Install dependencies: 
-// npx tsc --init                               // Setup Typescript compiler options 
-// npx tsc                                      // Compile .ts files and generate .js
-// npx tsc --outDir compiledJs                  // Compile .ts files and generate .js in "compiledJS" folder
 export class EventBus {
     constructor() {
         this.listeners = {};
@@ -32,3 +25,4 @@ export class EventBus {
         }
     }
 }
+//# sourceMappingURL=eventBus.js.map

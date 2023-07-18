@@ -1,5 +1,5 @@
 // Importing necessary classes and constants
-import p5 from 'p5';
+// import p5 from 'p5';
 import * as constants from './constants.js';
 import { TetriminoQueue } from './tetriminoQueue.js';
 import { EventBus } from './eventBus.js';
@@ -190,3 +190,4 @@ export class Game {
         }
     }
 }
+//# sourceMappingURL=game.js.map

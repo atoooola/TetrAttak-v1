@@ -1,6 +1,4 @@
 import * as constants from './constants.js';
-// import { cLogErrorText, cLogSeparator, cDefaultBonusColor, cBonusAttack, cBonusSpecialBlocksClear, cBonusClearLine, cBonusGravity, cBonusNuke, cBonusSwap, cBonusPlus, cLogError } from './constants';
-import * as p5 from 'p5';
 export class BonusHandler {
     constructor(pPlayerID) {
         this.sumOfDefinedProbabilities = 0;
@@ -105,3 +103,4 @@ BonusHandler.bonusTypes = {
         probability: 9.1,
     },
 };
+//# sourceMappingURL=bonusHandler.js.map

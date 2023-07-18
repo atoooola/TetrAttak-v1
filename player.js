@@ -1,6 +1,5 @@
 // Import dependencies
 import * as constants from './constants.js';
-import * as p5 from 'p5';
 import { BonusHandler } from './bonusHandler.js';
 import { Grid } from './Grid.js';
 import { Tetrimino } from './tetrimino.js';
@@ -471,3 +470,4 @@ export class Player {
         p5.pop(); // restore context
     }
 }
+//# sourceMappingURL=player.js.map

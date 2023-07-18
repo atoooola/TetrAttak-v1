@@ -8,7 +8,6 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 import * as constants from './constants.js';
-import * as p5 from 'p5';
 export class Grid {
     constructor(pNbRows, pNbColumns, pCellSize, pPlayerID, pEventbus, pBonusHandler, pSimulationMode = false) {
         // Grid definition
@@ -18,6 +17,8 @@ export class Grid {
         // Status
         this.isWaiting = false;
         this.simulationMode = pSimulationMode;
+        // Grid content
+        this.cells = []; // Array containing grid cells
         // Context
         this.playerID = pPlayerID;
         // Handler
@@ -29,11 +30,10 @@ export class Grid {
         // For each row, it will call the arrow function to create a new array with the length of this.columnsNb and fill it with 0.
         // this.cells = Array.from({ length: this.rowsNb }, () => Array(this.columnsNb).fill(0));
         for (let i = 0; i < this.rowsNb; i++) {
+            // this.cells[i] = new Array(this.columnsNb).fill({ weight: cDefaultCellWeight, content: cEmptyPos, effect: null, timeToLive: cInfiniteTTL });
             this.cells[i] = new Array(this.columnsNb);
             for (let j = 0; j < this.columnsNb; j++) {
-                for (let j = 0; j < this.columnsNb; j++) {
-                    this.setupStandardCell(i, j, constants.cEmptyPos);
-                }
+                this.setupStandardCell(i, j, constants.cEmptyPos);
             }
         }
     }
@@ -477,3 +477,4 @@ export class Grid {
         });
     }
 }
+//# sourceMappingURL=grid.js.map

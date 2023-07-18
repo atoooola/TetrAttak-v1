@@ -1,3 +1,4 @@
+//import p5 from 'p5';
 import * as constants from './constants.js';
 // Bot class
 const cTopGrid = 0.33; // Top of grid = 25% of the top rows. Factor used to score grid configuration
@@ -311,3 +312,4 @@ export class BotPlayer {
         }
     }
 }
+//# sourceMappingURL=botPlayer.js.map
