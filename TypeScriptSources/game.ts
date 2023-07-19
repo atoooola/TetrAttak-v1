@@ -1,11 +1,10 @@
 // Importing necessary classes and constants
-// import p5 from 'p5';
 import * as constants from './constants.js';
 import { TetriminoQueue } from './tetriminoQueue.js';
 import { EventBus } from './eventBus.js';
 import { Tetrimino } from './tetrimino.js';
 import { Player } from './player.js';
-
+import p5 from 'p5';
 
 // interface PlayerContext {
 //     playerID: number;
@@ -26,8 +25,9 @@ import { Player } from './player.js';
     public  playerContexts: Player[];
     private tetriminoQueue: TetriminoQueue;
     private eventBus: EventBus;
+    private _p5: p5;
   
-    constructor(pMaxPlayerNb: number, pBigGridsToDisplay: number) {
+    constructor(pMaxPlayerNb: number, pBigGridsToDisplay: number, pP5Handler:p5) {
       /// Control parameters 
       this.bigGridsToDisplay = pBigGridsToDisplay;  // Number of main players screens to display (1 or 2)
       this.maxPlayerNb = pMaxPlayerNb;              // PlayerN  umber (act as player ID)
@@ -39,6 +39,10 @@ import { Player } from './player.js';
       /// Game main data
       this.playerContexts = [];                     // Store reference for each player context object
   
+      /// Handler
+      this._p5 = pP5Handler;                        // p5.js handler
+
+
       /// Create event handlers shared between players
       this.tetriminoQueue = new TetriminoQueue(constants.cQueueBatchSize, pMaxPlayerNb);
       this.eventBus = new EventBus();
@@ -79,7 +83,16 @@ import { Player } from './player.js';
     const targetPlayer = this.playerContexts.find((player) => player.playerID === pTargetPlayerID);
 
     if (targetPlayer) {
-      targetPlayer.holdedTetrimino = new Tetrimino(this.tetriminoQueue, this.eventBus, pTargetPlayerID, constants.cPlusTetrimino, targetPlayer.gamelevel, constants.cTetriminoDefaultColor, p5.createVector(Math.floor(targetPlayer.grid.columnsNb / 2) - 1, 0));
+      targetPlayer.holdedTetrimino = new Tetrimino(
+        this.tetriminoQueue, 
+        this.eventBus, 
+        pTargetPlayerID, 
+        constants.cPlusTetrimino,
+        targetPlayer.gamelevel, 
+        constants.cTetriminoDefaultColor, 
+        this._p5.createVector(Math.floor(targetPlayer.grid.columnsNb / 2) - 1, 0), 
+        this._p5
+        );
     } else if (constants.cLogError === true) {
       console.log(constants.cLogErrorText + constants.cLogSeparator + constants.cEventSendPlusTetrimino + constants.cLogSeparator + pTargetPlayerID + constants.cLogSeparator + "Cannot set + tetrimino. Unable to retrieve target player context.");
     }
@@ -96,7 +109,7 @@ import { Player } from './player.js';
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
   /// Add a player
-  public addPlayer(pPlayerID: number, pPlayerType: string, pStartLevel: number, pCellSize: number, pInputSettings: any): void {
+  public addPlayer(pPlayerID: number, pPlayerType: string, pStartLevel: number, pCellSize: number, pInputSettings: any, pP5Handler: p5): void {
     const playerContext = new Player(
       pPlayerID,
       pPlayerType,
@@ -104,7 +117,8 @@ import { Player } from './player.js';
       this.eventBus,
       pStartLevel,
       pCellSize,
-      pInputSettings
+      pInputSettings,
+      pP5Handler
     );
     this.playerContexts.push(playerContext);
     this.activeNbOfPlayers++;
@@ -165,7 +179,7 @@ import { Player } from './player.js';
 
   public drawGameFrame(): void {
     // Refresh the screen
-    p5.background(220);
+    this._p5.background(220);
 
     // Update and display the game for each player
     let xOffset = 0;

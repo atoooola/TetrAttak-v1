@@ -3,6 +3,7 @@ import * as constants from './constants.js';
 //import p5 from 'p5';
 import { EventBus } from './eventBus.js';
 import { BonusHandler } from './bonusHandler.js';
+import * as p5 from 'p5';
 
 // Define the format for a grid Cell
 type Cell = {
@@ -22,8 +23,8 @@ export class Grid {
   columnsNb: number;
   cellSize: number;
   // Status
-  isWaiting: boolean; // Prevent code from being executed several times while waiting async delay
-  simulationMode: boolean; // Simulation mode enables to block event management when simulating bot move
+  isWaiting: boolean;           // Prevent code from being executed several times while waiting async delay
+  simulationMode: boolean;      // Simulation mode enables to block event management when simulating bot move
   // Grid content
   cells: Cell[][];
   // Context
@@ -31,6 +32,7 @@ export class Grid {
   // Handler
   eventBus: EventBus;
   bonusHandler: BonusHandler;
+  _p5: p5;                      // p5 handler
 
   constructor(
     pNbRows: number,
@@ -39,6 +41,7 @@ export class Grid {
     pPlayerID: number,
     pEventbus: EventBus,
     pBonusHandler: BonusHandler,
+    pP5Handler: p5,
     pSimulationMode: boolean = false
   ) {
     // Grid definition
@@ -55,6 +58,7 @@ export class Grid {
     // Handler
     this.eventBus = pEventbus;
     this.bonusHandler = pBonusHandler;
+    this._p5 = pP5Handler;
 
     // Setup an array of arrays with this.rowsNb  rows and this.columnsNb  columns.
     // initialized each cell with the value constants.cEmptyPos
@@ -176,7 +180,8 @@ export class Grid {
       this.cellSize,
       this.playerID,
       this.eventBus,
-      this.bonusHandler
+      this.bonusHandler,
+      this._p5
     );
 
     for (let row = 0; row < this.rowsNb; row++) {
@@ -229,7 +234,7 @@ export class Grid {
           this.cells[0][col] = {
             weight: constants.cDefaultCellWeight,
             content: constants.cEmptyPos,
-            effect: null,
+            effect: constants.cDefaultCellEffect,
             timeToLive: constants.cInfiniteTTL,
           };
         }
@@ -251,7 +256,7 @@ export class Grid {
         this.cells[row][col] = {
           weight: constants.cDefaultCellWeight,
           content: constants.cEmptyPos,
-          effect: null,
+          effect: constants.cDefaultCellEffect,
           timeToLive: constants.cInfiniteTTL,
         };
       }
@@ -322,8 +327,8 @@ export class Grid {
     // Process each bonus to be added to player grid
     for (let i = 0; i < pNbBonus; i++) {
       let validPositionFound = false;
-      let randomRow: number;
-      let randomCol: number;
+      let randomRow: number = 0;
+      let randomCol: number = 0;
 
       // Check if random position is filled and so, available for a bonus
       while (validPositionFound == false) {
@@ -378,9 +383,9 @@ export class Grid {
 
         for (let column = 0; column < this.cells[row].length; column++) {
           if (column === randomMissingCell) {
-            this.cells[row][column] = { weight: 1, content: constants.cEmptyPos, effect: null, timeToLive: constants.cInfiniteTTL };
+            this.cells[row][column] = { weight: 1, content: constants.cEmptyPos, effect: constants.cDefaultCellEffect, timeToLive: constants.cInfiniteTTL };
           } else {
-            this.cells[row][column] = { weight: 1, content: constants.cStandardFilledCell, effect: null, timeToLive: constants.cInfiniteTTL };
+            this.cells[row][column] = { weight: 1, content: constants.cStandardFilledCell, effect: constants.cDefaultCellEffect, timeToLive: constants.cInfiniteTTL };
           }
         }
       }
@@ -485,12 +490,12 @@ export class Grid {
   // Display the grid on the canvas
   public displayGrid(pxOffset: number, pyOffset: number, pCellsize: number): void {
     // Draw a grey background for the grid
-    p5.fill(constants.cColorDarkGrey);
-    p5.strokeWeight(1);
-    p5.rect(pxOffset, pyOffset, this.columnsNb * pCellsize, this.rowsNb * pCellsize);
+    this._p5.fill(constants.cColorDarkGrey);
+    this._p5.strokeWeight(1);
+    this._p5.rect(pxOffset, pyOffset, this.columnsNb * pCellsize, this.rowsNb * pCellsize);
 
     // Draw the grid cells
-    p5.stroke(constants.cGreyBackground); // set stroke color to medium grey
+    this._p5.stroke(constants.cGreyBackground); // set stroke color to medium grey
 
     for (let row = 0; row < this.rowsNb; row++) {
       for (let col = 0; col < this.columnsNb; col++) {
@@ -517,8 +522,8 @@ export class Grid {
         }
 
         // Draw the cell with the defined color
-        p5.fill(cellColor);
-        p5.rect(x, y, this.cellSize, this.cellSize);
+        this._p5.fill(cellColor);
+        this._p5.rect(x, y, this.cellSize, this.cellSize);
       }
     }
 

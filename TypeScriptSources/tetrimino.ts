@@ -7,6 +7,8 @@ import * as constants from './constants.js';
 import { EventBus } from './eventBus.js';
 import { TetriminoQueue } from './tetriminoQueue.js';
 import { Grid } from './grid.js';
+import p5 from 'p5';
+//import p5 from 'p5';
 
 /// Define a type for tetriminoShape
 type TetriminoShape = number[][];
@@ -109,11 +111,12 @@ export class Tetrimino {
     public  speed: number;                                // Current game speed of Tetrimino
     public  position: p5.Vector;                          // current Tetrimino position  
     private sprawnPosition: p5.Vector;                    // position where the tetrimino should sprawn
-    public  color: number[];                              //  
+    public  color: number[];                    //  
     public  timeCounter: number;                          // Time counter controlling tetrimino fall to the next row
     public  simulationMode: boolean;                      // Used in simulation mode to avoid raising events
     public  shapeObject: TetriminoShapeType;              // Tetrimino shape
     private shapesTypes: typeof Tetrimino.shapesTypes;    // Reference to the static member shapesTypes for reverse compatibility
+    private _p5: p5;                                      // this._p5.js handler
   
     constructor(
       pTetriminoQueue: TetriminoQueue,                    // Shared tetrimino queue handler
@@ -121,13 +124,15 @@ export class Tetrimino {
       pPlayerID: number,                                  // ID of the player
       pShapeID: string,                                   // ID of the shape
       pPlayerLevel: number,                               // Current player level
-      pColor: number[],                                   // tetrimino color
-      pPosition: p5.vector,                               // Position of the new tetrimino
-      pSimulationMode = false,                            // Optional simulation mode for Not desabling events
+      pColor: number[],                         // tetrimino color
+      pPosition: p5.Vector,                               // Position of the new tetrimino
+      pP5Handler: p5,                                     // this._p5.js handler
+      pSimulationMode = false                             // Optional simulation mode for Not desabling events
     ) {
       // Other object handlers  
       this.tetriminoQueue = pTetriminoQueue;
       this.eventBus = pEventBus;
+      this._p5 = pP5Handler;
   
       // Context
       this.playerID = pPlayerID;
@@ -135,7 +140,7 @@ export class Tetrimino {
       // Tetrimino characteristics
       this.shapeID = pShapeID;                            // ID of the shape
       this.speed = pPlayerLevel;
-      this.position;
+      this.position = pPosition;                          // default position will be replaced by calling sprawnNewTetrimino()
       this.color = pColor;
       this.timeCounter = 0;                               // Time counter controlling tetrimino fall to the next row
   
@@ -148,19 +153,19 @@ export class Tetrimino {
       // spawn an active tetrimino
       this.sprawnPosition = pPosition;                    // Use a copy 
       // current shape (cells and rotations applied) will be set by the sprawnNew Tetrimino method()
-      // this.shapeObject;                                
-      this.spawnNewTetrimino(pShapeID);
+      this.shapeObject = this.spawnNewTetrimino(pShapeID);
     }
   
     // Add the Tetrimino with ID provided as parameter
     // sets the initial position at the top center of the grid,
     // and initializes the speed and elapsedTime properties.
-    public spawnNewTetrimino(pShapeID:string) {
+    public spawnNewTetrimino(pShapeID:string):TetriminoShapeType {
       this.shapeID = pShapeID;
       this.shapeObject = this.shapesTypes[pShapeID];
       //this.position = createVector(floor(pGrid.columnsNb / 2) - 1, 0);
       this.position = Object.assign({}, this.sprawnPosition); // Use a copy 
       this.timeCounter = 0;
+      return (this.shapeObject);
     }
   
     // Check if tetrimino is in end-game situation
@@ -185,6 +190,7 @@ export class Tetrimino {
         this.speed,
         this.color,
         this.position,
+        this._p5
       );
   
       clone.timeCounter = this.timeCounter;
@@ -209,7 +215,7 @@ export class Tetrimino {
   
       // If the time/frame interval have been passed then move the shape one line down
       if (this.timeCounter >= pFrameBetweenUpdate || pSkipTimeCounterControl == true) {
-        if (pGrid.isValidPosition(this.shapeObject, p5.createVector(this.position.x, this.position.y + 1))) {
+        if (pGrid.isValidPosition(this.shapeObject, this._p5.createVector(this.position.x, this.position.y + 1))) {
           // Valid position on the next row => Move one line down
           if (!pSkipTimeCounterControl) { 
             this.position.y++; 
@@ -246,7 +252,7 @@ export class Tetrimino {
     // Move horizontally from pXVector (typically -1 or +1)
     // return "false" if the move cannot be executed
     public moveHorizontally(pGrid:Grid, pXVector:number) {
-      let newPosition = p5.createVector(this.position.x + pXVector, this.position.y);
+      let newPosition = this._p5.createVector(this.position.x + pXVector, this.position.y);
       if (pGrid.isValidPosition(this.shapeObject, newPosition)) {
         this.position = newPosition;
         return true;
@@ -272,7 +278,7 @@ export class Tetrimino {
     }
   
     // Transpose a matrix once in clockwise direction
-    public transpose(pMatrix, pClockwise:boolean = true) {
+    public transpose(pMatrix:TetriminoShape, pClockwise:boolean = true) {
       const rows = pMatrix.length;
       const cols = pMatrix[0].length;
   
@@ -296,11 +302,11 @@ export class Tetrimino {
     // show current tetrimino
     // pPosition enables to use a different position of the tetrimino one (for shadow)
     // pTakeWeightIntoAccount enable to activate or not tetrimiono weight to change its color
-    public display(xOffset:number, yOffset:number, pCellSize:number, pColor = this.color, pPosition = this.position, pTakeWeightIntoAccount = true) {
+    public display(xOffset:number, yOffset:number, pCellSize:number, pColor:number[] = this.color, pPosition = this.position, pTakeWeightIntoAccount = true) {
   
-      p5.push();
+      this._p5.push();
       
-      let cellColor = pColor;
+      let cellColor:number[] = pColor;
       if (pTakeWeightIntoAccount == true) {
         // darken by cWeightDarkeningFactor% the cell each time the weight increases by one (above 1)
         const colorMultiplier = Math.pow(constants.cWeightDarkeningFactor, this.shapeObject.weight - 1);
@@ -310,10 +316,13 @@ export class Tetrimino {
       for (let row = 0; row < this.shapeObject.shape.length; row++) {
         for (let col = 0; col < this.shapeObject.shape[row].length; col++) {
           if (this.shapeObject.shape[row][col] !== 0) {
-            // Use spread operator (...) to expand the array elements as separate 3 arguments
-            p5.fill.apply(null, cellColor);
-            //fill.apply(null, [128,0,0]);
-            p5.rect(
+            
+            // Convert to p5.color type expected by the p5.fill()
+            //this._p5.fill.apply(null, cellColor);
+            const p5Color:p5.Color = this._p5.color(cellColor[0], cellColor[1], cellColor[2]);  
+            this._p5.fill(p5Color);
+            
+            this._p5.rect(
               (pPosition.x + col) * pCellSize + xOffset,
               (pPosition.y + row) * pCellSize + yOffset,
               pCellSize,
@@ -322,11 +331,11 @@ export class Tetrimino {
           }
         }
       }
-      p5.pop();
+      this._p5.pop();
     }
   
     // Display the shadow of the current tetrimino where it will fall if dropped
-    public displayShadow(pGrid:Grid, pXOffset:number, pYOffset:number, pColor) {
+    public displayShadow(pGrid:Grid, pXOffset:number, pYOffset:number, pColor:number[]) {
      
       // clone this.position object 
       // The cloned object is then assigned to the variable shadowPositionCopy.

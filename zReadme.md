@@ -18,5 +18,15 @@ p5.js cannot work in module mode
 include p5 types in each module for typescript control
 Do not use p5.js in global mode (not working with module) but instead use the instance mode
 
+for type control, install @types/p5 with "npm install -D @types/p5" and update tsconfig.json with {
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "target": "ES2015",
+    "lib": ["ES2017"],
+    "types": ["p5/global"]
+  }
+}
+
 
 

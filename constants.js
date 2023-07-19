@@ -55,7 +55,8 @@ export const cStartLevel = 2; // player starting level
 export const cKeyRepeatThreshold = 8; // threesold for trigerring left-right key repeatition
 export const cAccelerateDefaultSpeed = 20; // when pressing accelerate key, the default speed is level 10 (but can be more depending on active level)
 // color
-export const cColorRed = [128, 0, 0]; // red color
+// export type ColorRgb = [number, number, number];
+export const cColorRed = [128, 0, 0, 0]; // red color
 export const cWhiteColor = [255, 255, 255]; // white color
 export const cColorYellow = [255, 255, 0]; // Yellow
 export const cColorCyan = [0, 255, 255]; // Cyan

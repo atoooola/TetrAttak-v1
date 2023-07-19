@@ -2,6 +2,8 @@
 // Constant & parameters definition
 // ///////////////////////////////////////////////////////////////////
 
+import p5 from "p5";
+
 // Debug & log
 export const cInputEventsDebug: boolean           = false;          // Debug Keyboard detection
 export const cScoringDebug: boolean               = false;          // DebudFlag
@@ -66,7 +68,8 @@ export const cKeyRepeatThreshold:number      = 8;                // threesold fo
 export const cAccelerateDefaultSpeed:number  = 20;               // when pressing accelerate key, the default speed is level 10 (but can be more depending on active level)
 
 // color
-export const cColorRed:number[]              = [128, 0, 0];      // red color
+// export type ColorRgb = [number, number, number];
+export const cColorRed:number[]              = [128, 0, 0, 0];   // red color
 export const cWhiteColor:number[]            = [255, 255, 255];  // white color
 export const cColorYellow:number[]           = [255, 255, 0];    // Yellow
 export const cColorCyan:number[]             = [0, 255, 255];    // Cyan

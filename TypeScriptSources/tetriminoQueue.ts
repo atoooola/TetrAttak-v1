@@ -52,7 +52,7 @@ export class TetriminoQueue {
   
     // Return a random tetrimino shapeType ID based on each shape's probability
     // Return null if no tetrimino has been found
-    getRandomTetriminoID(): string | null {
+    getRandomTetriminoID(): string  {
       let randomValue = Math.random() * this.sumOfDefinedProbabilities;
       let cumulativeProbability = 0;
   
@@ -73,7 +73,7 @@ export class TetriminoQueue {
         );
       }
   
-      return null;
+      return "-";
     }
   
     // Generate batchSize tetrimino shapes in the queue
@@ -93,7 +93,7 @@ export class TetriminoQueue {
     // Get the next tetrimino shape in the queue for the PlayerID/index
     // Generate new tetrimino shapes when the queue gets less than batchSize items
     // Remove tetrimino shapes in queue when they have been used by all active players
-    getNext(pPlayerIndex: number): string | null {
+    getNext(pPlayerIndex: number): string {
       const playerShapePosition = this.playersPositions[pPlayerIndex];
       const nextTetrimino = this.tetriminoQueue[playerShapePosition];
       this.playersPositions[pPlayerIndex]++;

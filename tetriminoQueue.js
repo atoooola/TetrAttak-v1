@@ -53,7 +53,7 @@ export class TetriminoQueue {
                 constants.cLogSeparator +
                 "Unable to allocate a tetrimino shape.");
         }
-        return null;
+        return "-";
     }
     // Generate batchSize tetrimino shapes in the queue
     generateBatch() {

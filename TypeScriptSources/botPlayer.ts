@@ -2,7 +2,7 @@
 //import p5 from 'p5';
 import * as constants from './constants.js';
 import { BonusHandler } from './bonusHandler.js';
-import { Grid } from './Grid.js'; // Replace './Grid' with the actual path to the Grid class file
+import { Grid } from './grid.js'; // Replace './Grid' with the actual path to the Grid class file
 import { Tetrimino } from './tetrimino.js'; // Replace './Tetrimino' with the actual path to the Tetrimino class file
 
 

@@ -30,9 +30,9 @@ export function sketch (pP5: p5) {
     pP5.push(); // Store default draw context
 
     if (gActiveScreen == constants.cGameMenuScreen) {
-      drawMenuScreen(pP5);
+      drawMenuScreen();
     } else if (gActiveScreen == constants.cGameBoardScreen) {
-      drawGameScreen(pP5);
+      drawGameScreen();
     }
 
     pP5.pop();
@@ -68,6 +68,8 @@ function drawMenuScreen(): void {
       |__|  |_____| |__|  |__|\\_||__|__|  |__|  |__|__||__|\\_|'`;
 
   pP5.text(asciiArt, pP5.width / 2, pP5.height / 8);
+  const p5Color:p5.Color = pP5.color(10, 11, 12);
+
 
   // Display the options
   // Start one player game option
@@ -97,18 +99,18 @@ function drawMenuScreen(): void {
     pP5.mouseY <= (pP5.height / 4 * 3) + constants.cTextSize * 3
   ) {
     // Create a game & switch to game mode
-    const game: Game = new Game(constants.cMaxPlayersNb, constants.cMainGridsToDisplay);
+    const game: Game = new Game(constants.cMaxPlayersNb, constants.cMainGridsToDisplay, pP5);
     gGame.push(game);
 
     gActiveScreen = constants.cGameBoardScreen;
     // There is always player 1
-    game.addPlayer(constants.cQueueIDPlayers[0], constants.cLocalPlayer, constants.cStartLevel, constants.cCellSize, constants.cP1InputSettings);
+    game.addPlayer(constants.cQueueIDPlayers[0], constants.cLocalPlayer, constants.cStartLevel, constants.cCellSize, constants.cP1InputSettings, pP5);
 
     if (pP5.mouseY <= pP5.height / 4 * 3) {
     } else {
       // Start a new two local players game
       // Set the number of local players to 2
-      game.addPlayer(constants.cQueueIDPlayers[1], constants.cLocalPlayer, constants.cStartLevel, constants.cCellSize, constants.cP2iInputSettings);
+      game.addPlayer(constants.cQueueIDPlayers[1], constants.cLocalPlayer, constants.cStartLevel, constants.cCellSize, constants.cP2iInputSettings, pP5);
     }
 
     // Add bot players at the remaining seats
@@ -131,7 +133,8 @@ function drawMenuScreen(): void {
         constants.cLocalBotPlayer,
         constants.cStartLevel,
         cellSize,
-        inputSettings
+        inputSettings,
+        pP5
       ); 
     }
   }

@@ -1,9 +1,10 @@
 import * as constants from './constants.js';
 export class BonusHandler {
-    constructor(pPlayerID) {
+    constructor(pPlayerID, pP5) {
         this.sumOfDefinedProbabilities = 0;
         this.player = pPlayerID; // PlayerID
         this.bonusTypes = BonusHandler.bonusTypes;
+        this._p5 = pP5;
         // Calculate sum of probabilities set in all bonus to avoid doing it in each bonus attribution
         this.bonusKeys = Object.keys(this.bonusTypes); // Array with each bonus keys
         for (const key of this.bonusKeys) {
@@ -39,22 +40,22 @@ export class BonusHandler {
     drawBonus(pBonusID, pX, pY, pBonusSize) {
         if (pBonusID in this.bonusTypes) {
             const bonusColor = this.getBonusColor(pBonusID);
-            p5.push(); // Save current drawing context
+            this._p5.push(); // Save current drawing context
             // Set the fill and stroke properties for the bonus pastille
-            p5.fill(bonusColor);
-            p5.stroke(255);
-            p5.strokeWeight(1);
+            this._p5.fill(bonusColor);
+            this._p5.stroke(255);
+            this._p5.strokeWeight(1);
             // Draw the bonus pastille
-            p5.ellipse(pX, pY, pBonusSize, pBonusSize);
+            this._p5.ellipse(pX, pY, pBonusSize, pBonusSize);
             // Set the text properties for the bonus letter
-            p5.textSize(pBonusSize * 0.8);
-            p5.textAlign(p5.CENTER, p5.CENTER);
-            p5.textStyle(p5.BOLD);
+            this._p5.textSize(pBonusSize * 0.8);
+            this._p5.textAlign(this._p5.CENTER, this._p5.CENTER);
+            this._p5.textStyle(this._p5.BOLD);
             // Set the fill color for the bonus letter to white
-            p5.fill(255);
+            this._p5.fill(255);
             // Draw the bonus letter at the center of the pastille
-            p5.text(pBonusID, pX, pY + 1);
-            p5.pop(); // restore context
+            this._p5.text(pBonusID, pX, pY + 1);
+            this._p5.pop(); // restore context
         }
     }
 }

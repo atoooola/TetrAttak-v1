@@ -1,15 +1,6 @@
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 import * as constants from './constants.js';
 export class Grid {
-    constructor(pNbRows, pNbColumns, pCellSize, pPlayerID, pEventbus, pBonusHandler, pSimulationMode = false) {
+    constructor(pNbRows, pNbColumns, pCellSize, pPlayerID, pEventbus, pBonusHandler, pP5Handler, pSimulationMode = false) {
         // Grid definition
         this.rowsNb = pNbRows;
         this.columnsNb = pNbColumns;
@@ -24,6 +15,7 @@ export class Grid {
         // Handler
         this.eventBus = pEventbus;
         this.bonusHandler = pBonusHandler;
+        this._p5 = pP5Handler;
         // Setup an array of arrays with this.rowsNb  rows and this.columnsNb  columns.
         // initialized each cell with the value constants.cEmptyPos
         // Array.from() method will create a new array with the length of this.rowsNb.
@@ -129,7 +121,7 @@ export class Grid {
     // creates a new instance of the Grid class with the same properties as the original grid
     // useful for the PlayerBot that needs a copy of the grid to simulate moves
     clone() {
-        const clonedGrid = new Grid(this.rowsNb, this.columnsNb, this.cellSize, this.playerID, this.eventBus, this.bonusHandler);
+        const clonedGrid = new Grid(this.rowsNb, this.columnsNb, this.cellSize, this.playerID, this.eventBus, this.bonusHandler, this._p5);
         for (let row = 0; row < this.rowsNb; row++) {
             // copies values of the cells array using the slice() method to creates a shallow copy of the array,.
             // This ensures that the clonedGrid has a separate copy of the cells array.
@@ -175,7 +167,7 @@ export class Grid {
                     this.cells[0][col] = {
                         weight: constants.cDefaultCellWeight,
                         content: constants.cEmptyPos,
-                        effect: null,
+                        effect: constants.cDefaultCellEffect,
                         timeToLive: constants.cInfiniteTTL,
                     };
                 }
@@ -195,7 +187,7 @@ export class Grid {
                 this.cells[row][col] = {
                     weight: constants.cDefaultCellWeight,
                     content: constants.cEmptyPos,
-                    effect: null,
+                    effect: constants.cDefaultCellEffect,
                     timeToLive: constants.cInfiniteTTL,
                 };
             }
@@ -259,8 +251,8 @@ export class Grid {
         // Process each bonus to be added to player grid
         for (let i = 0; i < pNbBonus; i++) {
             let validPositionFound = false;
-            let randomRow;
-            let randomCol;
+            let randomRow = 0;
+            let randomCol = 0;
             // Check if random position is filled and so, available for a bonus
             while (validPositionFound == false) {
                 // Generate a random position within the grid
@@ -308,10 +300,10 @@ export class Grid {
                 const randomMissingCell = Math.floor(Math.random() * this.columnsNb);
                 for (let column = 0; column < this.cells[row].length; column++) {
                     if (column === randomMissingCell) {
-                        this.cells[row][column] = { weight: 1, content: constants.cEmptyPos, effect: null, timeToLive: constants.cInfiniteTTL };
+                        this.cells[row][column] = { weight: 1, content: constants.cEmptyPos, effect: constants.cDefaultCellEffect, timeToLive: constants.cInfiniteTTL };
                     }
                     else {
-                        this.cells[row][column] = { weight: 1, content: constants.cStandardFilledCell, effect: null, timeToLive: constants.cInfiniteTTL };
+                        this.cells[row][column] = { weight: 1, content: constants.cStandardFilledCell, effect: constants.cDefaultCellEffect, timeToLive: constants.cInfiniteTTL };
                     }
                 }
             }
@@ -351,69 +343,65 @@ export class Grid {
     // Emit "constants.cEventLinesCleared" event with the number of lines cleared
     // If not in simulation mode, Emit "constants.cEventBonusesWon" event with the Bonus that were present in the lines cleared
     // return the number of lines deleted between 0 and 4
-    removeCompletedLinesAndDisplayBlink(pDisplay = true) {
-        return __awaiter(this, void 0, void 0, function* () {
-            let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
-            const bonusesWon = []; // array to store the bonuses won in the completed lines
-            // If the code is already waiting, return immediately
-            if (this.isWaiting == true && pDisplay == true) {
-                return linesToBeCleared;
-            }
-            for (let row = this.rowsNb - 1; row >= 0; row--) {
-                // Highlight all the rows completed and count the number
-                if (this.isLineComplete(row) == true) {
-                    if (this.simulationMode == false) {
-                        const lineBonuses = this.getBonusIntoLine(row); // get the bonuses present in the completed line
-                        if (lineBonuses.length > 0) {
-                            bonusesWon.push(...lineBonuses); // add the line bonuses to the overall bonuses won
-                        }
-                    }
-                    this.highlightLine(row);
-                    linesToBeCleared++;
-                }
-            }
-            // When line(s) are completed
-            // wait to highlight lines cleared
-            // emit an event so the score can be updated by player
-            // then remove the completed lines
-            if (linesToBeCleared > 0) {
-                if (pDisplay == true) {
-                    this.isWaiting = true; // Prevent multiple execution & score calculation during the waiting delay
-                    yield this.delay(constants.cRemovedLineDelay); // Wait for 200 ms
-                    this.isWaiting = false; // Reset the flag, allowing the code to be executed again
-                }
-                linesToBeCleared = this.removeCompletedLines();
-                // if at least two lines are cleared, generate bonus in the player grid
-                if (linesToBeCleared > 1) {
-                    // Generate bonus when two lines or more are cleared
-                    this.addBonusInActivePlayerGrid(linesToBeCleared - 1);
-                }
-                if (this.simulationMode === false) {
-                    this.eventBus.emit(constants.cEventLinesCleared, this.playerID, linesToBeCleared);
-                    if (bonusesWon.length > 0) {
-                        this.eventBus.emit(constants.cEventBonusesWon, this.playerID, bonusesWon);
-                    }
-                }
-            }
+    async removeCompletedLinesAndDisplayBlink(pDisplay = true) {
+        let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
+        const bonusesWon = []; // array to store the bonuses won in the completed lines
+        // If the code is already waiting, return immediately
+        if (this.isWaiting == true && pDisplay == true) {
             return linesToBeCleared;
-        });
+        }
+        for (let row = this.rowsNb - 1; row >= 0; row--) {
+            // Highlight all the rows completed and count the number
+            if (this.isLineComplete(row) == true) {
+                if (this.simulationMode == false) {
+                    const lineBonuses = this.getBonusIntoLine(row); // get the bonuses present in the completed line
+                    if (lineBonuses.length > 0) {
+                        bonusesWon.push(...lineBonuses); // add the line bonuses to the overall bonuses won
+                    }
+                }
+                this.highlightLine(row);
+                linesToBeCleared++;
+            }
+        }
+        // When line(s) are completed
+        // wait to highlight lines cleared
+        // emit an event so the score can be updated by player
+        // then remove the completed lines
+        if (linesToBeCleared > 0) {
+            if (pDisplay == true) {
+                this.isWaiting = true; // Prevent multiple execution & score calculation during the waiting delay
+                await this.delay(constants.cRemovedLineDelay); // Wait for 200 ms
+                this.isWaiting = false; // Reset the flag, allowing the code to be executed again
+            }
+            linesToBeCleared = this.removeCompletedLines();
+            // if at least two lines are cleared, generate bonus in the player grid
+            if (linesToBeCleared > 1) {
+                // Generate bonus when two lines or more are cleared
+                this.addBonusInActivePlayerGrid(linesToBeCleared - 1);
+            }
+            if (this.simulationMode === false) {
+                this.eventBus.emit(constants.cEventLinesCleared, this.playerID, linesToBeCleared);
+                if (bonusesWon.length > 0) {
+                    this.eventBus.emit(constants.cEventBonusesWon, this.playerID, bonusesWon);
+                }
+            }
+        }
+        return linesToBeCleared;
     }
-    delay(pDelayMs) {
-        return __awaiter(this, void 0, void 0, function* () {
-            // creates a "Promise" object to handle asynchronous operations 
-            // A Promise is an object that represents the eventual completion (or failure) of an asynchronous operation and its resulting value.
-            // resolve function should be called with the resulting value when the asynchronous operation is successful.
-            return new Promise((resolve) => setTimeout(resolve, pDelayMs));
-        });
+    async delay(pDelayMs) {
+        // creates a "Promise" object to handle asynchronous operations 
+        // A Promise is an object that represents the eventual completion (or failure) of an asynchronous operation and its resulting value.
+        // resolve function should be called with the resulting value when the asynchronous operation is successful.
+        return new Promise((resolve) => setTimeout(resolve, pDelayMs));
     }
     // Display the grid on the canvas
     displayGrid(pxOffset, pyOffset, pCellsize) {
         // Draw a grey background for the grid
-        p5.fill(constants.cColorDarkGrey);
-        p5.strokeWeight(1);
-        p5.rect(pxOffset, pyOffset, this.columnsNb * pCellsize, this.rowsNb * pCellsize);
+        this._p5.fill(constants.cColorDarkGrey);
+        this._p5.strokeWeight(1);
+        this._p5.rect(pxOffset, pyOffset, this.columnsNb * pCellsize, this.rowsNb * pCellsize);
         // Draw the grid cells
-        p5.stroke(constants.cGreyBackground); // set stroke color to medium grey
+        this._p5.stroke(constants.cGreyBackground); // set stroke color to medium grey
         for (let row = 0; row < this.rowsNb; row++) {
             for (let col = 0; col < this.columnsNb; col++) {
                 // Calculate top left position of current cell
@@ -438,8 +426,8 @@ export class Grid {
                     cellColor = constants.cColorMediumGrey.map((value) => value * colorMultiplier);
                 }
                 // Draw the cell with the defined color
-                p5.fill(cellColor);
-                p5.rect(x, y, this.cellSize, this.cellSize);
+                this._p5.fill(cellColor);
+                this._p5.rect(x, y, this.cellSize, this.cellSize);
             }
         }
         // Draw the bonuses

@@ -1,11 +1,12 @@
 // Import dependencies
 import * as constants from './constants.js';
 import { BonusHandler } from './bonusHandler.js';
-import { Grid } from './Grid.js';
+import { Grid } from './grid.js';
 import { Tetrimino } from './tetrimino.js';
 import { BotPlayer } from './botPlayer.js';
+//import * as p5 from 'p5';
 export class Player {
-    constructor(pPlayerID, pPlayerType, pTetriminoQueue, pEventBus, pStartLevel, pCellSize, pInputSettings) {
+    constructor(pPlayerID, pPlayerType, pTetriminoQueue, pEventBus, pStartLevel, pCellSize, pInputSettings, pP5) {
         //super();
         this.playerID = pPlayerID;
         this.playerName = "pName";
@@ -14,13 +15,14 @@ export class Player {
         this.gamelevel = pStartLevel;
         this.gameOver = false;
         // Handlers
-        this.tetriminoQueue = pTetriminoQueue;
+        this._p5 = pP5, // P5.js handler
+            this.tetriminoQueue = pTetriminoQueue;
         this.eventBus = pEventBus;
-        this.bonusHandler = new BonusHandler(this.playerID);
+        this.bonusHandler = new BonusHandler(this.playerID, pP5);
         this.bonusFifoQueue = []; // Store bonus gathered on the grid in FIFO mode
         this.receivedAttackQueue = []; // Store attacks received from other players
-        this.grid = new Grid(constants.cNbRows, constants.cNbColumns, pCellSize, pPlayerID, pEventBus, this.bonusHandler);
-        this.tetrimino = new Tetrimino(pTetriminoQueue, pEventBus, pPlayerID, this.tetriminoQueue.getNext(this.playerID), this.gamelevel, constants.cTetriminoDefaultColor, p5.createVector(Math.floor(this.grid.columnsNb / 2) - 1, 0));
+        this.grid = new Grid(constants.cNbRows, constants.cNbColumns, pCellSize, pPlayerID, pEventBus, this.bonusHandler, pP5);
+        this.tetrimino = new Tetrimino(pTetriminoQueue, pEventBus, pPlayerID, this.tetriminoQueue.getNext(this.playerID), this.gamelevel, constants.cTetriminoDefaultColor, this._p5.createVector(Math.floor(this.grid.columnsNb / 2) - 1, 0), pP5);
         this.holdedTetrimino = null; // nothing in the holdTetrimino position by default
         this.bot = new BotPlayer(this.grid, this.tetrimino); // Store tetris bot context
         // Statistics
@@ -271,48 +273,48 @@ export class Player {
     // ////////////////////////////////////////////////////////////////////////////////////////////
     // Update the score based on the number of lines that have been cleared
     displayScore(pXOffset, pYOffset, pTextSize) {
-        p5.push(); // Save current drawing context
+        this._p5.push(); // Save current drawing context
         // Display scores
-        p5.textStyle(p5.NORMAL)
+        this._p5.textStyle(this._p5.NORMAL)
             .fill(0)
             .strokeWeight(1);
         // Write Player ID
-        p5.textAlign(p5.LEFT)
-            .textStyle(p5.BOLD)
+        this._p5.textAlign(this._p5.LEFT)
+            .textStyle(this._p5.BOLD)
             .textSize(pTextSize * 1.8);
-        p5.text(`${this.playerID}`, pXOffset, pYOffset * 0.95);
+        this._p5.text(`${this.playerID}`, pXOffset, pYOffset * 0.95);
         // If local player with attack queue display, shift text from this extra width
         if (this.playerType === constants.cLocalPlayer || this.playerType === constants.cLocalBotPlayer) {
             pXOffset = pXOffset + constants.cAttackColumnCellSizeFactor * this.cellSize;
         }
         // Write Lines & Score
         const textRightXOffset = pXOffset + this.grid.columnsNb * this.cellSize;
-        p5.textSize(pTextSize * 0.7)
-            .textStyle(p5.NORMAL)
-            .textAlign(p5.RIGHT);
-        p5.text(`Pieces ${this.nbTetriminoPlayed}`, textRightXOffset, pYOffset * 0.95 - pTextSize * 0.7 * 2);
-        p5.text(`Lines ${this.nbLinesCleared}`, textRightXOffset, pYOffset * 0.95 - pTextSize * 0.7);
-        p5.text(`Score ${this.playerScore}`, textRightXOffset, pYOffset * 0.95);
+        this._p5.textSize(pTextSize * 0.7)
+            .textStyle(this._p5.NORMAL)
+            .textAlign(this._p5.RIGHT);
+        this._p5.text(`Pieces ${this.nbTetriminoPlayed}`, textRightXOffset, pYOffset * 0.95 - pTextSize * 0.7 * 2);
+        this._p5.text(`Lines ${this.nbLinesCleared}`, textRightXOffset, pYOffset * 0.95 - pTextSize * 0.7);
+        this._p5.text(`Score ${this.playerScore}`, textRightXOffset, pYOffset * 0.95);
         // Write Level
         const textXOffsetLeft = pXOffset;
-        p5.textAlign(p5.LEFT)
-            .textStyle(p5.NORMAL)
+        this._p5.textAlign(this._p5.LEFT)
+            .textStyle(this._p5.NORMAL)
             .textSize(pTextSize * 1.1)
             .text(`Level ${this.gamelevel}`, textXOffsetLeft, pYOffset * 0.95);
         // write player name
         const textYOffsetLeft = pYOffset * 0.95 - pTextSize * 1.3;
-        p5.textStyle(p5.NORMAL)
+        this._p5.textStyle(this._p5.NORMAL)
             .textSize(pTextSize * 1.3)
             .text(`${this.playerName}`, textXOffsetLeft, textYOffsetLeft);
-        p5.pop(); // restore context
+        this._p5.pop(); // restore context
     }
     /// Display game over
     displayGameOver(pXOffset, pYOffset, pTextSize) {
-        p5.push();
+        this._p5.push();
         if (this.gameOver == true) {
-            p5.textStyle(p5.BOLD)
+            this._p5.textStyle(this._p5.BOLD)
                 .textSize(pTextSize * 1.3)
-                .textAlign(p5.LEFT)
+                .textAlign(this._p5.LEFT)
                 .fill(0)
                 .strokeWeight(1);
             // Calculate the center position of the grid for the "GAME OVER" text
@@ -320,33 +322,33 @@ export class Player {
             const gridCenterY = pYOffset + (this.grid.rowsNb * this.cellSize) / 2;
             // Center the text horizontally
             const gameOverText = "GAME OVER";
-            const textWidthGameOver = p5.textWidth(gameOverText);
+            const textWidthGameOver = this._p5.textWidth(gameOverText);
             const gameOverX = gridCenterX - textWidthGameOver / 2;
             // Create a blinking effect by controlling the text visibility using frameCount
-            if (p5.frameCount % constants.cFrameRate < constants.cFrameRate / 2) {
-                p5.text(gameOverText, gameOverX, gridCenterY);
+            if (this._p5.frameCount % constants.cFrameRate < constants.cFrameRate / 2) {
+                this._p5.text(gameOverText, gameOverX, gridCenterY);
             }
         }
-        p5.pop();
+        this._p5.pop();
     }
     /// Display next tetrimino area
     displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize) {
-        p5.push(); // Save current drawing context
+        this._p5.push(); // Save current drawing context
         // Display Next
-        p5.textStyle(p5.NORMAL)
+        this._p5.textStyle(this._p5.NORMAL)
             .textSize(pTextSize * 0.8)
             .fill(0)
             .strokeWeight(1);
         // Write Lines & Score
-        p5.textAlign(p5.LEFT);
+        this._p5.textAlign(this._p5.LEFT);
         const textRightXOffset = pXOffset + 15 + this.grid.columnsNb * this.cellSize;
-        p5.text(`NEXT`, textRightXOffset, pYOffset + pTextSize - 5);
+        this._p5.text(`NEXT`, textRightXOffset, pYOffset + pTextSize - 5);
         pYOffset += pTextSize + 5;
         // Ranomly generate  next shape
         const nextTetriminos = this.tetriminoQueue.readNext(this.playerID, pNbTetriminoToDisplay);
         let yOffset = pYOffset;
         nextTetriminos.forEach((tetriminoShapeID, index) => {
-            const tetrimino = new Tetrimino(this.tetriminoQueue, this.eventBus, this.playerID, tetriminoShapeID, this.gamelevel, constants.cTetriminoDefaultColor, p5.createVector(Math.floor(this.grid.columnsNb / 2) - 1, 0));
+            const tetrimino = new Tetrimino(this.tetriminoQueue, this.eventBus, this.playerID, tetriminoShapeID, this.gamelevel, constants.cTetriminoDefaultColor, this._p5.createVector(Math.floor(this.grid.columnsNb / 2) - 1, 0), this._p5);
             tetrimino.position.x = 0; //by default, new tetrimino are centered
             const xOffset = pXOffset + this.grid.columnsNb * this.cellSize + constants.cNextTetriminoGridXOffset;
             //const yOffset = pYOffset + (index * cNextTetriminoHeight) ;
@@ -355,13 +357,13 @@ export class Player {
             tetrimino.display(xOffset, yOffset, this.cellSize * constants.cNextTetriminoZoomFactor, this.tetrimino.color);
             yOffset += tetriminoHeight * (this.cellSize * (constants.cNextTetriminoZoomFactor + 0.2));
         });
-        p5.pop(); // restore context
+        this._p5.pop(); // restore context
     }
     /// Display tetrimino in the Hold area
     displayHoldTetrimino(pXOffset, pYOffset, pTextSize) {
-        p5.push(); // Save current drawing context
+        this._p5.push(); // Save current drawing context
         // Display Hold
-        p5.textStyle(p5.NORMAL)
+        this._p5.textStyle(this._p5.NORMAL)
             .textSize(pTextSize * 0.8)
             .strokeWeight(1)
             .fill(0);
@@ -370,36 +372,36 @@ export class Player {
         // Calculate Y from the bottom minus the height of a shape plus the text label
         const yOffset = pYOffset + this.grid.rowsNb * this.cellSize - constants.cHoldTetriminoHeight - pTextSize * 0.8;
         // Write Hold
-        p5.textAlign(p5.LEFT);
-        p5.text(`HOLD`, xOffset, yOffset + 5);
+        this._p5.textAlign(this._p5.LEFT);
+        this._p5.text(`HOLD`, xOffset, yOffset + 5);
         // Display the held tetrimino
         if (typeof this.holdedTetrimino === 'object' && this.holdedTetrimino !== null) {
             this.holdedTetrimino.position.x = 0; //by default, the hold tetrimino is centered
             this.holdedTetrimino.display(xOffset, yOffset + pTextSize * 0.8, this.cellSize * constants.cNextTetriminoZoomFactor, this.holdedTetrimino.color);
         }
-        p5.pop(); // restore context
+        this._p5.pop(); // restore context
     }
     /// display below the grid the cNbColumns first bonus from left to right
     displayBonusQueue(pXOffset, pYOffset, pTextSize) {
-        p5.push(); // Save current drawing context
+        this._p5.push(); // Save current drawing context
         // Display BonusQueue description
-        p5.fill(0)
-            .textStyle(p5.BOLD)
+        this._p5.fill(0)
+            .textStyle(this._p5.BOLD)
             .textSize(pTextSize * 0.8)
             .stroke(constants.cAttackQueueColor)
             .strokeWeight(1)
             .fill(0)
-            .textAlign(p5.LEFT)
+            .textAlign(this._p5.LEFT)
             .text(`BONUS`, pXOffset, pYOffset + (this.grid.rowsNb + 1) * this.cellSize);
         // Draw the bonus bar and active bonuses
-        p5.stroke(constants.cBonusQueueColor);
-        p5.strokeWeight(1);
+        this._p5.stroke(constants.cBonusQueueColor);
+        this._p5.strokeWeight(1);
         let bonusIndex = 0;
         for (let i = this.grid.columnsNb - 1; i >= 0; i--) {
             const bonusXOffset = pXOffset + i * this.cellSize;
             const bonusYOffset = pYOffset + this.grid.rowsNb * this.cellSize + 3;
-            p5.fill(constants.cBonusQueueColor); // Fill the empty cells with white
-            p5.rect(bonusXOffset, bonusYOffset + pTextSize * 1.2, this.cellSize, this.cellSize);
+            this._p5.fill(constants.cBonusQueueColor); // Fill the empty cells with white
+            this._p5.rect(bonusXOffset, bonusYOffset + pTextSize * 1.2, this.cellSize, this.cellSize);
             // set index to i when smaller than nb of bonus in queue, otherwise null
             // const bonusIndex = i < this.bonusFifoQueue.length ? i : null;
             if (bonusIndex < this.bonusFifoQueue.length) {
@@ -410,24 +412,24 @@ export class Player {
             bonusIndex++; // get next available bonus
         }
         // Draw bold square around active bonus
-        p5.stroke(constants.cColorRed);
-        p5.strokeWeight(3);
-        p5.noFill();
-        p5.rect(pXOffset + (this.grid.columnsNb - 1) * this.cellSize, pYOffset + this.grid.rowsNb * this.cellSize + pTextSize * 1.2 + 2, this.cellSize, this.cellSize + 2);
-        p5.pop(); // restore context
+        this._p5.stroke(constants.cColorRed);
+        this._p5.strokeWeight(3);
+        this._p5.noFill();
+        this._p5.rect(pXOffset + (this.grid.columnsNb - 1) * this.cellSize, pYOffset + this.grid.rowsNb * this.cellSize + pTextSize * 1.2 + 2, this.cellSize, this.cellSize + 2);
+        this._p5.pop(); // restore context
     }
     // display on the left of the grid the cNbRows first bonus in the attack queue from bottom to top
     displayAttackQueue(pXOffset, pYOffset, pTextSize) {
-        p5.push(); // Save current drawing context
+        this._p5.push(); // Save current drawing context
         // Draw the bonus bar and active bonuses
-        p5.stroke(p5.cAttackQueueColor);
-        p5.strokeWeight(1);
+        this._p5.stroke(constants.cAttackQueueColor);
+        this._p5.strokeWeight(1);
         let bonusIndex = 0;
         for (let i = this.grid.rowsNb - 1; i >= 0; i--) {
             const bonusXOffset = pXOffset;
             const bonusYOffset = pYOffset + i * this.cellSize;
-            p5.fill(constants.cAttackQueueColor); // Fill the empty cells with white
-            p5.rect(bonusXOffset, bonusYOffset, this.cellSize, this.cellSize);
+            this._p5.fill(constants.cAttackQueueColor); // Fill the empty cells with white
+            this._p5.rect(bonusXOffset, bonusYOffset, this.cellSize, this.cellSize);
             // set index to i when smaller than nb of bonus in queue, otherwise null
             // const bonusIndex = i < this.bonusFifoQueue.length ? i : null;
             if (bonusIndex < this.receivedAttackQueue.length) {
@@ -435,39 +437,39 @@ export class Player {
                 // retrieve bonusID & timeToLeave
                 const attack = this.receivedAttackQueue[bonusIndex];
                 const bonusID = attack.bonusID;
-                const timeToLeave = Math.floor(attack.timeToLeave / p5.cFrameRate); // Convert time to leave in second with no digit
-                this.grid.bonusHandler.drawBonus(bonusID, bonusXOffset + this.cellSize / 2, bonusYOffset + this.cellSize / 2, this.cellSize * p5.cBonusDrawSizeFactor);
+                const timeToLeave = Math.floor(attack.timeToLeave / constants.cFrameRate); // Convert time to leave in second with no digit
+                this.grid.bonusHandler.drawBonus(bonusID, bonusXOffset + this.cellSize / 2, bonusYOffset + this.cellSize / 2, this.cellSize * constants.cBonusDrawSizeFactor);
                 // Display timeToLeave on the right of the first bonusID in the queue
                 if (i === this.grid.rowsNb - 1) {
                     // make timeToLeave blink every half second using framecount and modulo operator
-                    const displayTimeToLeave = p5.frameCount % constants.cFrameRate < constants.cFrameRate / 2 ? timeToLeave : '';
-                    p5.textStyle(p5.BOLD)
+                    const displayTimeToLeave = this._p5.frameCount % constants.cFrameRate < constants.cFrameRate / 2 ? timeToLeave : '';
+                    this._p5.textStyle(this._p5.BOLD)
                         .textSize(pTextSize)
                         .stroke(constants.cAttackQueueColor)
                         .strokeWeight(1)
                         .fill(0)
-                        .textAlign(p5.CENTER)
+                        .textAlign(this._p5.CENTER)
                         .text(displayTimeToLeave, bonusXOffset + this.cellSize / 2, bonusYOffset + this.cellSize * 2);
                 }
             }
             bonusIndex++; // get next available bonus
         }
         // Draw bold square around active bonus
-        p5.stroke(constants.cColorRed)
+        this._p5.stroke(constants.cColorRed)
             .strokeWeight(3)
             .noFill()
             .rect(pXOffset, pYOffset + (this.grid.rowsNb - 1) * this.cellSize, this.cellSize, this.cellSize + 2);
         // Display BonusQueue description
-        p5.textStyle(p5.NORMAL)
+        this._p5.textStyle(this._p5.NORMAL)
             .textSize(pTextSize)
             .stroke(constants.cAttackQueueColor)
             .strokeWeight(1)
             .fill(0)
-            .textAlign(p5.LEFT)
+            .textAlign(this._p5.LEFT)
             .translate(pXOffset, pYOffset)
-            .rotate(p5.HALF_PI)
+            .rotate(this._p5.HALF_PI)
             .text(`ATTACK`, 0, -2);
-        p5.pop(); // restore context
+        this._p5.pop(); // restore context
     }
 }
 //# sourceMappingURL=player.js.map
