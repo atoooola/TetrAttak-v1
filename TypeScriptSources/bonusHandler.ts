@@ -78,27 +78,25 @@ export class BonusHandler {
 
   // Randomly select a bonus taking into account the probabilities defined for each bonus
   // Returns the entire bonus object
-  bonusRandomSelect(): Bonus | null {
-    let randomValue = Math.random() * this.sumOfDefinedProbabilities;
-    let cumulativeProbability = 0;
+  public bonusRandomSelect(): Bonus {
+    let randomValue:number = Math.random() * this.sumOfDefinedProbabilities;
+    let cumulativeProbability:number = 0;
+    let lastActiveBonusKey:string = "";
 
     // Select the proper bonus based on its probability
     for (const key of this.bonusKeys) {
       cumulativeProbability += this.bonusTypes[key].probability;
+      lastActiveBonusKey = key;
       if (randomValue < cumulativeProbability) {
-        return this.bonusTypes[key]; // Return the entire bonus object
+        break; // Exit from the loop Return the entire bonus object
       }
     }
 
-    // If no bonus is selected, return null or handle it as desired
-    if (constants.cLogError == true ) {
-      console.log(constants.cLogErrorText + constants.cLogSeparator + "Bonus.bonusRandomSelect()" + constants.cLogSeparator + this.player.playerID + constants.cLogSeparator + "Unable to allocate a bonus.");
-    }
-    return null;
+    return this.bonusTypes[lastActiveBonusKey]; // Return the entire bonus object
   }
 
   // if pBonusKey exists,  it retrieves the corresponding color value from the cBonusTypes 
-  getBonusColor(pBonusID: string): number[] {
+  private getBonusColor(pBonusID: string): number[] {
     if (this.bonusTypes.hasOwnProperty(pBonusID)) {
       return this.bonusTypes[pBonusID].color;
     }
@@ -106,7 +104,7 @@ export class BonusHandler {
   }
 
   // Draw a bonus at the defined position with its letter in the middle
-  drawBonus(pBonusID: string, pX: number, pY: number, pBonusSize: number): void {
+  public drawBonus(pBonusID: string, pX: number, pY: number, pBonusSize: number): void {
     if (pBonusID in this.bonusTypes) {
       const bonusColor = this.getBonusColor(pBonusID);
       

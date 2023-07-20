@@ -111,6 +111,7 @@ export const cBonusGravity = "G"; // fill all holes with the block above
 export const cBonusNuke = "N"; // Efface tous les blocs du terrain ciblé
 export const cBonusSwap = "S"; // Swap game fields
 export const cBonusPlus = "P"; // Swap Hold with plus tetrimino
+export const cBonusError = "X"; // Error bonus
 // Tetrimino ID
 export const cPlusTetrimino = "P";
 export const cLTetriminoID = "L";

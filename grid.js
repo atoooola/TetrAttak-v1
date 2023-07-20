@@ -211,9 +211,9 @@ export class Grid {
     // Add a tetrimino to the grid when it cannot move anymore (isValidPosition == false)
     addTetriminoToGrid(pTetrimino) {
         // Transfer the color of each unit of the tetrimino to the grid cells array
-        for (let row = 0; row < pTetrimino.shape.length; row++) {
-            for (let col = 0; col < pTetrimino.shape[row].length; col++) {
-                if (pTetrimino.shape[row][col] !== 0) {
+        for (let row = 0; row < pTetrimino.shapeObject.shape.length; row++) {
+            for (let col = 0; col < pTetrimino.shapeObject.shape[row].length; col++) {
+                if (pTetrimino.shapeObject.shape[row][col] !== 0) {
                     const newRow = row + pTetrimino.position.y;
                     const newCol = col + pTetrimino.position.x;
                     this.setupStandardCell(newRow, newCol, constants.cStandardFilledCell, pTetrimino.shapeObject.weight);

@@ -4,6 +4,7 @@ import * as constants from './constants.js';
 import { EventBus } from './eventBus.js';
 import { BonusHandler } from './bonusHandler.js';
 import * as p5 from 'p5';
+import { Tetrimino } from './tetrimino.js';
 
 // Define the format for a grid Cell
 type Cell = {
@@ -281,11 +282,11 @@ export class Grid {
   }
 
   // Add a tetrimino to the grid when it cannot move anymore (isValidPosition == false)
-  public addTetriminoToGrid(pTetrimino: any) {
+  public addTetriminoToGrid(pTetrimino: Tetrimino):void {
     // Transfer the color of each unit of the tetrimino to the grid cells array
-    for (let row = 0; row < pTetrimino.shape.length; row++) {
-      for (let col = 0; col < pTetrimino.shape[row].length; col++) {
-        if (pTetrimino.shape[row][col] !== 0) {
+    for (let row = 0; row < pTetrimino.shapeObject.shape.length; row++) {
+      for (let col = 0; col < pTetrimino.shapeObject.shape[row].length; col++) {
+        if (pTetrimino.shapeObject.shape[row][col] !== 0) {
           const newRow = row + pTetrimino.position.y;
           const newCol = col + pTetrimino.position.x;
           this.setupStandardCell(newRow, newCol, constants.cStandardFilledCell, pTetrimino.shapeObject.weight);
@@ -341,7 +342,7 @@ export class Grid {
       }
 
       // Get a random bonus type
-      const randomBonusID = this.bonusHandler.bonusRandomSelect().bonusID;
+      const randomBonusID:string = this.bonusHandler.bonusRandomSelect().bonusID;
 
       // Assign the bonus type to the position
       this.cells[randomRow][randomCol].content = randomBonusID;

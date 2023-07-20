@@ -16,18 +16,16 @@ export class BonusHandler {
     bonusRandomSelect() {
         let randomValue = Math.random() * this.sumOfDefinedProbabilities;
         let cumulativeProbability = 0;
+        let lastActiveBonusKey = "";
         // Select the proper bonus based on its probability
         for (const key of this.bonusKeys) {
             cumulativeProbability += this.bonusTypes[key].probability;
+            lastActiveBonusKey = key;
             if (randomValue < cumulativeProbability) {
-                return this.bonusTypes[key]; // Return the entire bonus object
+                break; // Exit from the loop Return the entire bonus object
             }
         }
-        // If no bonus is selected, return null or handle it as desired
-        if (constants.cLogError == true) {
-            console.log(constants.cLogErrorText + constants.cLogSeparator + "Bonus.bonusRandomSelect()" + constants.cLogSeparator + this.player.playerID + constants.cLogSeparator + "Unable to allocate a bonus.");
-        }
-        return null;
+        return this.bonusTypes[lastActiveBonusKey]; // Return the entire bonus object
     }
     // if pBonusKey exists,  it retrieves the corresponding color value from the cBonusTypes 
     getBonusColor(pBonusID) {
