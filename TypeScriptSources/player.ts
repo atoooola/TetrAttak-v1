@@ -28,7 +28,7 @@ export class Player {
     private nbTetriminoPlayed: number;
     private nbLinesCleared: number;
     public  playerScore: number;
-    public  inputSettings: any; // Type for pInputSettings is not provided
+    public  inputSettings: constants.InputSettings; // Type for pInputSettings is not provided
     public  keyMoveDelay: number;
     public  cellSize: number;
     private _p5: p5;
@@ -111,7 +111,7 @@ export class Player {
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
     // Event handler for lines cleared
-    eventLinesCleared(pClearingPlayerID: number, pNbLinesCleared: number) {
+    private eventLinesCleared(pClearingPlayerID: number, pNbLinesCleared: number) {
         if (pClearingPlayerID !== this.playerID && pNbLinesCleared >= 2) {
             // checks if the player who cleared the lines is not the current player
             // if not, raise other players by one line less than the number of lines cleared
@@ -123,7 +123,7 @@ export class Player {
     }
 
     // Event handler for tetrimino added
-    eventTetriminoAdded(pClearingPlayerID: number) {
+    private eventTetriminoAdded(pClearingPlayerID: number) {
         if (pClearingPlayerID == this.playerID) {
             // checks if the player who cleared the lines is the current player
             this.playerScore += constants.cPointPerTetrimino * this.gamelevel;
@@ -133,7 +133,7 @@ export class Player {
     }
 
     // Event handler for game over
-    eventGameOver(pClearingPlayerID: number) {
+    private eventGameOver(pClearingPlayerID: number) {
         if (pClearingPlayerID == this.playerID) {
             // checks if the player who cleared the lines is the current player
             this.gameOver = true;
@@ -141,14 +141,14 @@ export class Player {
     }
 
     // Event handler for holding tetrimino
-    eventHoldTetrimino(pHoldingPlayerID: number) {
+    private eventHoldTetrimino(pHoldingPlayerID: number) {
         if (pHoldingPlayerID == this.playerID) {
             // checks if the player who cleared the lines is the current player
         }
     }
 
     // Event handler for won bonuses
-    eventBonusesWon(pHoldingPlayerID: number, pBonusQueue: any[]) {
+    private eventBonusesWon(pHoldingPlayerID: number, pBonusQueue: any[]) {
         if (pHoldingPlayerID == this.playerID) {
             // checks if the player who won the bonuses is the current player
             const remainingSpace = this.grid.columnsNb - this.bonusFifoQueue.length;
@@ -159,7 +159,7 @@ export class Player {
     }
 
     // Event handler for received attacks
-    eventAttackReceived(
+    private eventAttackReceived(
         pTargetPlayerID: number,
         pAttackIdQueue: any[],
         pEmittingPlayerID: number
@@ -224,7 +224,7 @@ export class Player {
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
     // Update the score based on the number of lines that have been cleared
-    updateScoreForLinesCleared(pNbLinesCleared: number) {
+    private updateScoreForLinesCleared(pNbLinesCleared: number) {
         if (pNbLinesCleared > 0) {
             this.playerScore +=
             constants.cPointPerLine * pNbLinesCleared * pNbLinesCleared * this.gamelevel;
@@ -241,7 +241,7 @@ export class Player {
     // if the hold position is empty, the next tetrimino is used 
     // if the hold position is occupied, the tetrimino in the hold position is switch with active tetrimino
     // hold command can only be used once for each tetrimino
-    holdTetrimino() {
+    public holdTetrimino() {
         if (this.holdedTetrimino === null) {
             // If there is no held Tetrimino, put a copy of the current Tetrimino in hold
             this.holdedTetrimino = this.tetrimino.clone();
@@ -279,7 +279,7 @@ export class Player {
 
     // Send current active attack to the target player specified and remove it from queue
     // return false is there is no attack to send
-    sendAttack(pTargetPlayerID: number, pSourcePlayerID: number): boolean {
+    public sendAttack(pTargetPlayerID: number, pSourcePlayerID: number): boolean {
 
         // check that there is an active bonus in current player queue
         if (this.bonusFifoQueue.length == 0) {
@@ -310,7 +310,7 @@ export class Player {
 
     // reduce the timeToLeave of the first item in receivedAttackQueue[] by 1 frame
     // when timeToLeave of the first item reach 0, remove the first item from the queue and process it
-    processAttackQueue() {
+    public processAttackQueue() {
         if (this.receivedAttackQueue.length > 0) {
             const attackBonusToProcess = this.receivedAttackQueue[0];
             attackBonusToProcess.timeToLeave--;
@@ -374,7 +374,7 @@ export class Player {
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
     // Update the score based on the number of lines that have been cleared
-    displayScore(pXOffset: number, pYOffset: number, pTextSize: number) {
+    public displayScore(pXOffset: number, pYOffset: number, pTextSize: number) {
         this._p5.push(); // Save current drawing context
 
         // Display scores
@@ -422,7 +422,7 @@ export class Player {
     }
 
     /// Display game over
-    displayGameOver(pXOffset: number, pYOffset: number, pTextSize: number) {
+    public displayGameOver(pXOffset: number, pYOffset: number, pTextSize: number) {
         this._p5.push();
 
         if (this.gameOver == true) {
@@ -451,7 +451,7 @@ export class Player {
     }
 
     /// Display next tetrimino area
-    displayNextTetriminos(
+    public displayNextTetriminos(
         pXOffset: number,
         pYOffset: number,
         pNbTetriminoToDisplay: number,
@@ -512,7 +512,7 @@ export class Player {
     }
 
     /// Display tetrimino in the Hold area
-    displayHoldTetrimino(pXOffset: number, pYOffset: number, pTextSize: number): void {
+    public displayHoldTetrimino(pXOffset: number, pYOffset: number, pTextSize: number): void {
         this._p5.push(); // Save current drawing context
 
         // Display Hold
@@ -545,7 +545,7 @@ export class Player {
     }
 
     /// display below the grid the cNbColumns first bonus from left to right
-    displayBonusQueue(pXOffset: number, pYOffset: number, pTextSize: number): void {
+    public displayBonusQueue(pXOffset: number, pYOffset: number, pTextSize: number): void {
         this._p5.push(); // Save current drawing context
 
         // Display BonusQueue description
@@ -601,7 +601,7 @@ export class Player {
     }
 
     // display on the left of the grid the cNbRows first bonus in the attack queue from bottom to top
-    displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void {
+    public displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void {
         this._p5.push(); // Save current drawing context
 
         // Draw the bonus bar and active bonuses

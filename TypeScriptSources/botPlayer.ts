@@ -11,11 +11,11 @@ const cTopGrid = 0.33; // Top of grid = 25% of the top rows. Factor used to scor
 
 export class BotPlayer {
   public  grid: Grid;
-  private currentTetrimino: any;
+  private currentTetrimino: Tetrimino;
   public  onGoingMove: boolean;
   private onGoingMoveVector: any;
 
-  constructor(pGrid: any, pCurrentTetrimino: any) {
+  constructor(pGrid: Grid, pCurrentTetrimino: Tetrimino) {
     this.grid = pGrid;
     //this.clonedGrid;
     this.currentTetrimino = pCurrentTetrimino;
@@ -24,7 +24,7 @@ export class BotPlayer {
   }
 
   // Make the bot move
-  makeMove() {
+  public makeMove() {
     if (this.onGoingMove == false) {
       // Start processing a new movement
       this.onGoingMove = true;
@@ -38,7 +38,7 @@ export class BotPlayer {
   }
 
   // Get all possible moves and score them
-  getPossibleMoves() {
+  private getPossibleMoves() {
     const moves = [];
     let moveScore = 0;
 
@@ -68,7 +68,7 @@ export class BotPlayer {
 
   // Get the best move based on a simple scoring algorithm
   // If there are several equal best moves, randomly select one
-  getBestMove(pMoves: any[]) {
+  private getBestMove(pMoves: any[]) {
     let bestScore = -Infinity;
     let bestMoves: any[] = [];
 
@@ -107,7 +107,7 @@ export class BotPlayer {
   }
 
   // Execute the best move on the grid one step per screen refresh cycle
-  executeMove(pMoveVector: any) {
+  private executeMove(pMoveVector: any) {
     const { rotation, col } = pMoveVector;
     const tetrimino = this.currentTetrimino;
     let moveExecutionError = false;
@@ -153,7 +153,7 @@ export class BotPlayer {
   }
 
   // Simulate the move and check if it's valid on the current grid
-  private isValidMove(pGrid: any, move: any) {
+  private isValidMove(pGrid: Grid, move: any) {
     const { rotation, col, score } = move;
     const clonedTetrimino = this.currentTetrimino.clone();
     clonedTetrimino.simulationMode = true; // block event generation (score, attack...)
