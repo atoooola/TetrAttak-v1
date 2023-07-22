@@ -45,13 +45,13 @@ export function sketch(pP5) {
             .textAlign(pP5.CENTER, pP5.TOP)
             .textFont('Courier New');
         const asciiArt = `
-    ______    ___ ______  ____     ____  ______   ____  __  _ 
-   |      |  /  _]      ||    \\  /    ||      | /    ||  |/ ]
-    |      | /  [_|      ||  D  ) |  o  ||      ||  o  ||  ' / 
-    |_|  |_||    _]_|  |_||    /  |     ||_|  |_||     ||    \\ 
-      |  |  |   [_  |  |  |    \\ |  _  |  |  |  |  _  ||     |
-      |  |  |     | |  |  |  .  \\|  |  |  |  |  |  |  ||  .  |
-      |__|  |_____| |__|  |__|\\_||__|__|  |__|  |__|__||__|\\_|'`;
+      ______    ___ ______  ____     ____  ______   ____  __  _ 
+    |      |  /  _]      ||    \\  /    ||      | /    ||  |/ ]
+      |      | /  [_|      ||  D  ) |  o  ||      ||  o  ||  ' / 
+      |_|  |_||    _]_|  |_||    /  |     ||_|  |_||     ||    \\ 
+        |  |  |   [_  |  |  |    \\ |  _  |  |  |  |  _  ||     |
+        |  |  |     | |  |  |  .  \\|  |  |  |  |  |  |  ||  .  |
+        |__|  |_____| |__|  |__|\\_||__|__|  |__|  |__|__||__|\\_|'`;
         pP5.text(asciiArt, pP5.width / 2, pP5.height / 8);
         const p5Color = pP5.color(10, 11, 12);
         // Display the options
@@ -112,8 +112,8 @@ export function sketch(pP5) {
         // handle input of every player with keyboard
         for (let i = 0; i < gGame[0].playerContexts.length; i++) {
             if (gGame[0].playerContexts[i].inputSettings !== null) {
-                //gGame[0].playerContexts[i].handleInput(gGame[0].playerContexts[i]);
-                handleInput(gGame[0].playerContexts[i]);
+                gGame[0].handleInput(gGame[0].playerContexts[i]);
+                //handleInput(gGame[0].playerContexts[i]);
             }
         }
     }
@@ -174,51 +174,6 @@ export function sketch(pP5) {
                     }
                 }
             }
-        }
-    }
-    //pP5.keyIsDown() checks if a specific key down and support continuous input when moving Tetrimino left, right, or down.
-    function handleInput(pPlayerContext) {
-        // Increment the move delay counters
-        pPlayerContext.keyMoveDelay++;
-        // Check if at least one key is down
-        // avoid consuming the keyMoveDelay even if no key is pressed
-        if (pP5.keyIsDown(pPlayerContext.inputSettings.left) ||
-            pP5.keyIsDown(pPlayerContext.inputSettings.right) ||
-            pP5.keyIsDown(pPlayerContext.inputSettings.rotateRight) ||
-            pP5.keyIsDown(pPlayerContext.inputSettings.rotateLeft) ||
-            //pP5.keyIsDown(pPlayerContext.inputSettings.drop) ||
-            pP5.keyIsDown(pPlayerContext.inputSettings.accelerate) ||
-            pP5.keyIsDown(pPlayerContext.inputSettings.hold)
-        //pP5.keyIsDown(pPlayerContext.inputSettings.leftAttack) ||
-        //pP5.keyIsDown(pPlayerContext.inputSettings.ownAttack) ||
-        //pP5.keyIsDown(pPlayerContext.inputSettings.rightAttack) 
-        ) {
-            // Handle inputs for the player
-            if (pPlayerContext.keyMoveDelay >= constants.cKeyRepeatThreshold) {
-                pPlayerContext.keyMoveDelay = 0; // init keyboard wait cycle
-                if (pP5.keyIsDown(pPlayerContext.inputSettings.left)) {
-                    pPlayerContext.tetrimino.moveHorizontally(pPlayerContext.grid, -1);
-                }
-                else if (pP5.keyIsDown(pPlayerContext.inputSettings.right)) {
-                    pPlayerContext.tetrimino.moveHorizontally(pPlayerContext.grid, 1);
-                }
-                else if (pP5.keyIsDown(pPlayerContext.inputSettings.rotateRight)) {
-                    pPlayerContext.tetrimino.rotate(pPlayerContext.grid, 1);
-                }
-                else if (pP5.keyIsDown(pPlayerContext.inputSettings.rotateLeft)) {
-                    pPlayerContext.tetrimino.rotate(pPlayerContext.grid, 3);
-                }
-                else if (pP5.keyIsDown(pPlayerContext.inputSettings.accelerate)) {
-                    pPlayerContext.tetrimino.speed = Math.max(constants.cAccelerateDefaultSpeed, pPlayerContext.gamelevel);
-                }
-                else if (pP5.keyIsDown(pPlayerContext.inputSettings.hold)) {
-                    pPlayerContext.holdTetrimino();
-                }
-            }
-        }
-        if (pPlayerContext.keyMoveDelay >= constants.cKeyRepeatThreshold) {
-            // acceleration stop if the accelerate key is not maintained down
-            pPlayerContext.tetrimino.speed = pPlayerContext.gamelevel;
         }
     }
 }

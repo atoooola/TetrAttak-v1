@@ -20,20 +20,20 @@ export class Grid {
   // Level will impact tetrimino speed
 
   // Grid definition
-  rowsNb: number;
-  columnsNb: number;
-  cellSize: number;
+  public rowsNb: number;
+  public columnsNb: number;
+  public cellSize: number;
   // Status
-  isWaiting: boolean;           // Prevent code from being executed several times while waiting async delay
-  simulationMode: boolean;      // Simulation mode enables to block event management when simulating bot move
+  private isWaiting: boolean;           // Prevent code from being executed several times while waiting async delay
+  public simulationMode: boolean;      // Simulation mode enables to block event management when simulating bot move
   // Grid content
-  cells: Cell[][];
+  public cells: Cell[][];
   // Context
-  playerID: number;
+  private playerID: number;
   // Handler
-  eventBus: EventBus;
-  bonusHandler: BonusHandler;
-  _p5: p5;                      // p5 handler
+  private eventBus: EventBus;
+  public bonusHandler: BonusHandler;
+  private _p5: p5;                      // p5 handler
 
   constructor(
     pNbRows: number,

@@ -58,13 +58,13 @@ export class BonusHandler {
     },
   };
 
-  player: any;
-  bonusTypes: { [key: string]: Bonus };
-  bonusKeys: string[];
-  sumOfDefinedProbabilities: number = 0;
-  _p5:p5;                                      // P5.js handler
+  private player: number;
+  public bonusTypes: { [key: string]: Bonus };
+  private bonusKeys: string[];
+  private sumOfDefinedProbabilities: number = 0;
+  private _p5:p5;                                      // P5.js handler
 
-  constructor(pPlayerID: any, pP5:p5 ) {
+  constructor(pPlayerID: number, pP5:p5 ) {
     this.player = pPlayerID; // PlayerID
     this.bonusTypes = BonusHandler.bonusTypes;
     this._p5 = pP5;
