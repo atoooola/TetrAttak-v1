@@ -9,11 +9,18 @@ import { Tetrimino } from './tetrimino.js'; // Replace './Tetrimino' with the ac
 // Bot class
 const cTopGrid = 0.33; // Top of grid = 25% of the top rows. Factor used to score grid configuration
 
+// Define move evaluation object format
+type TetriminoMove = { 
+  rotation: number; 
+  col: number; 
+  moveScore: number;
+} 
+
 export class BotPlayer {
   public  grid: Grid;
   private currentTetrimino: Tetrimino;
   public  onGoingMove: boolean;
-  private onGoingMoveVector: any;
+  private onGoingMoveVector: TetriminoMove;
 
   constructor(pGrid: Grid, pCurrentTetrimino: Tetrimino) {
     this.grid = pGrid;
@@ -46,9 +53,9 @@ export class BotPlayer {
     if (constants.cScoringDebug) {
       console.log(
         "EVAL_MOVE_TETR:",
-        this.currentTetrimino.shape[0],
-        this.currentTetrimino.shape[1],
-        this.currentTetrimino.shape[2]
+        this.currentTetrimino.shapeObject.shape[0],
+        this.currentTetrimino.shapeObject.shape[1],
+        this.currentTetrimino.shapeObject.shape[2]
       );
       console.log("EVAL_MOVE| score |rot|col|linS|heiS| holS  | grdS  | canS | grid");
     }
@@ -68,9 +75,9 @@ export class BotPlayer {
 
   // Get the best move based on a simple scoring algorithm
   // If there are several equal best moves, randomly select one
-  private getBestMove(pMoves: any[]) {
+  private getBestMove(pMoves:TetriminoMove[]) {
     let bestScore = -Infinity;
-    let bestMoves: any[] = [];
+    let bestMoves: TetriminoMove[] = [];
 
     // Evaluate each move and find the best score
     for (const move of pMoves) {
@@ -107,17 +114,17 @@ export class BotPlayer {
   }
 
   // Execute the best move on the grid one step per screen refresh cycle
-  private executeMove(pMoveVector: any) {
+  private executeMove(pMoveVector: TetriminoMove) {
     const { rotation, col } = pMoveVector;
     const tetrimino = this.currentTetrimino;
     let moveExecutionError = false;
 
-    // Execute the first rotation step if any rotation needed
+    // Execute the first rotation step if a rotation needed
     if (rotation > 0) {
       if (tetrimino.rotate(this.grid, 1)) {
         pMoveVector.rotation--;
       } else {
-        // the previous rotation cannot be executed. stop rotating anymore
+        // the previous rotation cannot be executed. stop rotating  
         pMoveVector.rotation = 0;
         moveExecutionError = true;
       }
@@ -153,8 +160,8 @@ export class BotPlayer {
   }
 
   // Simulate the move and check if it's valid on the current grid
-  private isValidMove(pGrid: Grid, move: any) {
-    const { rotation, col, score } = move;
+  private isValidMove(pGrid: Grid, pMove: TetriminoMove) {
+    const { rotation, col, moveScore } = pMove;
     const clonedTetrimino = this.currentTetrimino.clone();
     clonedTetrimino.simulationMode = true; // block event generation (score, attack...)
 
@@ -167,9 +174,9 @@ export class BotPlayer {
   }
 
   // Evaluate a move by assigning a score
-  private evaluateMove(pGrid: Grid, pMove: any) {
+  private evaluateMove(pGrid: Grid, pMove: TetriminoMove) {
     // Simulate the move on a copy of the grid and calculate a score based on various factors
-    const { rotation, col, score } = pMove;
+    const { rotation, col, moveScore } = pMove;
     const clonedGrid = pGrid.clone();
     clonedGrid.simulationMode = true; // block event generation (score, attack...)
     clonedGrid.removeCompletedLines(); // remove pending completed lines from previous move (wait time for display highlight)
@@ -267,7 +274,7 @@ export class BotPlayer {
   // between 0 and -((rowNb-1) * columnsNb)
   // the lower the better
   // a hole is an empty cell is found below a filled cell (indicating a hole), the holesCount variable is incremented.
-  private calculateHolesScore(pClonedGrid: any) {
+  private calculateHolesScore(pClonedGrid: Grid) {
     let holesCount = 0;
 
     // Iterate over each column and count the number of holes

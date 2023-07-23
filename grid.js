@@ -208,7 +208,7 @@ export class Grid {
             this.cells[pRow][col].content = constants.cHighLightedCell; // Assign cHighLightedCell to indicate a highlighted cell
         }
     }
-    // Add a tetrimino to the grid when it cannot move anymore (isValidPosition == false)
+    // Add a tetrimino to the grid when it reach bottom or blocked (isValidPosition == false)
     addTetriminoToGrid(pTetrimino) {
         // Transfer the color of each unit of the tetrimino to the grid cells array
         for (let row = 0; row < pTetrimino.shapeObject.shape.length; row++) {

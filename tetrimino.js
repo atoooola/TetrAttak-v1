@@ -98,7 +98,8 @@ export class Tetrimino {
     // move the Tetrimino down as long as it has a valid position.
     // When it reaches an invalid position, the Tetrimino will be added to the grid, and the reset() method will be called to spawn a new Tetrimino.
     drop(pGrid) {
-        while (pGrid.isValidPosition(this.shapeObject, { x: this.position.x, y: this.position.y + 1 })) {
+        //    while (pGrid.isValidPosition(this.shapeObject, { x: this.position.x, y: this.position.y + 1 })) {
+        while (pGrid.isValidPosition(this.shapeObject, this._p5.createVector(this.position.x, this.position.y + 1))) {
             this.position.y++;
         }
         pGrid.addTetriminoToGrid(this);
@@ -186,7 +187,8 @@ export class Tetrimino {
         // clone this.position object 
         // The cloned object is then assigned to the variable shadowPositionCopy.
         let shadowPositionCopy = Object.assign({}, this.position);
-        while (pGrid.isValidPosition(this.shapeObject, { x: shadowPositionCopy.x, y: shadowPositionCopy.y + 1 })) {
+        //while (pGrid.isValidPosition(this.shapeObject, { x: shadowPositionCopy.x, y: shadowPositionCopy.y + 1 })) {
+        while (pGrid.isValidPosition(this.shapeObject, this._p5.createVector(shadowPositionCopy.x, shadowPositionCopy.y + 1))) {
             shadowPositionCopy.y++;
         }
         // display shadow at a different position from the one of tetrimino without taking weight into account

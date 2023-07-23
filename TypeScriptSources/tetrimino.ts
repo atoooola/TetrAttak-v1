@@ -13,7 +13,7 @@ import p5 from 'p5';
 /// Define a type for tetriminoShape
 type TetriminoShape = number[][];
 //interface TetriminoShapeType {
-type TetriminoShapeType = {
+export type TetriminoShapeType = {
   shapeID: string;
   shape: TetriminoShape;
   color: number[];
@@ -237,7 +237,8 @@ export class Tetrimino {
     // move the Tetrimino down as long as it has a valid position.
     // When it reaches an invalid position, the Tetrimino will be added to the grid, and the reset() method will be called to spawn a new Tetrimino.
     public drop(pGrid:Grid) {
-      while (pGrid.isValidPosition(this.shapeObject, { x: this.position.x, y: this.position.y + 1 })) {
+//    while (pGrid.isValidPosition(this.shapeObject, { x: this.position.x, y: this.position.y + 1 })) {
+      while (pGrid.isValidPosition(this.shapeObject, this._p5.createVector( this.position.x, this.position.y + 1 ))) {
         this.position.y++;
       }
       pGrid.addTetriminoToGrid(this);
@@ -340,8 +341,9 @@ export class Tetrimino {
       // clone this.position object 
       // The cloned object is then assigned to the variable shadowPositionCopy.
       let shadowPositionCopy = Object.assign({}, this.position);
-  
-      while (pGrid.isValidPosition(this.shapeObject, { x: shadowPositionCopy.x, y: shadowPositionCopy.y + 1 })) {
+        
+      //while (pGrid.isValidPosition(this.shapeObject, { x: shadowPositionCopy.x, y: shadowPositionCopy.y + 1 })) {
+      while (pGrid.isValidPosition(this.shapeObject, this._p5.createVector( shadowPositionCopy.x, shadowPositionCopy.y + 1 ))) {
         shadowPositionCopy.y++;
       }
   

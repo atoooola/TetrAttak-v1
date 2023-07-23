@@ -28,7 +28,7 @@ export class BotPlayer {
         let moveScore = 0;
         // Current shape to be evaluated
         if (constants.cScoringDebug) {
-            console.log("EVAL_MOVE_TETR:", this.currentTetrimino.shape[0], this.currentTetrimino.shape[1], this.currentTetrimino.shape[2]);
+            console.log("EVAL_MOVE_TETR:", this.currentTetrimino.shapeObject.shape[0], this.currentTetrimino.shapeObject.shape[1], this.currentTetrimino.shapeObject.shape[2]);
             console.log("EVAL_MOVE| score |rot|col|linS|heiS| holS  | grdS  | canS | grid");
         }
         // Iterate over all possible rotations and positions
@@ -76,13 +76,13 @@ export class BotPlayer {
         const { rotation, col } = pMoveVector;
         const tetrimino = this.currentTetrimino;
         let moveExecutionError = false;
-        // Execute the first rotation step if any rotation needed
+        // Execute the first rotation step if a rotation needed
         if (rotation > 0) {
             if (tetrimino.rotate(this.grid, 1)) {
                 pMoveVector.rotation--;
             }
             else {
-                // the previous rotation cannot be executed. stop rotating anymore
+                // the previous rotation cannot be executed. stop rotating  
                 pMoveVector.rotation = 0;
                 moveExecutionError = true;
             }
@@ -114,8 +114,8 @@ export class BotPlayer {
         return true;
     }
     // Simulate the move and check if it's valid on the current grid
-    isValidMove(pGrid, move) {
-        const { rotation, col, score } = move;
+    isValidMove(pGrid, pMove) {
+        const { rotation, col, moveScore } = pMove;
         const clonedTetrimino = this.currentTetrimino.clone();
         clonedTetrimino.simulationMode = true; // block event generation (score, attack...)
         if (clonedTetrimino.rotate(pGrid, rotation)) {
@@ -128,7 +128,7 @@ export class BotPlayer {
     // Evaluate a move by assigning a score
     evaluateMove(pGrid, pMove) {
         // Simulate the move on a copy of the grid and calculate a score based on various factors
-        const { rotation, col, score } = pMove;
+        const { rotation, col, moveScore } = pMove;
         const clonedGrid = pGrid.clone();
         clonedGrid.simulationMode = true; // block event generation (score, attack...)
         clonedGrid.removeCompletedLines(); // remove pending completed lines from previous move (wait time for display highlight)

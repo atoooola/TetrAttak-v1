@@ -11,7 +11,7 @@ import { Player } from './player.js';
 //     eventBus: EventBus;
 //     startLevel: number;
 //     cellSize: number;
-//     inputSettings: any; // Replace `any` with the actual type
+//     inputSettings: inputSettings; // Replace `any` with the actual type
 //     // ... other properties of PlayerContext
 //   }
 export class Game {

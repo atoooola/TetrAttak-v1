@@ -13,7 +13,7 @@ import p5 from 'p5';
 //     eventBus: EventBus;
 //     startLevel: number;
 //     cellSize: number;
-//     inputSettings: any; // Replace `any` with the actual type
+//     inputSettings: inputSettings; // Replace `any` with the actual type
 //     // ... other properties of PlayerContext
 //   }
   

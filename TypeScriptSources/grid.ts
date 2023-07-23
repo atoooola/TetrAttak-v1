@@ -5,6 +5,7 @@ import { EventBus } from './eventBus.js';
 import { BonusHandler } from './bonusHandler.js';
 import * as p5 from 'p5';
 import { Tetrimino } from './tetrimino.js';
+import { TetriminoShapeType } from './tetrimino.js';
 
 // Define the format for a grid Cell
 type Cell = {
@@ -90,7 +91,7 @@ export class Grid {
   // If all cells in the row satisfy the condition (i.e., their content property is equal to constants.cEmptyPos),
   // the every() method returns true. Otherwise, it returns false.
   isLineEmpty(row: number) {
-    return this.cells[row].every((cell: any) => cell.content === constants.cEmptyPos);
+    return this.cells[row].every((cell: Cell) => cell.content === constants.cEmptyPos);
   }
 
   // Check if a row is complete (at least one constants.cEmptyPos position)
@@ -104,7 +105,7 @@ export class Grid {
   }
 
   // Check if the tetrimino can move to the given position
-  isValidPosition(pTetriminoShape: any, pNewPosition: any) {
+  isValidPosition(pTetriminoShape: TetriminoShapeType, pNewPosition: p5.Vector) {
     for (let row = 0; row < pTetriminoShape.shape.length; row++) {
       for (let col = 0; col < pTetriminoShape.shape[row].length; col++) {
         if (pTetriminoShape.shape[row][col] !== 0) {
@@ -163,7 +164,7 @@ export class Grid {
   // setup a cell at pRowand pCol position to pValue
   // weight will be cDefaultCellWeight if not set
   // with all other attributes effect and timeToLive to standard values
-  setupStandardCell(pRow: number, pCol: number, pValue: any, pWeight = constants.cDefaultCellWeight) {
+  setupStandardCell(pRow: number, pCol: number, pValue: string, pWeight = constants.cDefaultCellWeight) {
     this.cells[pRow][pCol] = {
       weight: pWeight,
       content: pValue,
@@ -216,7 +217,7 @@ export class Grid {
 
     for (let row = pRow; row > 0; row--) {
       if (row == pRow) {
-        this.cells[row].forEach((cell: any, col: number) => {
+        this.cells[row].forEach((cell:Cell, col: number) => {
           // Decrease the weight by one for the completed row
           cell.weight -= 1;
           if (cell.content == constants.cHighLightedCell) {
@@ -281,7 +282,7 @@ export class Grid {
     }
   }
 
-  // Add a tetrimino to the grid when it cannot move anymore (isValidPosition == false)
+  // Add a tetrimino to the grid when it reach bottom or blocked (isValidPosition == false)
   public addTetriminoToGrid(pTetrimino: Tetrimino):void {
     // Transfer the color of each unit of the tetrimino to the grid cells array
     for (let row = 0; row < pTetrimino.shapeObject.shape.length; row++) {

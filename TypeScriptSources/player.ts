@@ -1,4 +1,3 @@
-
 // Import dependencies
 import * as constants from './constants.js';
 // import * as p5 from 'p5';
@@ -40,11 +39,11 @@ export class Player {
     constructor(
         pPlayerID: number,
         pPlayerType: string,
-        pTetriminoQueue: any,
-        pEventBus: any,
+        pTetriminoQueue: TetriminoQueue,
+        pEventBus: EventBus,
         pStartLevel: number,
         pCellSize: number,
-        pInputSettings: any,
+        pInputSettings: constants.InputSettings,
         pP5: p5
     ) {
         //super();
