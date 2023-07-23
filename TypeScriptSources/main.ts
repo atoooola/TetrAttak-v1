@@ -90,7 +90,7 @@ export function sketch (pP5: p5) {
 
     pP5.pop(); // restore default context
 
-    // Check if any option is clicked
+    // Check if an option is clicked
     if (
       pP5.mouseIsPressed &&
       pP5.mouseX >= pP5.width / 2 - 100 &&
@@ -116,11 +116,16 @@ export function sketch (pP5: p5) {
       // Add bot players at the remaining seats
       for (let i = game.playerContexts.length; i < constants.cMaxPlayersNb; i++) {
         let cellSize: number = constants.cCellSizeSmall;
-        let inputSettings:constants.InputSettings | null = null;   // by default no keys for bots
+        let inputSettings:constants.InputSettings = {} as constants.InputSettings; // Initialize with empty object
 
         // Bot debug mode where we used player 2 keyboards to generate events
         if (constants.cDebugBotAttack == true) {
           inputSettings = constants.cP2iInputSettings;
+        } else { 
+          // setup all key values to 0
+          for (const key in inputSettings) {            
+            (inputSettings as any)[key] = 0; // Type assertion to tell TypeScript that 'key' is of type keyof InputSettings
+          }
         }
 
         // By default bots have small grids except for the 1st bot in two local player mode
@@ -160,7 +165,9 @@ export function sketch (pP5: p5) {
   // Input management
   // ///////////////////////////////////////////////////////////////////
 
-  function mouseClicked(): void {
+  pP5.mouseClicked = () => {
+  //function mouseClicked(): void {
+    console.log("mouse clicked");
     // Handle mouse clicks based on the current game state
     if (gActiveScreen === constants.cGameMenuScreen) {
       // Check if menu options are clicked
@@ -178,13 +185,15 @@ export function sketch (pP5: p5) {
 
   // KeyReleased() and keyPressed need to be implemented to avoid porblem witk KeyIsDonw()
   // If not implemented, it seems that the key events are not properly consumed and keys stays down even after being released
-  function keyReleased(): void {
+  pP5.keyReleased = () => {
+//  function keyReleased(): void {
     if (constants.cInputEventsDebug) {
       console.log("KEY_RELEASED:", pP5.keyCode);
     }
   }
 
-  function keyPressed(): void {
+  pP5.keyPressed = () => {
+  //function keyPressed(): void {
     const activeGame: Game = gGame[0];
 
     if (constants.cInputEventsDebug) {
@@ -220,10 +229,7 @@ export function sketch (pP5: p5) {
 
 };
 
-// create a new instance of p5 using the sketch function 
-// this will start the sketch—p5.js & call the setup and draw functions at the appropriate times.
-// new p5(sketch);
-// !!! this does not work in module due to p5.js implementation
+
 
 
 
