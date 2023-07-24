@@ -58,54 +58,58 @@ export class BonusHandler {
     },
   };
 
-  private player: number;
-  public bonusTypes: { [key: string]: Bonus };
-  private bonusKeys: string[];
-  private sumOfDefinedProbabilities: number = 0;
+  private _player: number;
+  private _bonusTypes: { [key: string]: Bonus };
+  private _bonusKeys: string[];
+  private _sumOfDefinedProbabilities: number = 0;
   private _p5:p5;                                      // P5.js handler
 
   constructor(pPlayerID: number, pP5:p5 ) {
-    this.player = pPlayerID; // PlayerID
-    this.bonusTypes = BonusHandler.bonusTypes;
+    this._player = pPlayerID; // PlayerID
+    this._bonusTypes = BonusHandler.bonusTypes;
     this._p5 = pP5;
 
     // Calculate sum of probabilities set in all bonus to avoid doing it in each bonus attribution
-    this.bonusKeys = Object.keys(this.bonusTypes); // Array with each bonus keys
-    for (const key of this.bonusKeys) {
-      this.sumOfDefinedProbabilities += this.bonusTypes[key].probability;
+    this._bonusKeys = Object.keys(this._bonusTypes); // Array with each bonus keys
+    for (const key of this._bonusKeys) {
+      this._sumOfDefinedProbabilities += this._bonusTypes[key].probability;
     }
   }
+
+  // Getter & setter for public access
+  public get bonusTypes() { return this._bonusTypes; }
+  public set bonusTypes(bonusTypes) { this._bonusTypes = bonusTypes; }
 
   // Randomly select a bonus taking into account the probabilities defined for each bonus
   // Returns the entire bonus object
   public bonusRandomSelect(): Bonus {
-    let randomValue:number = Math.random() * this.sumOfDefinedProbabilities;
+    let randomValue:number = Math.random() * this._sumOfDefinedProbabilities;
     let cumulativeProbability:number = 0;
     let lastActiveBonusKey:string = "";
 
     // Select the proper bonus based on its probability
-    for (const key of this.bonusKeys) {
-      cumulativeProbability += this.bonusTypes[key].probability;
+    for (const key of this._bonusKeys) {
+      cumulativeProbability += this._bonusTypes[key].probability;
       lastActiveBonusKey = key;
       if (randomValue < cumulativeProbability) {
         break; // Exit from the loop Return the entire bonus object
       }
     }
 
-    return this.bonusTypes[lastActiveBonusKey]; // Return the entire bonus object
+    return this._bonusTypes[lastActiveBonusKey]; // Return the entire bonus object
   }
 
   // if pBonusKey exists,  it retrieves the corresponding color value from the cBonusTypes 
   private getBonusColor(pBonusID: string): number[] {
-    if (this.bonusTypes.hasOwnProperty(pBonusID)) {
-      return this.bonusTypes[pBonusID].color;
+    if (this._bonusTypes.hasOwnProperty(pBonusID)) {
+      return this._bonusTypes[pBonusID].color;
     }
     return constants.cDefaultBonusColor;
   }
 
   // Draw a bonus at the defined position with its letter in the middle
   public drawBonus(pBonusID: string, pX: number, pY: number, pBonusSize: number): void {
-    if (pBonusID in this.bonusTypes) {
+    if (pBonusID in this._bonusTypes) {
       const bonusColor = this.getBonusColor(pBonusID);
       
       this._p5.push(); // Save current drawing context

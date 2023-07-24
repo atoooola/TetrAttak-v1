@@ -6,18 +6,18 @@ import { Tetrimino } from './tetrimino.js'; // Import Tetrimino class from './Te
 export class TetriminoQueue {
     constructor(pBatchSize, pMaxNbPlayers) {
         // Queue configuration
-        this.batchSize = pBatchSize;
-        this.nbTetriminoShapes = this.calculateNbTetriminoShapes();
-        this.tetriminoShapesKeys = Object.keys(Tetrimino.shapesTypes);
-        this.sumOfDefinedProbabilities = 0;
-        for (const key of this.tetriminoShapesKeys) {
-            this.sumOfDefinedProbabilities += Tetrimino.shapesTypes[key].probability;
+        this._batchSize = pBatchSize;
+        this._nbTetriminoShapes = this.calculateNbTetriminoShapes();
+        this._tetriminoShapesKeys = Object.keys(Tetrimino.shapesTypes);
+        this._sumOfDefinedProbabilities = 0;
+        for (const key of this._tetriminoShapesKeys) {
+            this._sumOfDefinedProbabilities += Tetrimino.shapesTypes[key].probability;
         }
         // Status
-        this.playersPositions = Array(pMaxNbPlayers).fill(0);
-        this.playersDone = 0;
+        this._playersPositions = Array(pMaxNbPlayers).fill(0);
+        this._playersDone = 0;
         // Related Objects handler
-        this.tetriminoQueue = [];
+        this._tetriminoQueue = [];
         // Setup Queue
         this.generateBatch();
     }
@@ -38,9 +38,9 @@ export class TetriminoQueue {
     // Return a random tetrimino shapeType ID based on each shape's probability
     // Return null if no tetrimino has been found
     getRandomTetriminoID() {
-        let randomValue = Math.random() * this.sumOfDefinedProbabilities;
+        let randomValue = Math.random() * this._sumOfDefinedProbabilities;
         let cumulativeProbability = 0;
-        for (const key of this.tetriminoShapesKeys) {
+        for (const key of this._tetriminoShapesKeys) {
             cumulativeProbability += Tetrimino.shapesTypes[key].probability;
             if (randomValue < cumulativeProbability) {
                 return key;
@@ -57,14 +57,14 @@ export class TetriminoQueue {
     }
     // Generate batchSize tetrimino shapes in the queue
     generateBatch() {
-        for (let i = 0; i < this.batchSize; i++) {
+        for (let i = 0; i < this._batchSize; i++) {
             if (constants.cDebugSamePiece) {
-                this.tetriminoQueue.push(constants.cDebugPieceID);
+                this._tetriminoQueue.push(constants.cDebugPieceID);
             }
             else {
                 const tetriminoShapeID = this.getRandomTetriminoID();
                 if (tetriminoShapeID != null) {
-                    this.tetriminoQueue.push(tetriminoShapeID);
+                    this._tetriminoQueue.push(tetriminoShapeID);
                 }
             }
         }
@@ -73,31 +73,31 @@ export class TetriminoQueue {
     // Generate new tetrimino shapes when the queue gets less than batchSize items
     // Remove tetrimino shapes in queue when they have been used by all active players
     getNext(pPlayerIndex) {
-        const playerShapePosition = this.playersPositions[pPlayerIndex];
-        const nextTetrimino = this.tetriminoQueue[playerShapePosition];
-        this.playersPositions[pPlayerIndex]++;
-        let allPlayersDone = this.playersPositions.every((pPosition) => {
+        const playerShapePosition = this._playersPositions[pPlayerIndex];
+        const nextTetrimino = this._tetriminoQueue[playerShapePosition];
+        this._playersPositions[pPlayerIndex]++;
+        let allPlayersDone = this._playersPositions.every((pPosition) => {
             return (pPosition > playerShapePosition ||
-                pPosition === this.tetriminoQueue.length);
+                pPosition === this._tetriminoQueue.length);
         });
         if (allPlayersDone) {
-            this.tetriminoQueue.shift();
-            this.playersPositions = this.playersPositions.map((pPosition) => pPosition - 1);
+            this._tetriminoQueue.shift();
+            this._playersPositions = this._playersPositions.map((pPosition) => pPosition - 1);
         }
-        if (this.playersPositions[pPlayerIndex] >= this.tetriminoQueue.length) {
+        if (this._playersPositions[pPlayerIndex] >= this._tetriminoQueue.length) {
             this.generateBatch();
         }
         return nextTetrimino;
     }
     // Return an array with the list of next shapes for the player
     readNext(pPlayerID, pNumberOfShapes) {
-        const playerShapePosition = this.playersPositions[pPlayerID];
+        const playerShapePosition = this._playersPositions[pPlayerID];
         const nextPieces = [];
         for (let i = 0; i < pNumberOfShapes; i++) {
-            if (playerShapePosition + i >= this.tetriminoQueue.length) {
+            if (playerShapePosition + i >= this._tetriminoQueue.length) {
                 this.generateBatch();
             }
-            nextPieces.push(this.tetriminoQueue[playerShapePosition + i]);
+            nextPieces.push(this._tetriminoQueue[playerShapePosition + i]);
         }
         return nextPieces;
     }

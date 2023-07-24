@@ -1,42 +1,45 @@
 import * as constants from './constants.js';
 export class BonusHandler {
     constructor(pPlayerID, pP5) {
-        this.sumOfDefinedProbabilities = 0;
-        this.player = pPlayerID; // PlayerID
-        this.bonusTypes = BonusHandler.bonusTypes;
+        this._sumOfDefinedProbabilities = 0;
+        this._player = pPlayerID; // PlayerID
+        this._bonusTypes = BonusHandler.bonusTypes;
         this._p5 = pP5;
         // Calculate sum of probabilities set in all bonus to avoid doing it in each bonus attribution
-        this.bonusKeys = Object.keys(this.bonusTypes); // Array with each bonus keys
-        for (const key of this.bonusKeys) {
-            this.sumOfDefinedProbabilities += this.bonusTypes[key].probability;
+        this._bonusKeys = Object.keys(this._bonusTypes); // Array with each bonus keys
+        for (const key of this._bonusKeys) {
+            this._sumOfDefinedProbabilities += this._bonusTypes[key].probability;
         }
     }
+    // Getter & setter for public access
+    get bonusTypes() { return this._bonusTypes; }
+    set bonusTypes(bonusTypes) { this._bonusTypes = bonusTypes; }
     // Randomly select a bonus taking into account the probabilities defined for each bonus
     // Returns the entire bonus object
     bonusRandomSelect() {
-        let randomValue = Math.random() * this.sumOfDefinedProbabilities;
+        let randomValue = Math.random() * this._sumOfDefinedProbabilities;
         let cumulativeProbability = 0;
         let lastActiveBonusKey = "";
         // Select the proper bonus based on its probability
-        for (const key of this.bonusKeys) {
-            cumulativeProbability += this.bonusTypes[key].probability;
+        for (const key of this._bonusKeys) {
+            cumulativeProbability += this._bonusTypes[key].probability;
             lastActiveBonusKey = key;
             if (randomValue < cumulativeProbability) {
                 break; // Exit from the loop Return the entire bonus object
             }
         }
-        return this.bonusTypes[lastActiveBonusKey]; // Return the entire bonus object
+        return this._bonusTypes[lastActiveBonusKey]; // Return the entire bonus object
     }
     // if pBonusKey exists,  it retrieves the corresponding color value from the cBonusTypes 
     getBonusColor(pBonusID) {
-        if (this.bonusTypes.hasOwnProperty(pBonusID)) {
-            return this.bonusTypes[pBonusID].color;
+        if (this._bonusTypes.hasOwnProperty(pBonusID)) {
+            return this._bonusTypes[pBonusID].color;
         }
         return constants.cDefaultBonusColor;
     }
     // Draw a bonus at the defined position with its letter in the middle
     drawBonus(pBonusID, pX, pY, pBonusSize) {
-        if (pBonusID in this.bonusTypes) {
+        if (pBonusID in this._bonusTypes) {
             const bonusColor = this.getBonusColor(pBonusID);
             this._p5.push(); // Save current drawing context
             // Set the fill and stroke properties for the bonus pastille

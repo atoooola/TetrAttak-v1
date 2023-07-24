@@ -70,7 +70,7 @@ export function sketch(pP5) {
             pP5.text("Start two local players Game", pP5.width / 2, pP5.height / 4 * 3 + constants.cTextSize * 2);
         }
         pP5.pop(); // restore default context
-        // Check if any option is clicked
+        // Check if an option is clicked
         if (pP5.mouseIsPressed &&
             pP5.mouseX >= pP5.width / 2 - 100 &&
             pP5.mouseX <= pP5.width / 2 + 100 &&

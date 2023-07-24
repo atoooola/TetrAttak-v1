@@ -17,31 +17,38 @@ type TetriminoMove = {
 } 
 
 export class BotPlayer {
-  public  grid: Grid;
-  private currentTetrimino: Tetrimino;
-  public  onGoingMove: boolean;
-  private onGoingMoveVector: TetriminoMove;
+  public  _grid: Grid;
+  private _currentTetrimino: Tetrimino;
+  public  _onGoingMove: boolean;
+  private _onGoingMoveVector: TetriminoMove;
 
   constructor(pGrid: Grid, pCurrentTetrimino: Tetrimino) {
-    this.grid = pGrid;
+    this._grid = pGrid;
     //this.clonedGrid;
-    this.currentTetrimino = pCurrentTetrimino;
-    this.onGoingMove = false; // By default no move have started
-    this.onGoingMoveVector = { rotation: 0, col: 0, moveScore: 0 }; // Move vector
+    this._currentTetrimino = pCurrentTetrimino;
+    this._onGoingMove = false; // By default no move have started
+    this._onGoingMoveVector = { rotation: 0, col: 0, moveScore: 0 }; // Move vector
   }
+
+  // Getter & setter for public access
+  public get grid() { return this._grid; }
+  public get onGoingMove() { return this._onGoingMove; }
+
+  public set grid(grid) { this._grid = grid; }
+  public set onGoingMove(onGoingMove) { this._onGoingMove = onGoingMove; }
 
   // Make the bot move
   public makeMove() {
-    if (this.onGoingMove == false) {
+    if (this._onGoingMove == false) {
       // Start processing a new movement
-      this.onGoingMove = true;
+      this._onGoingMove = true;
       const possibleMoves = this.getPossibleMoves();
       // Randomly select move between all best move with the same score
-      this.onGoingMoveVector = this.getBestMove(possibleMoves);
+      this._onGoingMoveVector = this.getBestMove(possibleMoves);
     }
 
     // Start executing the move
-    this.executeMove(this.onGoingMoveVector);
+    this.executeMove(this._onGoingMoveVector);
   }
 
   // Get all possible moves and score them
@@ -53,19 +60,19 @@ export class BotPlayer {
     if (constants.cScoringDebug) {
       console.log(
         "EVAL_MOVE_TETR:",
-        this.currentTetrimino.shapeObject.shape[0],
-        this.currentTetrimino.shapeObject.shape[1],
-        this.currentTetrimino.shapeObject.shape[2]
+        this._currentTetrimino.shapeObject.shape[0],
+        this._currentTetrimino.shapeObject.shape[1],
+        this._currentTetrimino.shapeObject.shape[2]
       );
       console.log("EVAL_MOVE| score |rot|col|linS|heiS| holS  | grdS  | canS | grid");
     }
 
     // Iterate over all possible rotations and positions
     for (let rotation = 0; rotation < 4; rotation++) {
-      for (let col = 0; col < this.grid.columnsNb; col++) {
+      for (let col = 0; col < this._grid.columnsNb; col++) {
         let move = { rotation, col, moveScore };
-        if (this.isValidMove(this.grid, move)) {
-          moveScore = this.evaluateMove(this.grid, move);
+        if (this.isValidMove(this._grid, move)) {
+          moveScore = this.evaluateMove(this._grid, move);
           moves.push(move);
         }
       }
@@ -116,12 +123,12 @@ export class BotPlayer {
   // Execute the best move on the grid one step per screen refresh cycle
   private executeMove(pMoveVector: TetriminoMove) {
     const { rotation, col } = pMoveVector;
-    const tetrimino = this.currentTetrimino;
+    const tetrimino = this._currentTetrimino;
     let moveExecutionError = false;
 
     // Execute the first rotation step if a rotation needed
     if (rotation > 0) {
-      if (tetrimino.rotate(this.grid, 1)) {
+      if (tetrimino.rotate(this._grid, 1)) {
         pMoveVector.rotation--;
       } else {
         // the previous rotation cannot be executed. stop rotating  
@@ -135,7 +142,7 @@ export class BotPlayer {
       // if the tetrimino need to move horizontally
       // shift right or left from one unit max
       let step = horizontalMove / Math.abs(horizontalMove);
-      if (tetrimino.moveHorizontally(this.grid, step) == false) {
+      if (tetrimino.moveHorizontally(this._grid, step) == false) {
         // if the steptetrimino cannot be shift, stop shifting
         pMoveVector.col = 0;
         moveExecutionError = true;
@@ -146,14 +153,14 @@ export class BotPlayer {
 
     if (moveExecutionError == true) {
       // a new movement will be calculated at next call
-      this.onGoingMove = false;
+      this._onGoingMove = false;
       return false;
     }
 
     // When the tetrimino is at the right position Accelerate its fall
     if (tetrimino.position.x == col && pMoveVector.rotation == 0) {
       // when the tetrimino is at the right position
-      this.currentTetrimino.speed = constants.cAccelerateDefaultSpeed;
+      this._currentTetrimino.speed = constants.cAccelerateDefaultSpeed;
     }
 
     return true;
@@ -162,7 +169,7 @@ export class BotPlayer {
   // Simulate the move and check if it's valid on the current grid
   private isValidMove(pGrid: Grid, pMove: TetriminoMove) {
     const { rotation, col, moveScore } = pMove;
-    const clonedTetrimino = this.currentTetrimino.clone();
+    const clonedTetrimino = this._currentTetrimino.clone();
     clonedTetrimino.simulationMode = true; // block event generation (score, attack...)
 
     if (clonedTetrimino.rotate(pGrid, rotation)) {
@@ -182,7 +189,7 @@ export class BotPlayer {
     clonedGrid.removeCompletedLines(); // remove pending completed lines from previous move (wait time for display highlight)
 
     // Drop tetrimino to the end position to be able to evaluate the position
-    const clonedTetrimino = this.currentTetrimino.clone();
+    const clonedTetrimino = this._currentTetrimino.clone();
     clonedTetrimino.simulationMode = true; // block event generation (score, attack...)
     //clonedTetrimino.grid = clonedGrid;
     clonedTetrimino.rotate(clonedGrid, rotation);
