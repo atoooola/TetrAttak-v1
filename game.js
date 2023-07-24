@@ -1,5 +1,4 @@
 // Importing necessary classes and constants
-import p5 from 'p5';
 import * as constants from './constants.js';
 import { TetriminoQueue } from './tetriminoQueue.js';
 import { EventBus } from './eventBus.js';
@@ -12,11 +11,11 @@ import { Player } from './player.js';
 //     eventBus: EventBus;
 //     startLevel: number;
 //     cellSize: number;
-//     inputSettings: any; // Replace `any` with the actual type
+//     inputSettings: inputSettings; // Replace `any` with the actual type
 //     // ... other properties of PlayerContext
 //   }
 export class Game {
-    constructor(pMaxPlayerNb, pBigGridsToDisplay) {
+    constructor(pMaxPlayerNb, pBigGridsToDisplay, pP5Handler) {
         /// Control parameters 
         this.bigGridsToDisplay = pBigGridsToDisplay; // Number of main players screens to display (1 or 2)
         this.maxPlayerNb = pMaxPlayerNb; // PlayerN  umber (act as player ID)
@@ -25,6 +24,8 @@ export class Game {
         this.totalScore = 0; // keep  total score memory to identify change & need to reorder ranking
         /// Game main data
         this.playerContexts = []; // Store reference for each player context object
+        /// Handler
+        this._p5 = pP5Handler; // p5.js handler
         /// Create event handlers shared between players
         this.tetriminoQueue = new TetriminoQueue(constants.cQueueBatchSize, pMaxPlayerNb);
         this.eventBus = new EventBus();
@@ -59,7 +60,7 @@ export class Game {
         // Find each player's context
         const targetPlayer = this.playerContexts.find((player) => player.playerID === pTargetPlayerID);
         if (targetPlayer) {
-            targetPlayer.holdedTetrimino = new Tetrimino(this.tetriminoQueue, this.eventBus, pTargetPlayerID, constants.cPlusTetrimino, targetPlayer.gamelevel, constants.cTetriminoDefaultColor, p5.createVector(Math.floor(targetPlayer.grid.columnsNb / 2) - 1, 0));
+            targetPlayer.holdedTetrimino = new Tetrimino(this.tetriminoQueue, this.eventBus, pTargetPlayerID, constants.cPlusTetrimino, targetPlayer.gamelevel, constants.cTetriminoDefaultColor, this._p5.createVector(Math.floor(targetPlayer.grid.columnsNb / 2) - 1, 0), this._p5);
         }
         else if (constants.cLogError === true) {
             console.log(constants.cLogErrorText + constants.cLogSeparator + constants.cEventSendPlusTetrimino + constants.cLogSeparator + pTargetPlayerID + constants.cLogSeparator + "Cannot set + tetrimino. Unable to retrieve target player context.");
@@ -75,8 +76,8 @@ export class Game {
     // > getPlayerIDByScoreGivenAGap(pActivePlayerID,pGap)
     // ////////////////////////////////////////////////////////////////////////////////////////////
     /// Add a player
-    addPlayer(pPlayerID, pPlayerType, pStartLevel, pCellSize, pInputSettings) {
-        const playerContext = new Player(pPlayerID, pPlayerType, this.tetriminoQueue, this.eventBus, pStartLevel, pCellSize, pInputSettings);
+    addPlayer(pPlayerID, pPlayerType, pStartLevel, pCellSize, pInputSettings, pP5Handler) {
+        const playerContext = new Player(pPlayerID, pPlayerType, this.tetriminoQueue, this.eventBus, pStartLevel, pCellSize, pInputSettings, pP5Handler);
         this.playerContexts.push(playerContext);
         this.activeNbOfPlayers++;
     }
@@ -125,7 +126,7 @@ export class Game {
     // ////////////////////////////////////////////////////////////////////////////////////////////
     drawGameFrame() {
         // Refresh the screen
-        p5.background(220);
+        this._p5.background(220);
         // Update and display the game for each player
         let xOffset = 0;
         let yOffset = constants.cGridYOffset;
@@ -168,7 +169,7 @@ export class Game {
                     playerContext.bot.makeMove();
                     // Check if debug mode enabled to manually capture keyboard attack keys
                     if (constants.cDebugBotAttack === true) {
-                        handleInput(playerContext);
+                        this.handleInput(playerContext);
                     }
                 }
             }
@@ -189,4 +190,54 @@ export class Game {
             this.totalScore = newTotalScores;
         }
     }
+    // ////////////////////////////////////////////////////////////////////////////////////////////
+    // Input management
+    // >  handleInput(pPlayerContext) 
+    // ////////////////////////////////////////////////////////////////////////////////////////////
+    //pP5.keyIsDown() checks if a specific key down and support continuous input when moving Tetrimino left, right, or down.
+    handleInput(pPlayerContext) {
+        // Increment the move delay counters
+        pPlayerContext.keyMoveDelay++;
+        // Check if at least one key is down
+        // avoid consuming the keyMoveDelay even if no key is pressed
+        if (this._p5.keyIsDown(pPlayerContext.inputSettings.left) ||
+            this._p5.keyIsDown(pPlayerContext.inputSettings.right) ||
+            this._p5.keyIsDown(pPlayerContext.inputSettings.rotateRight) ||
+            this._p5.keyIsDown(pPlayerContext.inputSettings.rotateLeft) ||
+            //this._p5.keyIsDown(pPlayerContext.inputSettings.drop) ||
+            this._p5.keyIsDown(pPlayerContext.inputSettings.accelerate) ||
+            this._p5.keyIsDown(pPlayerContext.inputSettings.hold)
+        //this._p5.keyIsDown(pPlayerContext.inputSettings.leftAttack) ||
+        //this._p5.keyIsDown(pPlayerContext.inputSettings.ownAttack) ||
+        //this._p5.keyIsDown(pPlayerContext.inputSettings.rightAttack) 
+        ) {
+            // Handle inputs for the player
+            if (pPlayerContext.keyMoveDelay >= constants.cKeyRepeatThreshold) {
+                pPlayerContext.keyMoveDelay = 0; // init keyboard wait cycle
+                if (this._p5.keyIsDown(pPlayerContext.inputSettings.left)) {
+                    pPlayerContext.tetrimino.moveHorizontally(pPlayerContext.grid, -1);
+                }
+                else if (this._p5.keyIsDown(pPlayerContext.inputSettings.right)) {
+                    pPlayerContext.tetrimino.moveHorizontally(pPlayerContext.grid, 1);
+                }
+                else if (this._p5.keyIsDown(pPlayerContext.inputSettings.rotateRight)) {
+                    pPlayerContext.tetrimino.rotate(pPlayerContext.grid, 1);
+                }
+                else if (this._p5.keyIsDown(pPlayerContext.inputSettings.rotateLeft)) {
+                    pPlayerContext.tetrimino.rotate(pPlayerContext.grid, 3);
+                }
+                else if (this._p5.keyIsDown(pPlayerContext.inputSettings.accelerate)) {
+                    pPlayerContext.tetrimino.speed = Math.max(constants.cAccelerateDefaultSpeed, pPlayerContext.gamelevel);
+                }
+                else if (this._p5.keyIsDown(pPlayerContext.inputSettings.hold)) {
+                    pPlayerContext.holdTetrimino();
+                }
+            }
+        }
+        if (pPlayerContext.keyMoveDelay >= constants.cKeyRepeatThreshold) {
+            // acceleration stop if the accelerate key is not maintained down
+            pPlayerContext.tetrimino.speed = pPlayerContext.gamelevel;
+        }
+    }
 }
+//# sourceMappingURL=game.js.map

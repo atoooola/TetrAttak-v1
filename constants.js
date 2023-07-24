@@ -55,7 +55,8 @@ export const cStartLevel = 2; // player starting level
 export const cKeyRepeatThreshold = 8; // threesold for trigerring left-right key repeatition
 export const cAccelerateDefaultSpeed = 20; // when pressing accelerate key, the default speed is level 10 (but can be more depending on active level)
 // color
-export const cColorRed = [128, 0, 0]; // red color
+// export type ColorRgb = [number, number, number];
+export const cColorRed = [128, 0, 0, 0]; // red color
 export const cWhiteColor = [255, 255, 255]; // white color
 export const cColorYellow = [255, 255, 0]; // Yellow
 export const cColorCyan = [0, 255, 255]; // Cyan
@@ -110,6 +111,7 @@ export const cBonusGravity = "G"; // fill all holes with the block above
 export const cBonusNuke = "N"; // Efface tous les blocs du terrain ciblé
 export const cBonusSwap = "S"; // Swap game fields
 export const cBonusPlus = "P"; // Swap Hold with plus tetrimino
+export const cBonusError = "X"; // Error bonus
 // Tetrimino ID
 export const cPlusTetrimino = "P";
 export const cLTetriminoID = "L";
@@ -144,3 +146,4 @@ export const cP2iInputSettings = {
     attackOwn: 104,
     attackRight: 105 //9
 };
+//# sourceMappingURL=constants.js.map
