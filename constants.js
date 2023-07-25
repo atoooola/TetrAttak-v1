@@ -4,8 +4,8 @@
 // Debug & log
 export const cInputEventsDebug = false; // Debug Keyboard detection
 export const cScoringDebug = false; // DebudFlag
-export const cDebugSamePiece = false; // only use one piece (no random)
-export const cDebugPieceID = "P";
+export const cDebugSamePiece = true; // only use one piece (no random)
+export const cDebugPieceID = "I";
 export const cDebugBotAttack = true; // activate keyboard to capture attack key
 export const cDebugGridClass = false; // activate keyboard to capture attack key
 export const cLogError = true; // Log error message

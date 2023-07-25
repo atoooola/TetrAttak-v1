@@ -7,8 +7,8 @@ import p5 from "p5";
 // Debug & log
 export const cInputEventsDebug: boolean           = false;          // Debug Keyboard detection
 export const cScoringDebug: boolean               = false;          // DebudFlag
-export const cDebugSamePiece: boolean             = false;          // only use one piece (no random)
-export const cDebugPieceID: string                = "P";
+export const cDebugSamePiece: boolean             = true;          // only use one piece (no random)
+export const cDebugPieceID: string                = "I";
 export const cDebugBotAttack: boolean             = true;           // activate keyboard to capture attack key
 export const cDebugGridClass: boolean             = false;          // activate keyboard to capture attack key
 

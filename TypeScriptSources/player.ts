@@ -9,6 +9,16 @@ import { Tetrimino } from './tetrimino.js';
 import { BotPlayer } from './botPlayer.js';   
 import p5 from 'p5';
 
+
+// Item/Bonus in a player attack queue
+// Set of a Bonus, the time to leave in the queue plus emitting & receiving players
+export type itemInAttackQueue = {
+    timeToLeave: number;
+    bonusID: string;
+    targetPlayerID: number;
+    emittingPLayerID: number;
+}
+
 export class Player {
     private _playerID: number;
     private _playerName: string;
@@ -30,8 +40,8 @@ export class Player {
     private _cellSize: number;
     private _p5: p5;
 
-    private _receivedAttackQueue: any[]; // Type for receivedAttackQueue elements is not provided
-    private _bonusFifoQueue: any[]; // Type for bonusFifoQueue elements is not provided
+    private _receivedAttackQueue: itemInAttackQueue[]; // Queue of attack received stores Item with attributes such as time to leave and emiting player
+    private _bonusFifoQueue: string[];                 // Queue of Bonus won store bonus as a list of BonusID
 
 
     constructor(
@@ -167,41 +177,41 @@ export class Player {
     }
 
     // Event handler for won bonuses
-    private eventBonusesWon(pHoldingPlayerID: number, pBonusQueue: any[]) {
+    // The list of bonuses won are sent as a list of bonusID
+    private eventBonusesWon(pHoldingPlayerID: number, pBonusIDQueue: string[]) {
         if (pHoldingPlayerID == this._playerID) {
             // checks if the player who won the bonuses is the current player
-            const remainingSpace = this._grid.columnsNb - this._bonusFifoQueue.length;
-            const bonusesToAdd = pBonusQueue.slice(0, remainingSpace); // Slice the received bonuses to fit the available space
+            const remainingSpace:number = this._grid.columnsNb - this._bonusFifoQueue.length;
+            const bonusesToAdd:string[] = pBonusIDQueue.slice(0, remainingSpace); // Slice the received bonuses to fit the available space
 
             this._bonusFifoQueue.push(...bonusesToAdd); // Add the received bonuses to the player's bonus queue
         }
     }
 
     // Event handler for received attacks
+    // AttackID is the list of bonusID
     private eventAttackReceived(
         pTargetPlayerID: number,
-        pAttackIdQueue: any[],
+        pAttackIdQueue: string[],
         pEmittingPlayerID: number
     ) {
         // checks if the player who won the bonuses is the current player
         if (pTargetPlayerID == this._playerID) {
-            let attacksToAdd;
+            let attacksToAdd:itemInAttackQueue[]=[];
             const remainingSpace = this._grid.rowsNb - this._receivedAttackQueue.length; // Calculate remaining slots in the bonusAttack queue
 
             if (Array.isArray(pAttackIdQueue)) {
-                // Slice the received bonuses to fit the available space
+                //Slice the received bonuses to fit the available space
                 //create attackToAdd[] from taking remainingSpace portion of the pAttackQueue[] list of bonus received
                 //and mapping its elements to objects with two attributes: timeToLeave and bonus.
                 attacksToAdd = pAttackIdQueue
                     .slice(0, remainingSpace)
-                    .map((bonusID) => {
-                        return {
-                            timeToLeave: constants.cActiveAttacksTimeToLive,
-                            bonusID: bonusID,
-                            targetPlayerID: pTargetPlayerID,
-                            emittingPLayerID: pEmittingPlayerID,
-                        };
-                    });
+                    .map((bonusID) => ({
+                        timeToLeave: constants.cActiveAttacksTimeToLive,
+                        bonusID: bonusID,
+                        targetPlayerID: pTargetPlayerID,
+                        emittingPLayerID: pEmittingPlayerID,
+                    }));
             } else {
                 // If only a single bonusID have been received, transform it into an array
                 attacksToAdd = [

@@ -103,34 +103,34 @@ export class Player {
         }
     }
     // Event handler for won bonuses
-    eventBonusesWon(pHoldingPlayerID, pBonusQueue) {
+    // The list of bonuses won are sent as a list of bonusID
+    eventBonusesWon(pHoldingPlayerID, pBonusIDQueue) {
         if (pHoldingPlayerID == this._playerID) {
             // checks if the player who won the bonuses is the current player
             const remainingSpace = this._grid.columnsNb - this._bonusFifoQueue.length;
-            const bonusesToAdd = pBonusQueue.slice(0, remainingSpace); // Slice the received bonuses to fit the available space
+            const bonusesToAdd = pBonusIDQueue.slice(0, remainingSpace); // Slice the received bonuses to fit the available space
             this._bonusFifoQueue.push(...bonusesToAdd); // Add the received bonuses to the player's bonus queue
         }
     }
     // Event handler for received attacks
+    // AttackID is the list of bonusID
     eventAttackReceived(pTargetPlayerID, pAttackIdQueue, pEmittingPlayerID) {
         // checks if the player who won the bonuses is the current player
         if (pTargetPlayerID == this._playerID) {
-            let attacksToAdd;
+            let attacksToAdd = [];
             const remainingSpace = this._grid.rowsNb - this._receivedAttackQueue.length; // Calculate remaining slots in the bonusAttack queue
             if (Array.isArray(pAttackIdQueue)) {
-                // Slice the received bonuses to fit the available space
+                //Slice the received bonuses to fit the available space
                 //create attackToAdd[] from taking remainingSpace portion of the pAttackQueue[] list of bonus received
                 //and mapping its elements to objects with two attributes: timeToLeave and bonus.
                 attacksToAdd = pAttackIdQueue
                     .slice(0, remainingSpace)
-                    .map((bonusID) => {
-                    return {
-                        timeToLeave: constants.cActiveAttacksTimeToLive,
-                        bonusID: bonusID,
-                        targetPlayerID: pTargetPlayerID,
-                        emittingPLayerID: pEmittingPlayerID,
-                    };
-                });
+                    .map((bonusID) => ({
+                    timeToLeave: constants.cActiveAttacksTimeToLive,
+                    bonusID: bonusID,
+                    targetPlayerID: pTargetPlayerID,
+                    emittingPLayerID: pEmittingPlayerID,
+                }));
             }
             else {
                 // If only a single bonusID have been received, transform it into an array

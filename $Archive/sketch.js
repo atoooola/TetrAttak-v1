@@ -131,8 +131,8 @@
 // Debug & log
 const cInputEventsDebug         = false;        // Debug Keyboard detection
 const cScoringDebug             = false;        // DebudFlag
-const cDebugSamePiece           = false;         // only use one piece (no random)
-const cDebugPieceID             = "P";          // 
+const cDebugSamePiece           = true;         // only use one piece (no random)
+const cDebugPieceID             = "I";          // 
 const cDebugBotAttack           = true;         // activate keyboard to capture attack key
 const cDebugGridClass           = false;         // activate keyboard to capture attack key
 

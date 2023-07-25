@@ -4,7 +4,7 @@ import * as constants from './constants.js';
 // import * as p5  from 'p5';
 
 // Bonus interface definition
-interface Bonus {
+export interface Bonus {
   bonusID: string;
   color: number[];
   name: string;
