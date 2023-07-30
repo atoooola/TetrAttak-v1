@@ -19,6 +19,7 @@
 // > (done) Core > Remove grid reference from tetrimino object
 // >        Core > New tetrimino appears from their last row now first row (one row at a time)
 // >        Core > remove grid parameter from tetrimo creation. Need to pass grid width & heigth ?
+// >        Core > make new tetrimino appear from their last line only not their first line (and the others)
 // > (done) Rendering > Line(s) cleared blink a few moment on the screen before being removed
 // >        Rendering > Add color to tetromino for each shape falling & in next preview
 // >        Rendering > Adapt grid size to screen size with minimum size 
@@ -58,7 +59,7 @@
 //          BasicBot > go-down & shift left or right a piece to place it
 //          BasicBot > reduce canyon malus by 4x2 units for each of the next bars 
 //          BasicBot > simulate the use of the hold (or next if empty) tetrimino and select best of the two
-//          BasicBot > acceleration speed account of current level
+//   (done) BasicBot > bug. for bot, lines are "graphically" cleared by anticipation at the beginning of the move before the piece reach is drop position 
 //          AdvancedBot considering n next moves
 // >        Controls >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 // > (done) left&right > left & right control
@@ -68,6 +69,7 @@
 // > (done) hold&release > bug. hold keys keeps being down even when released
 // > (done) hold&release > bug. hold keys keeps being down even when released
 // > (done) hold&release > bug. released piece is added in the middle left or right border if larger than the current tetrimino (=> prevent releasing)
+// > (done) accelerate > bug. Bot Acceleration is not maintained when the player 2 key is not maintained 
 // > (done) drop     > drop tetrimino to the bottom of the grid
 // > (done) drop     > bug. gameOver not detected as long as the drop key is pressed                     
 // >        controller > support xBox360 controller
