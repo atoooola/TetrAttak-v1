@@ -61,6 +61,8 @@ export class Tetrimino {
         return (this._shapeObject);
     }
     // Check if tetrimino is in end-game situation
+    // true : endgame situation
+    // false : not end-egame situation
     isEndGameTetriminoPosition(pGrid) {
         // check end of game situation where new tetrimino is invalid and we not in simulation mode
         if (!pGrid.isValidPosition(this._shapeObject, this._position) && this._simulationMode == false) {
@@ -85,6 +87,7 @@ export class Tetrimino {
     }
     // Update active tetrimino position every pFrameBetweenUpdate frames
     // pSkipTimeCounterControl boolean enable to by-pass wait cycle for simulation purpose
+    // return true if the position have changed
     updatePosition(pGrid, pFrameBetweenUpdate, pSkipTimeCounterControl = false) {
         // Update wait cycle counter
         if (!pSkipTimeCounterControl) {
@@ -109,10 +112,13 @@ export class Tetrimino {
             if (!pSkipTimeCounterControl) {
                 this._timeCounter = 0;
             }
+            return true; // position have changed
         }
+        return false; // position have not changed
     }
     // move the Tetrimino down as long as it has a valid position.
     // When it reaches an invalid position, the Tetrimino will be added to the grid, and the reset() method will be called to spawn a new Tetrimino.
+    // return true if the drop is successfull and false if an end-game situation have arised
     drop(pGrid) {
         //    while (pGrid.isValidPosition(this._shapeObject, { x: this._position.x, y: this._position.y + 1 })) {
         while (pGrid.isValidPosition(this._shapeObject, this._p5.createVector(this._position.x, this._position.y + 1))) {
@@ -123,8 +129,9 @@ export class Tetrimino {
         if (this._simulationMode == false) {
             // if not in simulation mode generate event for player metrics update and sending attack events
             this._eventBus.emit(constants.cEventTetriminoAdded, this._playerID); // Emit event for updating score       
-            this.isEndGameTetriminoPosition(pGrid); // check end of game situation where new tetrimino is invalid
+            return this.isEndGameTetriminoPosition(pGrid); // check end of game situation where new tetrimino is invalid
         }
+        return true;
     }
     // Move horizontally from pXVector (typically -1 or +1)
     // return "false" if the move cannot be executed
@@ -139,7 +146,7 @@ export class Tetrimino {
         }
     }
     // Rotate a tetrimino pRotationsNb times
-    // return "false" if the rotation 
+    // return "false" if the rotation cannot occurs
     rotate(pGrid, pRotationsNb = 1) {
         for (let i = 0; i < pRotationsNb; i++) {
             //let newShapeObject = this._shapeObject;

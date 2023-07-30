@@ -2,7 +2,7 @@
 
 
 ** Compilation **
-npx tsc -p TypeScriptSources -- outdir .
+npx tsc -p TypeScriptSources --outdir .
 
 
 set tsconfig.json in ES2016 with project root as outdir

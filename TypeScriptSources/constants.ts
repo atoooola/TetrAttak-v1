@@ -7,10 +7,11 @@ import p5 from "p5";
 // Debug & log
 export const cInputEventsDebug: boolean           = false;          // Debug Keyboard detection
 export const cScoringDebug: boolean               = false;          // DebudFlag
-export const cDebugSamePiece: boolean             = true;          // only use one piece (no random)
+export const cDebugSamePiece: boolean             = true;           // only use one piece (no random)
 export const cDebugPieceID: string                = "I";
 export const cDebugBotAttack: boolean             = true;           // activate keyboard to capture attack key
-export const cDebugGridClass: boolean             = false;          // activate keyboard to capture attack key
+export const cDebugGridClass: boolean             = false;          // dump grid before/after removal position
+export const cDumpGrid: boolean                   = false;           // dump in console grid content of each player
 
 export const cLogError: boolean                   = true;           // Log error message
 export const cLogWarning: boolean                 = true;           // Log warning message

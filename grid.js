@@ -137,11 +137,30 @@ export class Grid {
     // useful for the PlayerBot that needs a copy of the grid to simulate moves
     clone() {
         const clonedGrid = new Grid(this._rowsNb, this._columnsNb, this._cellSize, this._playerID, this._eventBus, this._bonusHandler, this._p5);
-        for (let row = 0; row < this._rowsNb; row++) {
-            // copies values of the cells array using the slice() method to creates a shallow copy of the array,.
-            // This ensures that the clonedGrid has a separate copy of the cells array.
-            clonedGrid.cells[row] = this._cells[row].slice();
-        }
+        // Create a deep copy using JSON.parse() and JSON.stringify()
+        // This is working since there is no ethod() or prototypes definition to copy
+        //const clonedGridCells = JSON.parse(JSON.stringify(this._cells));
+        // Copy the _cells data to the clonedGrid
+        clonedGrid._cells = JSON.parse(JSON.stringify(this._cells));
+        // for (let row = 0; row < this._rowsNb; row++) {
+        //   // copies values of the cells array using the slice() method to creates a shallow copy of the array,.
+        //   // This ensures that the clonedGrid has a separate copy of the cells array.
+        //   clonedGrid.cells[row] = this._cells[row].slice();
+        // }
+        // // Make a deep copy of the grid
+        // for (let row = 0; row < this._rowsNb; row++) {
+        //   clonedGrid.cells[row] = [];
+        //   for (let col = 0; col < this._columnsNb; col++) {
+        //       const cell:Cell = this._cells[row][col];
+        //       // Manually copying each property of the Cell object.
+        //       clonedGrid.cells[row][col] = {
+        //           weight: cell.weight,
+        //           content: cell.content,
+        //           effect: cell.effect,
+        //           timeToLive: cell.timeToLive
+        //       };
+        //   }
+        // }
         return clonedGrid;
     }
     /// ACTIONS ON GRID  /////////////////////////////////////////////////////////////////////
@@ -159,9 +178,9 @@ export class Grid {
     // Remove a line by setting all its values to constants.cEmptyPos
     // Then shift down all lines above
     removeLine(pRow) {
-        if (constants.cDebugGridClass == true) {
-            this.dumpGrid();
-        }
+        //if (constants.cDebugGridClass == true) {
+        //  this.dumpGrid();
+        //}
         for (let row = pRow; row > 0; row--) {
             if (row == pRow) {
                 this._cells[row].forEach((cell, col) => {
@@ -173,10 +192,10 @@ export class Grid {
                 });
             }
             for (let col = 0; col < this._columnsNb; col++) {
-                // Shift down the cell if its weight is equal to 1
+                // Shift down the cell if all its weight can be removed (==0)
                 if (this._cells[row][col].weight <= 0) {
-                    for (let i = row; i > 0; i--) {
-                        this._cells[i][col] = this._cells[i - 1][col];
+                    for (let iRow = row; iRow > 0; iRow--) {
+                        this._cells[iRow][col] = this._cells[iRow - 1][col];
                     }
                     // Create a new first cell
                     this._cells[0][col] = {
@@ -189,6 +208,7 @@ export class Grid {
             }
         }
         if (constants.cDebugGridClass == true) {
+            console.log('removeline(' + pRow + ')');
             this.dumpGrid();
         }
     }
@@ -461,6 +481,7 @@ export class Grid {
     dumpGrid() {
         this._cells.forEach((rowCells, rowIndex) => {
             let rowString = '';
+            // Display cell content
             rowCells.forEach((cell, col) => {
                 if (col < this._columnsNb) {
                     let cellString = '';
@@ -470,10 +491,29 @@ export class Grid {
                     else if (cell.content === constants.cEmptyPos) {
                         cellString = ' ';
                     }
+                    else if (cell.content === constants.cStandardFilledCell) {
+                        cellString = `${cell.content}`;
+                    }
                     else {
-                        cellString = `${cell.weight}`;
+                        // cellString = `${cell.weight}`;
+                        cellString = `${cell.content}`;
                     }
                     rowString += `${cellString[0]}` + ' '; // Gets only the first character of cell content
+                }
+            });
+            // add separator
+            rowString += " \\\ ";
+            // add weight on the same line
+            rowCells.forEach((cell, col) => {
+                if (col < this._columnsNb) {
+                    let cellString;
+                    if (cell.weight < 0) {
+                        cellString = `${cell.weight}`; // This will produce "-1"
+                    }
+                    else {
+                        cellString = `0${cell.weight}`; // This will produce "00", "01", "02", ... "09"
+                    }
+                    rowString += `${cellString}` + ' '; // Gets only the first character of cell content
                 }
             });
             console.log(`Row ${(rowIndex + 1).toString().padStart(2, '0')}: ${rowString}`); // Adds leading zero to single-digit row numbers

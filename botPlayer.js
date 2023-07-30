@@ -140,7 +140,6 @@ export class BotPlayer {
         // Drop tetrimino to the end position to be able to evaluate the position
         const clonedTetrimino = this._currentTetrimino.clone();
         clonedTetrimino.simulationMode = true; // block event generation (score, attack...)
-        //clonedTetrimino.grid = clonedGrid;
         clonedTetrimino.rotate(clonedGrid, rotation);
         // MoveHorizontally works with a vector application on current pos
         clonedTetrimino.moveHorizontally(clonedGrid, col - clonedTetrimino.position.x);

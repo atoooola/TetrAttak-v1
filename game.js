@@ -146,8 +146,9 @@ export class Game {
             newTotalScores += playerContext.playerScore; // calculate total score for limiting the playerContexts need of re-ordering by score
             playerContext.processAttackQueue(); // Process attack queue
             // Update player position
+            let tetriminoPositionHasChanged = false;
             if (!playerContext.gameOver) {
-                playerContext.tetrimino.updatePosition(playerContext.grid, constants.cFrameRate);
+                tetriminoPositionHasChanged = playerContext.tetrimino.updatePosition(playerContext.grid, constants.cFrameRate);
             }
             // Calculate Attack column width
             const cAttackColumnWidth = constants.cAttackColumnCellSizeFactor * playerContext.cellSize;
@@ -189,6 +190,11 @@ export class Game {
             }
             else {
                 xOffset += 100;
+            }
+            // Debug
+            if (constants.cDumpGrid == true && tetriminoPositionHasChanged) {
+                console.log('Main.js.drawGameFrame().playerID:' + playerContext.playerID);
+                playerContext.grid.dumpGrid();
             }
         }
         // if score changes, recalculate players ranking
@@ -244,8 +250,10 @@ export class Game {
             }
         }
         if (pPlayerContext.keyMoveDelay >= constants.cKeyRepeatThreshold) {
-            // acceleration stop if the accelerate key is not maintained down
-            pPlayerContext.tetrimino.speed = pPlayerContext.gamelevel;
+            if (pPlayerContext.playerType == constants.cLocalPlayer) {
+                // acceleration stop if the accelerate key is not maintained down
+                pPlayerContext.tetrimino.speed = pPlayerContext.gamelevel;
+            }
         }
     }
 }

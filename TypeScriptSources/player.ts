@@ -137,10 +137,11 @@ export class Player {
     // > eventGameOver(pClearingPlayerID)
     // > eventHoldTetrimino(pHoldingPlayerID)
     // > eventBonusesWon(pHoldingPlayerID, pBonusQueue)
+    // > eventAttackReceived(pTargetPlayerID: number, pAttackIdQueue: string[], pEmittingPlayerID: number)    )
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
     // Event handler for lines cleared
-    private eventLinesCleared(pClearingPlayerID: number, pNbLinesCleared: number) {
+    private eventLinesCleared(pClearingPlayerID: number, pNbLinesCleared: number):void {
         if (pClearingPlayerID !== this._playerID && pNbLinesCleared >= 2) {
             // checks if the player who cleared the lines is not the current player
             // if not, raise other players by one line less than the number of lines cleared
@@ -152,7 +153,7 @@ export class Player {
     }
 
     // Event handler for tetrimino added
-    private eventTetriminoAdded(pClearingPlayerID: number) {
+    private eventTetriminoAdded(pClearingPlayerID: number):void {
         if (pClearingPlayerID == this._playerID) {
             // checks if the player who cleared the lines is the current player
             this._playerScore += constants.cPointPerTetrimino * this._gamelevel;
@@ -162,7 +163,7 @@ export class Player {
     }
 
     // Event handler for game over
-    private eventGameOver(pClearingPlayerID: number) {
+    private eventGameOver(pClearingPlayerID: number):void {
         if (pClearingPlayerID == this._playerID) {
             // checks if the player who cleared the lines is the current player
             this._gameOver = true;
@@ -170,7 +171,7 @@ export class Player {
     }
 
     // Event handler for holding tetrimino
-    private eventHoldTetrimino(pHoldingPlayerID: number) {
+    private eventHoldTetrimino(pHoldingPlayerID: number):void {
         if (pHoldingPlayerID == this._playerID) {
             // checks if the player who cleared the lines is the current player
         }
@@ -178,7 +179,7 @@ export class Player {
 
     // Event handler for won bonuses
     // The list of bonuses won are sent as a list of bonusID
-    private eventBonusesWon(pHoldingPlayerID: number, pBonusIDQueue: string[]) {
+    private eventBonusesWon(pHoldingPlayerID: number, pBonusIDQueue: string[]):void {
         if (pHoldingPlayerID == this._playerID) {
             // checks if the player who won the bonuses is the current player
             const remainingSpace:number = this._grid.columnsNb - this._bonusFifoQueue.length;
@@ -194,7 +195,7 @@ export class Player {
         pTargetPlayerID: number,
         pAttackIdQueue: string[],
         pEmittingPlayerID: number
-    ) {
+    ):void {
         // checks if the player who won the bonuses is the current player
         if (pTargetPlayerID == this._playerID) {
             let attacksToAdd:itemInAttackQueue[]=[];
@@ -400,10 +401,11 @@ export class Player {
     // > displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize)
     // > displayHoldTetrimino(pXOffset, pYOffset, pTextSize)
     // > displayBonusQueue(pXOffset, pYOffset, pTextSize)
+    // > public displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
     // Update the score based on the number of lines that have been cleared
-    public displayScore(pXOffset: number, pYOffset: number, pTextSize: number) {
+    public displayScore(pXOffset: number, pYOffset: number, pTextSize: number):void {
         this._p5.push(); // Save current drawing context
 
         // Display scores
@@ -451,7 +453,7 @@ export class Player {
     }
 
     /// Display game over
-    public displayGameOver(pXOffset: number, pYOffset: number, pTextSize: number) {
+    public displayGameOver(pXOffset: number, pYOffset: number, pTextSize: number):void {
         this._p5.push();
 
         if (this._gameOver == true) {
@@ -485,7 +487,7 @@ export class Player {
         pYOffset: number,
         pNbTetriminoToDisplay: number,
         pTextSize: number
-    ) {
+    ):void {
         this._p5.push(); // Save current drawing context
 
         // Display Next

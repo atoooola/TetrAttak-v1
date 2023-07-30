@@ -188,7 +188,9 @@ export class Tetrimino {
     }
   
     // Check if tetrimino is in end-game situation
-    public isEndGameTetriminoPosition(pGrid:Grid) {
+    // true : endgame situation
+    // false : not end-egame situation
+    public isEndGameTetriminoPosition(pGrid:Grid):boolean {
       // check end of game situation where new tetrimino is invalid and we not in simulation mode
       if (!pGrid.isValidPosition(this._shapeObject, this._position) && this._simulationMode == false) {
         this._eventBus.emit(constants.cEventGameOver, this._playerID);
@@ -200,7 +202,7 @@ export class Tetrimino {
   
     // Clone a tetrimino and its shapes
     // Shapes remains a shared reference
-    public clone() {
+    public clone():Tetrimino {
       const clone = new Tetrimino(
         this._tetriminoQueue,
         this._eventBus,
@@ -225,7 +227,8 @@ export class Tetrimino {
   
     // Update active tetrimino position every pFrameBetweenUpdate frames
     // pSkipTimeCounterControl boolean enable to by-pass wait cycle for simulation purpose
-    public updatePosition(pGrid:Grid, pFrameBetweenUpdate:number, pSkipTimeCounterControl:boolean = false) {
+    // return true if the position have changed
+    public updatePosition(pGrid:Grid, pFrameBetweenUpdate:number, pSkipTimeCounterControl:boolean = false):boolean {
       
       // Update wait cycle counter
       if (!pSkipTimeCounterControl) { 
@@ -250,12 +253,16 @@ export class Tetrimino {
         if (!pSkipTimeCounterControl) { 
           this._timeCounter = 0; 
         }
+
+        return true; // position have changed
       }
+      return false; // position have not changed
     }
   
     // move the Tetrimino down as long as it has a valid position.
     // When it reaches an invalid position, the Tetrimino will be added to the grid, and the reset() method will be called to spawn a new Tetrimino.
-    public drop(pGrid:Grid) {
+    // return true if the drop is successfull and false if an end-game situation have arised
+    public drop(pGrid:Grid):boolean {
 //    while (pGrid.isValidPosition(this._shapeObject, { x: this._position.x, y: this._position.y + 1 })) {
       while (pGrid.isValidPosition(this._shapeObject, this._p5.createVector( this._position.x, this._position.y + 1 ))) {
         this._position.y++;
@@ -265,13 +272,14 @@ export class Tetrimino {
       if (this._simulationMode == false) { 
         // if not in simulation mode generate event for player metrics update and sending attack events
         this._eventBus.emit(constants.cEventTetriminoAdded, this._playerID); // Emit event for updating score       
-        this.isEndGameTetriminoPosition(pGrid); // check end of game situation where new tetrimino is invalid
+        return this.isEndGameTetriminoPosition(pGrid); // check end of game situation where new tetrimino is invalid
       }
+      return true;
     }
   
     // Move horizontally from pXVector (typically -1 or +1)
     // return "false" if the move cannot be executed
-    public moveHorizontally(pGrid:Grid, pXVector:number) {
+    public moveHorizontally(pGrid:Grid, pXVector:number):boolean {
       let newPosition = this._p5.createVector(this._position.x + pXVector, this._position.y);
       if (pGrid.isValidPosition(this._shapeObject, newPosition)) {
         this._position = newPosition;
@@ -282,8 +290,8 @@ export class Tetrimino {
     }
   
     // Rotate a tetrimino pRotationsNb times
-    // return "false" if the rotation 
-    public rotate(pGrid:Grid, pRotationsNb:number = 1) {
+    // return "false" if the rotation cannot occurs
+    public rotate(pGrid:Grid, pRotationsNb:number = 1):boolean {
       for (let i = 0; i < pRotationsNb; i++) {
         //let newShapeObject = this._shapeObject;
         let newShapeObject = Object.assign({}, this._shapeObject); // Create a copy of the shapeObject
@@ -298,7 +306,7 @@ export class Tetrimino {
     }
   
     // Transpose a matrix once in clockwise direction
-    public transpose(pMatrix:TetriminoShape, pClockwise:boolean = true) {
+    public transpose(pMatrix:TetriminoShape, pClockwise:boolean = true):TetriminoShape {
       const rows = pMatrix.length;
       const cols = pMatrix[0].length;
   
@@ -322,7 +330,7 @@ export class Tetrimino {
     // show current tetrimino
     // pPosition enables to use a different position of the tetrimino one (for shadow)
     // pTakeWeightIntoAccount enable to activate or not tetrimiono weight to change its color
-    public display(xOffset:number, yOffset:number, pCellSize:number, pColor:number[] = this._color, pPosition = this._position, pTakeWeightIntoAccount = true) {
+    public display(xOffset:number, yOffset:number, pCellSize:number, pColor:number[] = this._color, pPosition = this._position, pTakeWeightIntoAccount = true):void {
   
       this._p5.push();
       
@@ -355,7 +363,7 @@ export class Tetrimino {
     }
   
     // Display the shadow of the current tetrimino where it will fall if dropped
-    public displayShadow(pGrid:Grid, pXOffset:number, pYOffset:number, pColor:number[]) {
+    public displayShadow(pGrid:Grid, pXOffset:number, pYOffset:number, pColor:number[]):void {
      
       // clone this._position object 
       // The cloned object is then assigned to the variable shadowPositionCopy.

@@ -17,9 +17,9 @@ type TetriminoMove = {
 } 
 
 export class BotPlayer {
-  public  _grid: Grid;
+  private _grid: Grid;
   private _currentTetrimino: Tetrimino;
-  public  _onGoingMove: boolean;
+  private _onGoingMove: boolean;
   private _onGoingMoveVector: TetriminoMove;
 
   constructor(pGrid: Grid, pCurrentTetrimino: Tetrimino) {
@@ -52,7 +52,7 @@ export class BotPlayer {
   }
 
   // Get all possible moves and score them
-  private getPossibleMoves() {
+  private getPossibleMoves():TetriminoMove[] {
     const moves = [];
     let moveScore = 0;
 
@@ -82,7 +82,7 @@ export class BotPlayer {
 
   // Get the best move based on a simple scoring algorithm
   // If there are several equal best moves, randomly select one
-  private getBestMove(pMoves:TetriminoMove[]) {
+  private getBestMove(pMoves:TetriminoMove[]):TetriminoMove {
     let bestScore = -Infinity;
     let bestMoves: TetriminoMove[] = [];
 
@@ -121,7 +121,7 @@ export class BotPlayer {
   }
 
   // Execute the best move on the grid one step per screen refresh cycle
-  private executeMove(pMoveVector: TetriminoMove) {
+  private executeMove(pMoveVector: TetriminoMove):boolean {
     const { rotation, col } = pMoveVector;
     const tetrimino = this._currentTetrimino;
     let moveExecutionError = false;
@@ -167,7 +167,7 @@ export class BotPlayer {
   }
 
   // Simulate the move and check if it's valid on the current grid
-  private isValidMove(pGrid: Grid, pMove: TetriminoMove) {
+  private isValidMove(pGrid: Grid, pMove: TetriminoMove):boolean {
     const { rotation, col, moveScore } = pMove;
     const clonedTetrimino = this._currentTetrimino.clone();
     clonedTetrimino.simulationMode = true; // block event generation (score, attack...)
@@ -181,7 +181,7 @@ export class BotPlayer {
   }
 
   // Evaluate a move by assigning a score
-  private evaluateMove(pGrid: Grid, pMove: TetriminoMove) {
+  private evaluateMove(pGrid: Grid, pMove: TetriminoMove):number {
     // Simulate the move on a copy of the grid and calculate a score based on various factors
     const { rotation, col, moveScore } = pMove;
     const clonedGrid = pGrid.clone();
@@ -191,7 +191,6 @@ export class BotPlayer {
     // Drop tetrimino to the end position to be able to evaluate the position
     const clonedTetrimino = this._currentTetrimino.clone();
     clonedTetrimino.simulationMode = true; // block event generation (score, attack...)
-    //clonedTetrimino.grid = clonedGrid;
     clonedTetrimino.rotate(clonedGrid, rotation);
     // MoveHorizontally works with a vector application on current pos
     clonedTetrimino.moveHorizontally(clonedGrid, col - clonedTetrimino.position.x);
@@ -261,7 +260,7 @@ export class BotPlayer {
 
   // Calculate the height score between 0 and rowNb. The higher, the better
   // deprecated : Calculate the height score between 0 and 1, 1 being the best
-  private calculateHeightScore(pClonedGrid: Grid) {
+  private calculateHeightScore(pClonedGrid: Grid):number {
     // Calculate the lowest height among all columns
     // The lowest the tetrimino assembly the best
     let minHeight = pClonedGrid.rowsNb;
@@ -281,7 +280,7 @@ export class BotPlayer {
   // between 0 and -((rowNb-1) * columnsNb)
   // the lower the better
   // a hole is an empty cell is found below a filled cell (indicating a hole), the holesCount variable is incremented.
-  private calculateHolesScore(pClonedGrid: Grid) {
+  private calculateHolesScore(pClonedGrid: Grid):number {
     let holesCount = 0;
 
     // Iterate over each column and count the number of holes
@@ -304,7 +303,7 @@ export class BotPlayer {
   // Calculate an average grid cell weight for the grid configuration
   // Encourage to play at the lowest possible row by having a higher weight for the bottom cells
   // Discourage to play in the top part of the grid with negative weight
-  private  calculateGridConfigurationtScore(pClonedGrid: Grid) {
+  private  calculateGridConfigurationtScore(pClonedGrid: Grid):number {
     // Calculate top row weight as the lowest
     let rowWeight = Math.floor(pClonedGrid.rowsNb * (1 - cTopGrid)) - pClonedGrid.rowsNb;
     let totalRowWeight = 0;
@@ -329,7 +328,7 @@ export class BotPlayer {
 
   // Detect canyon and return a negative score based on their depth
   // a canyon is set from at least 4 or more empty consecutive rows with either grid border or non-empty cells on each of their side
-  private calculateCanyonScore(pClonedGrid: Grid) {
+  private calculateCanyonScore(pClonedGrid: Grid):number {
     let canyonScore = 0;
 
     for (let col = 0; col < pClonedGrid.columnsNb; col++) {
@@ -355,7 +354,7 @@ export class BotPlayer {
     return canyonScore;
   }
 
-  private hasNonEmptyNeighbors(pClonedGrid: Grid, pCol: number, pRow: number) {
+  private hasNonEmptyNeighbors(pClonedGrid: Grid, pCol: number, pRow: number):boolean {
     //  const rowsNb = pClonedGrid.rowsNb;
     //  const columnsNb = pClonedGrid.columnsNb;
     let rightNeighbour: boolean;

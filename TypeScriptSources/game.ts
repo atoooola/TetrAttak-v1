@@ -206,8 +206,9 @@ import p5 from 'p5';
       playerContext.processAttackQueue(); // Process attack queue
 
       // Update player position
+      let tetriminoPositionHasChanged:boolean = false;
       if (!playerContext.gameOver) {
-        playerContext.tetrimino.updatePosition(playerContext.grid, constants.cFrameRate);
+        tetriminoPositionHasChanged = playerContext.tetrimino.updatePosition(playerContext.grid, constants.cFrameRate);
       }
 
       // Calculate Attack column width
@@ -259,6 +260,12 @@ import p5 from 'p5';
         xOffset += 300;
       } else {
         xOffset += 100;
+      }
+
+      // Debug
+      if (constants.cDumpGrid == true && tetriminoPositionHasChanged) {
+        console.log('Main.js.drawGameFrame().playerID:'+playerContext.playerID);
+        playerContext.grid.dumpGrid();
       }
     }
 
@@ -320,9 +327,10 @@ import p5 from 'p5';
     }
 
     if (pPlayerContext.keyMoveDelay >= constants.cKeyRepeatThreshold) {
-      // acceleration stop if the accelerate key is not maintained down
-      pPlayerContext.tetrimino.speed = pPlayerContext.gamelevel;
+      if ( pPlayerContext.playerType == constants.cLocalPlayer ) {
+        // acceleration stop if the accelerate key is not maintained down
+        pPlayerContext.tetrimino.speed = pPlayerContext.gamelevel;
+      }  
     }
   }
-
 }

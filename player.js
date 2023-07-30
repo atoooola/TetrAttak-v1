@@ -67,6 +67,7 @@ export class Player {
     // > eventGameOver(pClearingPlayerID)
     // > eventHoldTetrimino(pHoldingPlayerID)
     // > eventBonusesWon(pHoldingPlayerID, pBonusQueue)
+    // > eventAttackReceived(pTargetPlayerID: number, pAttackIdQueue: string[], pEmittingPlayerID: number)    )
     // ////////////////////////////////////////////////////////////////////////////////////////////
     // Event handler for lines cleared
     eventLinesCleared(pClearingPlayerID, pNbLinesCleared) {
@@ -288,6 +289,7 @@ export class Player {
     // > displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize)
     // > displayHoldTetrimino(pXOffset, pYOffset, pTextSize)
     // > displayBonusQueue(pXOffset, pYOffset, pTextSize)
+    // > public displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
     // ////////////////////////////////////////////////////////////////////////////////////////////
     // Update the score based on the number of lines that have been cleared
     displayScore(pXOffset, pYOffset, pTextSize) {
