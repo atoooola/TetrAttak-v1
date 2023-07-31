@@ -11,15 +11,24 @@
 // > (done) gameplay > Display next three shapes
 // > (done) gameplay > Change levels and speed of fall
 // >        gameplay > when a line is added with add(), add two holes instead of just one
-// >        gameplay > when a line is completed only remove a cell if the weight is one and only make the above columns fall-down above remove cells
-// >        Core > Event Handler, check player applicability at event handler level rather than in the functions called
+// > (done) gameplay > when a line is completed only remove a cell if the weight is one and only make the above columns fall-down above remove cells
+// >        gameplay > Bonus can have different time to live and so progress in the attack queue (add attributes, sort the queue continuously, display TTL on the right of each item:)
 // > (done) Core > Describes tetrimino not only as a shape but as objectwith color & dureté/weight attribute to tetrimino
 // > (done) Core > Describes grill cells not only as a shape but as objectwith color & dureté/weight attribute to tetrimino
 // > (done) Core > Split bonus in a specific Class
 // > (done) Core > Remove grid reference from tetrimino object
-// >        Core > New tetrimino appears from their last row now first row (one row at a time)
+// > (P1)   Core > New tetrimino appears from their last row now first row (one row at a time)
 // >        Core > remove grid parameter from tetrimo creation. Need to pass grid width & heigth ?
-// >        Core > make new tetrimino appear from their last line only not their first line (and the others)
+// > (P1)   Core > make new tetrimino appear from their last line only not their first line (and the others)
+// > (done) Core > Typescript migration for all classes
+// > (done) Core > p5.js migration to instance mode
+// >        Core > BonusID should have its own type and managed as ENUM instead of :number
+// >        Core > manage message to player about events or information (ex: bonus queue full, attack sent or received by )
+// > (done) Doc > JSDoc for Player.ts
+// >        Doc > JSDoc for Grid.ts
+// >        Doc > JSDoc for Tetrimino.ts
+// > (done) Doc > JSDoc for Game.ts
+// >        Doc > JSDoc for BotPlayer.ts
 // > (done) Rendering > Line(s) cleared blink a few moment on the screen before being removed
 // >        Rendering > Add color to tetromino for each shape falling & in next preview
 // >        Rendering > Adapt grid size to screen size with minimum size 
@@ -68,7 +77,7 @@
 // > (done) hold&release > bug. store shape instead of shapeID but shapeID is needed for display not shape
 // > (done) hold&release > bug. hold keys keeps being down even when released
 // > (done) hold&release > bug. hold keys keeps being down even when released
-// > (done) hold&release > bug. released piece is added in the middle left or right border if larger than the current tetrimino (=> prevent releasing)
+// >        hold&release > bug. released piece is added in the middle left or right border if larger than the current tetrimino (=> prevent releasing and send a message
 // > (done) accelerate > bug. Bot Acceleration is not maintained when the player 2 key is not maintained 
 // > (done) drop     > drop tetrimino to the bottom of the grid
 // > (done) drop     > bug. gameOver not detected as long as the drop key is pressed                     

@@ -93,7 +93,7 @@ export class Player {
      * @param {TetriminoQueue} pTetriminoQueue             Handler for the tetrimino queue shared accross players
      * @param {EventBus} pEventBus                         Handler for the event bus shared accross players 
      * @param {number} pStartLevel                         Start level from [1-12]
-     * @param {number} pCellSize                           Size of cell in pixels [1-n]
+     * @param {number} pCellSize                           Size of a cell for rendering in pixels [1-n]
      * @param {constants.InputSettings} pInputSettings     Control keys defined for the player 
      * @param {p5} pP5                                     Handler for the P5 instance 
      * @memberof Player
