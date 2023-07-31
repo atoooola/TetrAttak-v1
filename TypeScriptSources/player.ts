@@ -1,6 +1,33 @@
+/** PLAYER class //////////////////////////////////////////////////////////////////////////////////
+ * Player of the game. A player has status, statistics, bonus queue, attack queue, shared handler for the tetrimino queue and a grid
+ * A player emit and received events to/from other players based on its actions
+ * Player class will also managed the rendering of its contextual elements ; statistics, next tetrimino, hold tetrimino, events, bonus and attack queue
+ */
+    // ////////////////////////////////////////////////////////////////////////////////////////////
+    // Player Events processing functions
+    // > eventLinesCleared(pClearingPlayerID, pNbLinesCleared)
+    // > eventTetriminoAdded(pClearingPlayerID)
+    // > eventGameOver(pClearingPlayerID)
+    // > eventHoldTetrimino(pHoldingPlayerID)
+    // > eventBonusesWon(pHoldingPlayerID, pBonusQueue)
+    // > eventAttackReceived(pTargetPlayerID: number, pAttackIdQueue: string[], pEmittingPlayerID: number)    )
+    // ////////////////////////////////////////////////////////////////////////////////////////////
+    // Miscellaneous functions
+    // > updateScoreForLinesCleared(pNbLinesCleared)
+    // > holdTetrimino()
+    // > sendAttack(pTargetPlayerID, pSourcePlayerID)
+    // > processAttackQueue()
+    // ////////////////////////////////////////////////////////////////////////////////////////////
+    // Player metrics & context display
+    // > displayScore(pXOffset, pYOffset, pTextSize)
+    // > displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize)
+    // > displayHoldTetrimino(pXOffset, pYOffset, pTextSize)
+    // > displayBonusQueue(pXOffset, pYOffset, pTextSize)
+    // > public displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
+    // ////////////////////////////////////////////////////////////////////////////////////////////
+
 // Import dependencies
 import * as constants from './constants.js';
-// import * as p5 from 'p5';
 import { EventBus } from './eventBus.js';
 import { TetriminoQueue } from './tetriminoQueue.js';
 import { BonusHandler } from './bonusHandler.js';
@@ -9,16 +36,28 @@ import { Tetrimino } from './tetrimino.js';
 import { BotPlayer } from './botPlayer.js';   
 import p5 from 'p5';
 
-
-// Item/Bonus in a player attack queue
-// Set of a Bonus, the time to leave in the queue plus emitting & receiving players
+/**
+ * Represents an item in the attack queue.
+ * @typedef {Object} itemInAttackQueue
+ * @property {number} timeToLeave - Enable to manage for how many framerate an item can live in the queue.
+ * @property {string} bonusID - The ID for the bonus.
+ * @property {number} targetPlayerID - The ID of the targeted player.
+ * @property {number} emittingPLayerID - The ID of the emitting player.
+ */
 export type itemInAttackQueue = {
-    timeToLeave: number;
+    timeToLeave: number;       // Enable to manage for how many framerate an item can live in the queue 
     bonusID: string;
     targetPlayerID: number;
     emittingPLayerID: number;
 }
 
+/**
+ * Player of the game. A player has status, statistics, bonus queue, attack queue, shared handler for the tetrimino queue and a grid
+ * A player emit and received events to/from other players based on its actions
+ * Player class will also managed the rendering of its contextual elements ; statistics, next tetrimino, hold tetrimino, events, bonus and attack queue
+ * @export
+ * @class Player
+ */
 export class Player {
     private _playerID: number;
     private _playerName: string;
@@ -44,6 +83,21 @@ export class Player {
     private _bonusFifoQueue: string[];                 // Queue of Bonus won store bonus as a list of BonusID
 
 
+    /**
+     * Creates an instance of Player of the game. 
+     * A player has status, statistics, bonus queue, attack queue, shared handler for the tetrimino queue and a grid
+     * A player emit and received events to/from other players based on its actions
+     * Player class will also managed the rendering of its contextual elements ; statistics, next tetrimino, hold tetrimino, events, bonus and attack queue
+     * @param {number} pPlayerID                           ID of the player
+     * @param {string} pPlayerType                         Type of player [cLocalPlayer, cLocalBotPlayer, cBotPlayer, cNetworkPlayer]
+     * @param {TetriminoQueue} pTetriminoQueue             Handler for the tetrimino queue shared accross players
+     * @param {EventBus} pEventBus                         Handler for the event bus shared accross players 
+     * @param {number} pStartLevel                         Start level from [1-12]
+     * @param {number} pCellSize                           Size of cell in pixels [1-n]
+     * @param {constants.InputSettings} pInputSettings     Control keys defined for the player 
+     * @param {p5} pP5                                     Handler for the P5 instance 
+     * @memberof Player
+     */
     constructor(
         pPlayerID: number,
         pPlayerType: string,
@@ -113,7 +167,6 @@ export class Player {
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
     public get playerID() { return this._playerID; }
-    //public get playerName() { return this._playerName; }
     public get playerType() { return this._playerType; }
     public get gamelevel() { return this._gamelevel; }
     public get gameOver() { return this._gameOver; }
@@ -140,7 +193,16 @@ export class Player {
     // > eventAttackReceived(pTargetPlayerID: number, pAttackIdQueue: string[], pEmittingPlayerID: number)    )
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
-    // Event handler for lines cleared
+    /**
+     * Event handler executed after an "eventLinesCleared" is raised 
+     * (to deprecate) If the active player is the the one that did the line    
+     *                and if more than two lines have been done, 1 to 4 lines will be added in the player's grid  
+     * If the active player is the one that did the line, the score is updated based on the #lines cleared
+     * @private
+     * @param {number} pClearingPlayerID    PlayerID of the player that have cleared the lines
+     * @param {number} pNbLinesCleared      #Lines cleared
+     * @memberof Player
+     */
     private eventLinesCleared(pClearingPlayerID: number, pNbLinesCleared: number):void {
         if (pClearingPlayerID !== this._playerID && pNbLinesCleared >= 2) {
             // checks if the player who cleared the lines is not the current player
@@ -152,7 +214,13 @@ export class Player {
         }
     }
 
-    // Event handler for tetrimino added
+    /**
+     * Event handler executed after an "eventTetriminoAdded" is raised 
+     * If the active player is the one that have added the tetrimino, its score & #tetrimino placed are updated.
+     * @private
+     * @param {number} pClearingPlayerID    PlayerID that have cleared the lines
+     * @memberof Player
+     */
     private eventTetriminoAdded(pClearingPlayerID: number):void {
         if (pClearingPlayerID == this._playerID) {
             // checks if the player who cleared the lines is the current player
@@ -162,7 +230,13 @@ export class Player {
         }
     }
 
-    // Event handler for game over
+    /**
+     * Event handler executed after an "eventGameOver" is raised 
+     * If the active player is the one that have added the tetrimino, its gameOver status is true.
+     * @private
+     * @param {number} pClearingPlayerID   PlayerID that raised the gameOver event
+     * @memberof Player
+     */
     private eventGameOver(pClearingPlayerID: number):void {
         if (pClearingPlayerID == this._playerID) {
             // checks if the player who cleared the lines is the current player
@@ -170,27 +244,49 @@ export class Player {
         }
     }
 
-    // Event handler for holding tetrimino
+    /**
+     * Event handler executed after an "eventHoldTetrimino" is raised 
+     * If the active player is the one that have added the tetrimino, <no processing have been implemented yet>>
+     * @private
+     * @param {number} pHoldingPlayerID     PlayerID that raised the hold event
+     * @memberof Player
+     */
     private eventHoldTetrimino(pHoldingPlayerID: number):void {
         if (pHoldingPlayerID == this._playerID) {
             // checks if the player who cleared the lines is the current player
         }
     }
 
-    // Event handler for won bonuses
-    // The list of bonuses won are sent as a list of bonusID
+    /**
+    * Event handler executed after an "eventBonusesWon" is raised 
+    * If the active player is the one that have added the tetrimino, the bonuses won are added to its queue until it is full
+    * If there is not enough space in the queue the extra bonus will be lost   
+    * @private
+    * @param {number} pHoldingPlayerID     PLayerID that won the bonues
+    * @param {string[]} pBonusIDQueue      List of BonusID that have been won
+    * @memberof Player
+    */
     private eventBonusesWon(pHoldingPlayerID: number, pBonusIDQueue: string[]):void {
+        // checks if the player who won the bonuses is the current player
         if (pHoldingPlayerID == this._playerID) {
-            // checks if the player who won the bonuses is the current player
             const remainingSpace:number = this._grid.columnsNb - this._bonusFifoQueue.length;
-            const bonusesToAdd:string[] = pBonusIDQueue.slice(0, remainingSpace); // Slice the received bonuses to fit the available space
+            // Slice the received bonuses to fit the available space
+            const bonusesToAdd:string[] = pBonusIDQueue.slice(0, remainingSpace); 
 
             this._bonusFifoQueue.push(...bonusesToAdd); // Add the received bonuses to the player's bonus queue
         }
     }
 
-    // Event handler for received attacks
-    // AttackID is the list of bonusID
+    /**
+    * Event handler executed after an "eventAttackReceived" is raised 
+    * If the target playerID is the active player, the event is processed and the received attacks added in its queue
+    * If there is not enough space, the extra attack will be dropped
+    * @private
+    * @param {number} pTargetPlayerID       PlayerID that sent the attack/bonuses
+    * @param {string[]} pAttackIdQueue      List of attack/bonuses sent
+    * @param {number} pEmittingPlayerID     PlayerID that should received the attack/bonuses 
+    * @memberof Player
+    */
     private eventAttackReceived(
         pTargetPlayerID: number,
         pAttackIdQueue: string[],
@@ -253,8 +349,15 @@ export class Player {
     // > processAttackQueue()
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
-    // Update the score based on the number of lines that have been cleared
-    private updateScoreForLinesCleared(pNbLinesCleared: number) {
+    /**
+     * Update the score & total lines cleared based on the number of lines that have just been cleared
+     * return true if the score have been updated (at least one line cleared)
+     * @private
+     * @param {number} pNbLinesCleared      #Nb lines just cleared
+     * @return {*}  {boolean}               True if the score change
+     * @memberof Player
+     */
+    private updateScoreForLinesCleared(pNbLinesCleared: number):boolean {
         if (pNbLinesCleared > 0) {
             this._playerScore +=
             constants.cPointPerLine * pNbLinesCleared * pNbLinesCleared * this._gamelevel;
@@ -264,20 +367,31 @@ export class Player {
             if (this._gamelevel < minGamelevel) {
                 this._gamelevel = minGamelevel;
             }
+            return true;
         }
+        return false;
     }
 
-    // Hold the current Tetrimino in player "hold" area 
-    // if the hold position is empty, the next tetrimino is used 
-    // if the hold position is occupied, the tetrimino in the hold position is switch with active tetrimino
-    // hold command can only be used once for each tetrimino
-    public holdTetrimino() {
+    // 
+    /**
+     * Hold the current Tetrimino in player "hold" area 
+     * if the hold position is empty, the next tetrimino is used 
+     * if the hold position is occupied, the tetrimino in the hold position is switch with active tetrimino
+     * hold command can only be used once for each tetrimino
+     * return false if there was no tetrimno previously held and true instead
+     * @return {*}  {Boolean}
+     * @memberof Player
+     */
+    public holdTetrimino():Boolean {
+        let holdWasEmpty:Boolean;
+
         if (this._holdedTetrimino === null) {
             // If there is no held Tetrimino, put a copy of the current Tetrimino in hold
             this._holdedTetrimino = this._tetrimino.clone();
             this._tetrimino.spawnNewTetrimino(
                 this._tetriminoQueue.getNext(this._playerID)
             );
+            holdWasEmpty = false;
         } else {
             // If there is already a held Tetrimino, swap it with the current Tetrimino
             const tempShape = this._tetrimino.shapeObject;
@@ -286,29 +400,25 @@ export class Player {
             this._tetrimino.shapeObject = this._holdedTetrimino.shapeObject;
             this._holdedTetrimino.shapeObject = tempShape;
             this._holdedTetrimino.shapeID = tempShapeID;
+            holdWasEmpty = true;
         }
         // Reset the time counter and prevent holding again until the current Tetrimino is placed
         this._tetrimino.timeCounter = 0;
 
         // Emit hold event
         this._eventBus.emit(constants.cEventHoldTetrimino, this._playerID);
+
+        return holdWasEmpty;
     }
 
-    // Send an attack to another player
-    // sendAttack(pTargetPlayerID: number, pSourcePlayerID: number) {
-    //     if (this._receivedAttackQueue.length > 0) {
-    //         const attackToSend = this._receivedAttackQueue.shift(); // Retrieve the oldest attack from the queue
-    //         this._eventBus.emit(
-    //             constants.cEventAttackReceived,
-    //             pTargetPlayerID,
-    //             attackToSend.bonusID,
-    //             pSourcePlayerID
-    //         ); // Send the attack to the targeted player
-    //     }
-    // }
-
-    // Send current active attack to the target player specified and remove it from queue
-    // return false is there is no attack to send
+    /**
+     * Send current active attack to the target player specified and remove it from queue
+     * return false is there is no attack to send
+     * @param {number} pTargetPlayerID   PlayerID that will received the attack
+     * @param {number} pSourcePlayerID   PlayerID that is sending the attack
+     * @return {*}  {boolean}            true if an attack was sent and false if nothing to send because of empty queue
+     * @memberof Player
+     */
     public sendAttack(pTargetPlayerID: number, pSourcePlayerID: number): boolean {
 
         // check that there is an active bonus in current player queue
@@ -338,9 +448,15 @@ export class Player {
         return true;
     }
 
-    // reduce the timeToLeave of the first item in receivedAttackQueue[] by 1 frame
-    // when timeToLeave of the first item reach 0, remove the first item from the queue and process it
-    public processAttackQueue() {
+    /**
+     * reduce the timeToLeave of the first item in receivedAttackQueue[] by 1 frame
+     * when timeToLeave of the first item reach 0, remove the first item from the queue and process it
+     * @return {*}  {boolean}    true if something have been processed
+     * @memberof Player
+     */
+    public processAttackQueue():boolean {
+        let somethingToProcess:boolean = false;
+
         if (this._receivedAttackQueue.length > 0) {
             const attackBonusToProcess = this._receivedAttackQueue[0];
             attackBonusToProcess.timeToLeave--;
@@ -348,6 +464,7 @@ export class Player {
             if (attackBonusToProcess.timeToLeave <= 0) {
                 // Remove the first item from the queue
                 this._receivedAttackQueue.shift();
+                somethingToProcess = true;
 
                 // Process the attack
                 if (attackBonusToProcess.bonusID === constants.cBonusAttack) {
@@ -393,6 +510,8 @@ export class Player {
                 }
             }
         }
+
+        return somethingToProcess;
     }
 
     // ////////////////////////////////////////////////////////////////////////////////////////////
@@ -404,7 +523,14 @@ export class Player {
     // > public displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
-    // Update the score based on the number of lines that have been cleared
+    /**
+     * Display player score statistics  
+     *
+     * @param {number} pXOffset     x offset define where the player area start in the active window 
+     * @param {number} pYOffset     y offset define where the player area start in the active window
+     * @param {number} pTextSize    base size of text that will be used to define real size applying relative % factor
+     * @memberof Player
+     */
     public displayScore(pXOffset: number, pYOffset: number, pTextSize: number):void {
         this._p5.push(); // Save current drawing context
 
@@ -452,7 +578,13 @@ export class Player {
         this._p5.pop(); // restore context
     }
 
-    /// Display game over
+    /**
+     * Display a blinking "GAME OVER" message in the middle of player grid   
+     * @param {number} pXOffset     x offset define where the player area start in the active window 
+     * @param {number} pYOffset     y offset define where the player area start in the active window
+     * @param {number} pTextSize    base size of text that will be used to define real size applying relative % factor
+     * @memberof Player
+     */
     public displayGameOver(pXOffset: number, pYOffset: number, pTextSize: number):void {
         this._p5.push();
 
@@ -481,7 +613,14 @@ export class Player {
         this._p5.pop();
     }
 
-    /// Display next tetrimino area
+    /**
+     * Display NEXT tetrimino area at the top right
+     * @param {number} pXOffset     x offset define where the player area start in the active window 
+     * @param {number} pYOffset     y offset define where the player area start in the active window
+     * @param {number} pNbTetriminoToDisplay #of next Tetriminos to display
+     * @param {number} pTextSize    base size of text that will be used to define real size applying relative % factor
+     * @memberof Player
+     */
     public displayNextTetriminos(
         pXOffset: number,
         pYOffset: number,
@@ -542,7 +681,14 @@ export class Player {
         this._p5.pop(); // restore context
     }
 
-    /// Display tetrimino in the Hold area
+    /**
+     * Display the HOLD tetrimino area at the bottom right of the grid
+     * @param {number} pXOffset     x offset define where the player area start in the active window 
+     * @param {number} pYOffset     y offset define where the player area start in the active window
+     * @param {number} pNbTetriminoToDisplay #of next Tetriminos to display
+     * @param {number} pTextSize    base size of text that will be used to define real size applying relative % factor
+     * @memberof Player
+     */
     public displayHoldTetrimino(pXOffset: number, pYOffset: number, pTextSize: number): void {
         this._p5.push(); // Save current drawing context
 
@@ -575,7 +721,14 @@ export class Player {
         this._p5.pop(); // restore context
     }
 
-    /// display below the grid the cNbColumns first bonus from left to right
+    /**
+     * display the BONUS QUEUE area bellow the grid. Bonus are displayed from right to left 
+     * @param {number} pXOffset     x offset define where the player area start in the active window 
+     * @param {number} pYOffset     y offset define where the player area start in the active window
+     * @param {number} pNbTetriminoToDisplay #of next Tetriminos to display
+     * @param {number} pTextSize    base size of text that will be used to define real size applying relative % factor
+     * @memberof Player
+     */
     public displayBonusQueue(pXOffset: number, pYOffset: number, pTextSize: number): void {
         this._p5.push(); // Save current drawing context
 
@@ -631,7 +784,14 @@ export class Player {
         this._p5.pop(); // restore context
     }
 
-    // display on the left of the grid the cNbRows first bonus in the attack queue from bottom to top
+    /**
+     * display the ATTACK QUEUE area at the left of the grid. The bonus are displayed from bottom to top  
+     * @param {number} pXOffset     x offset define where the player area start in the active window 
+     * @param {number} pYOffset     y offset define where the player area start in the active window
+     * @param {number} pNbTetriminoToDisplay #of next Tetriminos to display
+     * @param {number} pTextSize    base size of text that will be used to define real size applying relative % factor
+     * @memberof Player
+     */
     public displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void {
         this._p5.push(); // Save current drawing context
 
@@ -699,5 +859,6 @@ export class Player {
 
         this._p5.pop(); // restore context
     }
-
 }
+
+////////////////////////////////////////////////// END OF FILE ////////////////////////////////////////////////

@@ -51,15 +51,27 @@ export class Grid {
     // isValidPosition(pTetrimino, pNewPosition)
     // firstNonEmptyRow()
     // getHighestOccupiedRowInColumn(pCol)
-    // checks if a specific cell in the grid is equal to constants.cEmptyPos, indicating an empty cell.
-    // If the cell is empty, it returns true; otherwise, it returns false.
+    /**
+     * return "true" if the cell in the grid is equal is empty (==constants.cEmptyPos)
+     * @param {number} pRow cell row#
+     * @param {number} pCol cell col#
+     * @return {*}  {boolean}
+     * @memberof Grid
+     */
     isCellEmpty(pRow, pCol) {
         return this._cells[pRow][pCol].content === constants.cEmptyPos;
     }
-    // If all cells in the row satisfy the condition (i.e., their content property is equal to constants.cEmptyPos),
-    // the every() method returns true. Otherwise, it returns false.
-    isLineEmpty(row) {
-        return this._cells[row].every((cell) => cell.content === constants.cEmptyPos);
+    // 
+    /**
+     * return "true" If all cells in the row  are empty  (iequal to constants.cEmptyPos),
+     * @private
+     * @param {number} pRow row#
+     * @return {*}  {Boolean}
+     * @memberof Grid
+     */
+    isLineEmpty(pRow) {
+        // If all cells in the row satisfie the condition, the every() method returns true. Otherwise, it returns false.
+        return this._cells[pRow].every((cell) => cell.content === constants.cEmptyPos);
     }
     // Check if a row is complete (at least one constants.cEmptyPos position)
     isLineComplete(pRow) {

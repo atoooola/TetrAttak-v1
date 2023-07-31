@@ -1,6 +1,18 @@
 https://codesandbox.io/s/p5js-with-typescript-8rgs6?file=/src/app.ts:0-6
 https://dev.to/tendonnman/how-to-use-p5js-with-typescript-and-webpack-57ae
 
+/// Visual studio code extensions
+GitLens — Git supercharged https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens
+Prettier - Code formatter https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode
+Live server https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer
+GitHub Copilot https://github.com/features/copilot
+javascript booster https://marketplace.visualstudio.com/items?itemName=sburg.vscode-javascript-booster
+Document This https://marketplace.visualstudio.com/items?itemName=oouo-diogo-perdigao.docthis
+
+// Generate JSDoc annotation with "document this" ctrl+alt+d + ctrl+alt+d
+// Search text within all project ctrl+shift+f
+
+
 /// Typescript configuration //////////////
 // npm install -g typescript                    // Install TypeScript
 // npm install typescript ts-node --save-dev    // Install dependencies: 
