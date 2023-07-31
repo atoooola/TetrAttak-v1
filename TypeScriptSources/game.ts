@@ -1,3 +1,29 @@
+
+/** GAME CLASS //////////////////////////////////////////////////////////////////////////////////
+  * A game is et of players sharing a tetrimino queue and an event handler. 
+  * Game holds; settings, statistics, active players and display layout for players
+*/
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  // EVENTS MANAGEMENT
+  // > private eventSwapGrid(pTargetPlayerID: number, pEmittingPlayerID: number): void
+  // > private eventSendPlusTetrimino(pTargetPlayerID: number, pEmittingPlayerID: number):void 
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  // PLAYERS MANAGEMENT 
+  // > public  addPlayer(pPlayerID: number, pPlayerType: string, pStartLevel: number, pCellSize: number, pInputSettings: constants.InputSettings, pP5Handler: p5): void {
+  // > public  removePlayer(pPlayerID: number): void 
+  // > private orderPlayersByScore(): void {
+  // > public  getNextPlayerIDByScore(pActivePlayerID: number): number 
+  // > public  getPreviousPlayerIDByScore(pActivePlayerID: number): number
+  // > private getPlayerIDByScoreGivenAGap(pActivePlayerID: number, pGap: number): number
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  // DRAWING MANAGEMENT 
+  // > public  drawGameFrame(): void 
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  // INPUT MANAGEMENT
+  // > public  handleInput(pPlayerContext:Player): void
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+
+
 // Importing necessary classes and constants
 import * as constants from './constants.js';
 import { TetriminoQueue } from './tetriminoQueue.js';
@@ -6,17 +32,13 @@ import { Tetrimino } from './tetrimino.js';
 import { Player } from './player.js';
 import p5 from 'p5';
 
-// interface PlayerContext {
-//     playerID: number;
-//     playerType: string;
-//     tetriminoQueue: TetriminoQueue;
-//     eventBus: EventBus;
-//     startLevel: number;
-//     cellSize: number;
-//     inputSettings: inputSettings; // Replace `any` with the actual type
-//     // ... other properties of PlayerContext
-//   }
   
+  /**
+  * Game class. A game is et of players sharing a tetrimino queue and an event handler. 
+  * Game holds; settings, statistics, active players and display layout for players
+  * @export
+  * @class Game
+  */
   export class Game {
     private _bigGridsToDisplay: number;
     private _maxPlayerNb: number;
@@ -26,7 +48,17 @@ import p5 from 'p5';
     private _tetriminoQueue: TetriminoQueue;
     private _eventBus: EventBus;
     private _p5: p5;
-  
+    
+    /**
+     * Creates an instance of Game.
+     * A game is et of players sharing a tetrimino queue and an event handler. 
+     * Game holds; settings, statistics, active players and display layout for players
+     * @date 7/31/2023 - 4:58:49 PM
+     * @constructor
+     * @param {number} pMaxPlayerNb         Maximum number of players in the game
+     * @param {number} pBigGridsToDisplay   #of local players with full display (big-grids, statistics, bonus queues...)
+     * @param {p5} pP5Handler               handler of the P5.js instance used for rendering
+     */
     constructor(pMaxPlayerNb: number, pBigGridsToDisplay: number, pP5Handler:p5) {
       /// Control parameters 
       this._bigGridsToDisplay = pBigGridsToDisplay;  // Number of main players screens to display (1 or 2)
@@ -66,12 +98,20 @@ import p5 from 'p5';
   public set playerContexts(playerContexts) { this._playerContexts = playerContexts; }
      
   // ////////////////////////////////////////////////////////////////////////////////////////////
-  // Event management functions
-  // > eventSwapGrid(pTargetPlayerID, pEmittingPLayerID) 
+  // EVENTS MANAGEMENT
+  // > private eventSwapGrid(pTargetPlayerID: number, pEmittingPlayerID: number): void
+  // > private eventSendPlusTetrimino(pTargetPlayerID: number, pEmittingPlayerID: number):void 
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
-  /// Swap Emitting & Target player grids
-  // Those events are registered only once per game so no need to check for playersID
+  /**
+  * Event handler executed after an "eventSwapGrid" is raised 
+  * Swap the grid between the emitting and target player
+  * This event need to be manage at game level to access both players context
+  * @private
+  * @param {number} pTargetPlayerID     Target playerID 
+  * @param {number} pEmittingPlayerID   Source playerID
+  * @memberof Game
+  */
   private eventSwapGrid(pTargetPlayerID: number, pEmittingPlayerID: number): void {
     // Find each player's context
     const targetPlayer = this._playerContexts.find((player) => player.playerID === pTargetPlayerID);
@@ -89,7 +129,15 @@ import p5 from 'p5';
     }
   }
 
-  /// Send + tetrimino in the hold queue
+  /**
+   * Event handler executed after an "eventSendPlusTetrimino" is raised 
+   * Replace the content of the "hold" space with the "+" tetrimino that has a doubled thickness
+   * This event need to be manage at game level to access both players context
+   * @private
+   * @param {number} pTargetPlayerID     Target playerID 
+   * @param {number} pEmittingPlayerID   Source playerID
+   * @memberof Game
+   */
   private eventSendPlusTetrimino(pTargetPlayerID: number, pEmittingPlayerID: number): void {
     // Find each player's context
     const targetPlayer = this._playerContexts.find((player) => player.playerID === pTargetPlayerID);
@@ -111,16 +159,25 @@ import p5 from 'p5';
   }
 
   // ////////////////////////////////////////////////////////////////////////////////////////////
-  // Players management 
-  // > addPlayer(pPlayerID, pPlayerType, pStartLevel, pCellSize, pInputSettings)
-  // > removePlayer(pPlayerID)
-  // > orderPlayersByScore()
-  // > getNextPlayerIDByScore(pActivePlayerID)
-  // > getPreviousPlayerIDByScore(pActivePlayerID)
-  // > getPlayerIDByScoreGivenAGap(pActivePlayerID,pGap)
+  // PLAYERS MANAGEMENT 
+  // > public  addPlayer(pPlayerID: number, pPlayerType: string, pStartLevel: number, pCellSize: number, pInputSettings: constants.InputSettings, pP5Handler: p5): void {
+  // > public  removePlayer(pPlayerID: number): void 
+  // > private orderPlayersByScore(): void {
+  // > public  getNextPlayerIDByScore(pActivePlayerID: number): number 
+  // > public  getPreviousPlayerIDByScore(pActivePlayerID: number): number
+  // > private getPlayerIDByScoreGivenAGap(pActivePlayerID: number, pGap: number): number
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
-  /// Add a player
+  /**
+   * Add a player into the game  
+   * @param {number} pPlayerID                        ID of the player to be added
+   * @param {string} pPlayerType                      Type of player [cLocalPlayer, cLocalBotPlayer, cBotPlayer, cNetworkPlayer]
+   * @param {number} pStartLevel                      Start level from [1-12]
+   * @param {number} pCellSize                        Size of a cell for rendering in pixels [1-n]
+   * @param {constants.InputSettings} pInputSettings  Control keys defined for the player
+   * @param {p5} pP5Handler                           Handler for the P5 instance 
+   * @memberof Game
+   */
   public addPlayer(pPlayerID: number, pPlayerType: string, pStartLevel: number, pCellSize: number, pInputSettings: constants.InputSettings, pP5Handler: p5): void {
     const playerContext = new Player(
       pPlayerID,
@@ -136,7 +193,11 @@ import p5 from 'p5';
     this._activeNbOfPlayers++;
   }
 
-  /// Remove a player
+  /**
+   * Remove a player from the game
+   * @param {number} pPlayerID                        ID of the player to be removed
+   * @memberof Game
+   */
   public removePlayer(pPlayerID: number): void {
     // Find the index of the player with the specified ID
     const playerIndex = this._playerContexts.findIndex((player) => player.playerID === pPlayerID);
@@ -148,25 +209,54 @@ import p5 from 'p5';
     }
   }
 
-  // Sort Players in playerContexts[] from highest to lowest score
-  // This enables identifying players before and after the active player for sending attacks
+  /**
+   * Sort Players in playerContexts[] from highest to lowest score
+   * This enables identifying players before and after the active player for sending attacks
+   * @private
+   * @memberof Game
+   */
   private orderPlayersByScore(): void {
     this._playerContexts.sort((playerA, playerB) => {
       return playerB.playerScore - playerA.playerScore;
     });
   }
 
-  // Send the playerID of the player just before in terms of scoring
-  // The number of positions before or after (gap) is given as a parameter
-  // return -1 if no active player is found
+  /**
+   * Send the playerID of the player just before in terms of scoring
+   * If active player is the last one, its next player is the first one or itself if alone 
+   * return -1 if no active player is found
+   * @param {number} pActivePlayerID      ID of the active player
+   * @return {*}  {number}                ID of the previous player or -1 if no player founded
+   * @memberof Game     
+   */
   public getNextPlayerIDByScore(pActivePlayerID: number): number {
     return this.getPlayerIDByScoreGivenAGap(pActivePlayerID, 1.0);
   }
 
+  /**
+   * Send the playerID of the player just after in terms of scoring
+   * If active player is the first one, its previous player is the last one or itself if alone 
+   * return -1 if no active player is found
+   * @param {number} pActivePlayerID      ID of the active player
+   * @return {*}  {number}                ID of the previous player or -1 if no player founded
+   * @memberof Game
+   */
   public getPreviousPlayerIDByScore(pActivePlayerID: number): number {
     return this.getPlayerIDByScoreGivenAGap(pActivePlayerID, -1.0);
   }
 
+  /**
+   * Send the playerID of the player at <gap> position before or after in terms of scoring
+   * The number of positions before or after (gap) is given as a negative or positive parameter
+   * The queue is managed as circular. The next position after the last one is the first one 
+   * and the previous position to the first one is the last one
+   * return the ID of the player at <gap> position or -1 if no active player is found  
+   * @private
+   * @param {number} pActivePlayerID      ID of the active player
+   * @param {number} pGap                 +/- number of position before/after active player 
+   * @return {*}  {number}                ID of the player at <gap> position or -1 if no active player is found 
+   * @memberof Game
+   */
   private getPlayerIDByScoreGivenAGap(pActivePlayerID: number, pGap: number): number {
     const playerIDs = this._playerContexts.map((player) => player.playerID); // Extract ordered list of IDs
     const activePlayerIndex = playerIDs.indexOf(pActivePlayerID); // Find position of current player
@@ -185,10 +275,15 @@ import p5 from 'p5';
   }
 
   // ////////////////////////////////////////////////////////////////////////////////////////////
-  // Drawing management 
-  // >  drawGameFrame() 
+  // DRAWING MANAGEMENT 
+  // > public drawGameFrame(): void {
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
+  /**
+   * Manage game logic & screen rendering for each frame and for each active players
+   * Compute new position, process attack queue, remove completed lines, handle input, refresh each-player screens,
+   * @memberof Game
+   */
   public drawGameFrame(): void {
     // Refresh the screen
     this._p5.background(220);
@@ -280,11 +375,17 @@ import p5 from 'p5';
 
 
   // ////////////////////////////////////////////////////////////////////////////////////////////
-  // Input management
-  // >  handleInput(pPlayerContext) 
+  // INPUT MANAGEMENT 
+  // > public handleInput(pPlayerContext:Player): void
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
-  //pP5.keyIsDown() checks if a specific key down and support continuous input when moving Tetrimino left, right, or down.
+  /**
+   * Handle keyIsDown() p5.js events supportting autorepeat/continuous input when moving Tetrimino left, right, or down
+   * KeyIsDown is called each frame. To limit auto-repeat speedthe fonction can only be activated every constants.cKeyRepeatThreshold frames
+   * !!! There are side effects when keys continue to repeat more than expected before of buffer problem 
+   * @param {Player} pPlayerContext    Active "player" instance
+   * @memberof Game
+   */
   public handleInput(pPlayerContext:Player): void {
     // Increment the move delay counters
     pPlayerContext.keyMoveDelay++;
