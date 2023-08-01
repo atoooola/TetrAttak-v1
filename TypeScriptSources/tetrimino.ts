@@ -10,11 +10,10 @@ import { Grid } from './grid.js';
 import p5 from 'p5';
 //import p5 from 'p5';
 
-/// Define a type for tetriminoShape
-type TetriminoShape = number[][];
-//interface TetriminoShapeType {
+export type TetriminoShape = number[][];                                /// Define a type for tetriminoShape
+export type TetriminoShapeID = "I" | "O" | "T" | "S" | "Z" | "J" | "L" | "P" | "-";
 export type TetriminoShapeType = {
-  shapeID: string;
+  shapeID: TetriminoShapeID;
   shape: TetriminoShape;
   color: number[];
   weight: number;
@@ -23,6 +22,7 @@ export type TetriminoShapeType = {
 
 export class Tetrimino {
   // Define shapes characteristics at Class level
+  // The key cannot be of type TetriminoShapeID so a conversion will be needed when using a shapeID to access a specific object
   public static readonly shapesTypes: { [key: string]: TetriminoShapeType } = {
       I: {
         shapeID: "I",
@@ -91,8 +91,8 @@ export class Tetrimino {
         weight: 1,
         probability: 1,
       },
-      'P': {
-        shapeID: "+",
+      P: {
+        shapeID: "P",
         shape: [
           [0, 1, 0],
           [1, 1, 1],
@@ -107,7 +107,7 @@ export class Tetrimino {
     private _tetriminoQueue: TetriminoQueue;              // Shared pool of tetriminos to play
     private _eventBus: EventBus;                          // shared Event queue between players
     private _playerID: number;                            // Player ID between 0 & 99
-    private _shapeID: string;                             // Tetrimino Shaped ID
+    private _shapeID: TetriminoShapeID;                   // Tetrimino Shaped ID
     private _speed: number;                               // Current game speed of Tetrimino
     private _position: p5.Vector;                         // current Tetrimino position  
     private _sprawnPosition: p5.Vector;                   // position where the tetrimino should sprawn
@@ -122,9 +122,9 @@ export class Tetrimino {
       pTetriminoQueue: TetriminoQueue,                    // Shared tetrimino queue handler
       pEventBus: EventBus,                                // Shared bus event handler
       pPlayerID: number,                                  // ID of the player
-      pShapeID: string,                                   // ID of the shape
+      pShapeID: TetriminoShapeID,                         // ID of the shape
       pPlayerLevel: number,                               // Current player level
-      pColor: number[],                         // tetrimino color
+      pColor: number[],                                   // tetrimino color
       pPosition: p5.Vector,                               // Position of the new tetrimino
       pP5Handler: p5,                                     // this._p5.js handler
       pSimulationMode = false                             // Optional simulation mode for Not desabling events
@@ -178,7 +178,7 @@ export class Tetrimino {
     // Add the Tetrimino with ID provided as parameter
     // sets the initial position at the top center of the grid,
     // and initializes the speed and elapsedTime properties.
-    public spawnNewTetrimino(pShapeID:string):TetriminoShapeType {
+    public spawnNewTetrimino(pShapeID:TetriminoShapeID):TetriminoShapeType {
       this._shapeID = pShapeID;
       this._shapeObject = this._shapesTypes[pShapeID];
       //this._position = createVector(floor(pGrid.columnsNb / 2) - 1, 0);

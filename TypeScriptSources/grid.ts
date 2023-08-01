@@ -1,13 +1,54 @@
+/** GRID class //////////////////////////////////////////////////////////////////////////////////
+ * A grid is a two dimentional matrix containing the tetrimino pieces
+ * A grid provides all the method de move, store, detect events and display its contents
+ * A simulation mode is available to desactivate events generations when simulating moves for bot players
+ */
+  /// TEST GRID STATES  /////////////////////////////////////////////////////////////////////
+  //  >> public isCellEmpty(pRow: number, pCol: number):boolean
+  //  > private isLineEmpty(pRow: number):Boolean
+  //  > private isLineComplete(pRow: number):boolean
+  //  >> public isValidPosition(pTetriminoShape: TetriminoShapeType, pNewPosition: p5.Vector):boolean
+  //  > private firstNonEmptyRow():number
+  //  >> public getHighestOccupiedRowInColumn(pCol: number):number
+  /// ACTIONS ON GRID  /////////////////////////////////////////////////////////////////////
+  //  > private setupStandardCell(pRow: number, pCol: number, pValue: string, pWeight:number = constants.cDefaultCellWeight):Cell
+  //  >> public clone():Grid
+  /// //////////////////////////////////////////////////////////////////////////////////////
+  /// ACTIONS ON GRID  /////////////////////////////////////////////////////////////////////
+  //  >> public removeLine(pRow: number):Boolean
+  //  >> public removeAllLine():void
+  //  >> public clearBonuses():void
+  //  > private highlightLine(pRow: number):void
+  //  >> public addTetriminoToGrid(pTetrimino: Tetrimino):void
+  //  >> public addBonusInActivePlayerGrid(pNbBonus: number): void
+  //  >> public raiseGrid(pNbLinesToAdd: number): Boolean
+  //  >> public removeCompletedLines(): number
+  //  >> public addTetriminoToGrid(pTetrimino: Tetrimino):void
+  //  > private getBonusIntoLine(row: number): string[]
+  //  >> public async removeCompletedLinesAndDisplayBlink(pDisplay:boolean = true): Promise<number>
+  //  > private async delay(pDelayMs: number): Promise<void>
+  /// ////////////////////////////////////////////////////////////////////////////////////
+  // PLAYER GRID DISPLAY  
+  // >> public  displayGrid(pxOffset: number, pyOffset: number, pCellsize: number): void
+  // >> public  dumpGrid(): void
+  // ////////////////////////////////////////////////////////////////////////////////////////////
 
+// Import dependencies
 import * as constants from './constants.js';
-//import p5 from 'p5';
 import { EventBus } from './eventBus.js';
 import { BonusHandler } from './bonusHandler.js';
 import * as p5 from 'p5';
 import { Tetrimino } from './tetrimino.js';
 import { TetriminoShapeType } from './tetrimino.js';
 
-// Define the format for a grid Cell
+/**
+ * a CELL represents a grid elements with four properties.
+ * @typedef {Object} Cell
+ * @property {number} weight - The weight of the cell [1-5] Doing a line only remove 1 weight unit. Weigt also impact the tone.
+ * @property {string} content - The content or value within the cell.
+ * @property {string} effect - The effect associated with the cell.
+ * @property {number} timeToLive - The duration or lifespan of the cell before it expires or is removed.
+ */
 type Cell = {
   weight: number;
   content: string;
@@ -15,11 +56,14 @@ type Cell = {
   timeToLive: number;
 };
 
+/**
+ * GRID class. A grid is a two dimentional matrix containing the tetrimino pieces
+ * A grid provides all the method de move, store, detect events and display its contents
+ * A simulation mode is available to desactivate events generations when simulating moves for bot players
+ * @export
+ * @class Grid
+ */
 export class Grid {
-  // Manage grid of pNbRows and pNbColumns with each cell of pCellSize pixels
-  // Start level is setup at the beginning
-  // Level will impact tetrimino speed
-
   // Grid definition
   public _rowsNb: number;
   public _columnsNb: number;
@@ -75,7 +119,7 @@ export class Grid {
   }
 
   // ////////////////////////////////////////////////////////////////////////////////////////////
-  // Getter & Setter for public parameters
+  // GETTER & SETTER FOR PUBLIC ATTRIBUTES
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
   public get rowsNb() { return this._rowsNb; }
@@ -93,12 +137,13 @@ export class Grid {
   public set bonusHandler(bonusHandler) { this._bonusHandler = bonusHandler; }
 
   /// TEST GRID STATES  /////////////////////////////////////////////////////////////////////
-  // isCellEmpty(pRow, pCol)
-  // isLineEmpty(row)
-  // isLineComplete(pRow)
-  // isValidPosition(pTetrimino, pNewPosition)
-  // firstNonEmptyRow()
-  // getHighestOccupiedRowInColumn(pCol)
+  //  >> public isCellEmpty(pRow: number, pCol: number):boolean
+  //  > private isLineEmpty(pRow: number):Boolean
+  //  > private isLineComplete(pRow: number):boolean
+  //  >> public isValidPosition(pTetriminoShape: TetriminoShapeType, pNewPosition: p5.Vector):boolean
+  //  > private firstNonEmptyRow():number
+  //  >>public  getHighestOccupiedRowInColumn(pCol: number):number
+  /// ///////////////////////////////////////////////////////////////////////////////////////
 
   /**
    * return "true" if the cell in the grid is equal is empty (==constants.cEmptyPos)
@@ -111,9 +156,8 @@ export class Grid {
     return this._cells[pRow][pCol].content === constants.cEmptyPos;
   }
 
-  // 
   /**
-   * return "true" If all cells in the row  are empty  (iequal to constants.cEmptyPos),
+   * return "true" If all cells in the row are empty  (iequal to constants.cEmptyPos),
    * @private
    * @param {number} pRow row#
    * @return {*}  {Boolean} 
@@ -124,18 +168,32 @@ export class Grid {
     return this._cells[pRow].every((cell: Cell) => cell.content === constants.cEmptyPos);
   }
 
-  // Check if a row is complete (at least one constants.cEmptyPos position)
+  /** Check if a row is completly filled (and so, can be cleared)
+   * return "true" If all cells in the row are filled (not equal to constants.cEmptyPos),
+   * @private
+   * @param {number} pRow row#
+   * @return {*}  {Boolean} 
+   * @memberof Grid
+   */
   private isLineComplete(pRow: number):boolean {
     for (let col = 0; col < this._columnsNb; col++) {
-      if (this._cells[pRow][col].content === constants.cEmptyPos) {
+      if (this._cells[pRow][col].content === constants.cEmptyPos) { 
+        // at least one cell is empty
         return false;
       }
     }
     return true;
   }
 
-  // Check if the tetrimino can move to the given position
-  public isValidPosition(pTetriminoShape: TetriminoShapeType, pNewPosition: p5.Vector) {
+  /**
+   * Check if the tetrimino which shape is given as paramer can move to the given position
+   * return true is the target position is valid (empty or not out of grid boundaries)
+   * @param {TetriminoShapeType} pTetriminoShape
+   * @param {p5.Vector} pNewPosition
+   * @return {*}  {boolean}
+   * @memberof Grid
+   */
+  public isValidPosition(pTetriminoShape: TetriminoShapeType, pNewPosition: p5.Vector):boolean {
     for (let row = 0; row < pTetriminoShape.shape.length; row++) {
       for (let col = 0; col < pTetriminoShape.shape[row].length; col++) {
         if (pTetriminoShape.shape[row][col] !== 0) {
@@ -159,9 +217,14 @@ export class Grid {
     return true;
   }
 
-  // return the row# of the first row in order containing a filled cell
-  // return -1 if the grid is empty
-  private firstNonEmptyRow() {
+  /**
+   * Return the first non empty row# starting from the top
+   * This can be used to accelerate grid simulation & scoring calculation
+   * @private
+   * @return {*}  {number}  row# between 0 & cNbRows
+   * @memberof Grid
+   */
+  private firstNonEmptyRow():number {
     for (let row = 0; row < this._rowsNb; row++) {
       for (let col = 0; col < this._columnsNb; col++) {
         if (this._cells[row][col].content == constants.cStandardFilledCell) {
@@ -172,9 +235,14 @@ export class Grid {
     return -1; // Return -1 if no non-empty row is found
   }
 
-  // Return the index of the highest occupied row/line the column of the grid passed as parameter
-  // Return rowsNb + 1 if the row is empty
-  public getHighestOccupiedRowInColumn(pCol: number) {
+  /**
+   * for the column provided as a parameter, return the first non empty row# starting from top
+   * This information can be used in simulation & scoring calculation
+   * @param {number} pCol col# between 0 and cNbColumns
+   * @return {*}  {number}   highest occupied row [0-cNbRows] 
+   * @memberof Grid
+   */
+  public getHighestOccupiedRowInColumn(pCol: number):number {
     // Iterate from top (0 index) to bottom for the specified column
     for (let row = 0; row < this._rowsNb; row++) {
       // Check if the cell is occupied
@@ -188,14 +256,23 @@ export class Grid {
   }
 
   /// ACTIONS ON GRID  /////////////////////////////////////////////////////////////////////
-  // setupStandardCell(pRow, pCol, pValue )
-  // clone()
+  //  > private setupStandardCell(pRow: number, pCol: number, pValue: string, pWeight:number = constants.cDefaultCellWeight):Cell
+  //  >> public clone():Grid
+  /// //////////////////////////////////////////////////////////////////////////////////////
 
-  // setup a cell at pRowand pCol position to pValue
-  // weight will be cDefaultCellWeight if not set
-  // with all other attributes effect and timeToLive to standard values
-  private setupStandardCell(pRow: number, pCol: number, pValue: string, pWeight = constants.cDefaultCellWeight) {
-    this._cells[pRow][pCol] = {
+  /**
+   * Create & setup a cell at pRowand pCol position to pValue
+   * weight will be cDefaultCellWeight if not set and other attributes effect and timeToLive to standard values
+   * @private
+   * @param {number} pRow
+   * @param {number} pCol
+   * @param {string} pValue
+   * @param {number} [pWeight=constants.cDefaultCellWeight]
+   * @return {*}  {Cell}
+   * @memberof Grid
+   */
+  private setupStandardCell(pRow: number, pCol: number, pValue: string, pWeight:number = constants.cDefaultCellWeight):Cell {
+    return this._cells[pRow][pCol] = {
       weight: pWeight,
       content: pValue,
       effect: constants.cDefaultCellEffect,
@@ -203,9 +280,12 @@ export class Grid {
     };
   }
 
-  // creates a new instance of the Grid class with the same properties as the original grid
-  // useful for the PlayerBot that needs a copy of the grid to simulate moves
-  public clone() {
+  /** creates a new instance of the active Grid with the same properties as the original grid AND a DEEP COPY of the cells
+   *  This is used by the BotPlayer to simulate and evaluate moves
+   *  @return {*}  {Grid}
+   *  @memberof Grid
+   */
+  public clone():Grid {
     const clonedGrid = new Grid(
       this._rowsNb,
       this._columnsNb,
@@ -218,16 +298,8 @@ export class Grid {
 
     // Create a deep copy using JSON.parse() and JSON.stringify()
     // This is working since there is no ethod() or prototypes definition to copy
-    //const clonedGridCells = JSON.parse(JSON.stringify(this._cells));
-
     // Copy the _cells data to the clonedGrid
     clonedGrid._cells = JSON.parse(JSON.stringify(this._cells));
-
-    // for (let row = 0; row < this._rowsNb; row++) {
-    //   // copies values of the cells array using the slice() method to creates a shallow copy of the array,.
-    //   // This ensures that the clonedGrid has a separate copy of the cells array.
-    //   clonedGrid.cells[row] = this._cells[row].slice();
-    // }
 
     // // Make a deep copy of the grid
     // for (let row = 0; row < this._rowsNb; row++) {
@@ -248,24 +320,34 @@ export class Grid {
   }
 
   /// ACTIONS ON GRID  /////////////////////////////////////////////////////////////////////
-  // removeCompletedLines()
-  // removeLine(pRow)
-  // removeAllLine()
-  // clearBonuses()
-  // highlightLine(pRow)
-  // addTetriminoToGrid(pTetrimino)
-  // addBonus(pNbBonus)
-  // raiseGrid(pNbLinesCleared)
-  // removeCompletedLines()
-  // getLineBonuses(row)
-  // async removeCompletedLinesAndDisplayBlink(pDisplay = true)
-
-  // Remove a line by setting all its values to constants.cEmptyPos
-  // Then shift down all lines above
-  public  removeLine(pRow: number) {
+  //  >> public removeLine(pRow: number):Boolean
+  //  >> public removeAllLine():void
+  //  >> public clearBonuses():void
+  //  > private highlightLine(pRow: number):void
+  //  >> public addTetriminoToGrid(pTetrimino: Tetrimino):void
+  //  >> public addBonusInActivePlayerGrid(pNbBonus: number): void
+  //  >> public raiseGrid(pNbLinesToAdd: number): Boolean
+  //  >> public removeCompletedLines(): number
+  //  >> public addTetriminoToGrid(pTetrimino: Tetrimino):void
+  //  > private getBonusIntoLine(row: number): string[]
+  //  >> public async removeCompletedLinesAndDisplayBlink(pDisplay:boolean = true): Promise<number>
+  //  > private async delay(pDelayMs: number): Promise<void>
+  /// ////////////////////////////////////////////////////////////////////////////////////
+  
+  /**
+   * Remove a weight of 1 on each cells of the line provided as pRow parameter   
+   * When the weight of a cell reach 0, the cell is cleared and all the cells above fall down by 1 unit and an empty cell
+   * is added at the top  
+   * return true if the line have been completly cleared (all cells removed) or false instead
+   * @param {number} pRow row# where a line need to be cleared by removing 1 unit to each cell weigth
+   * @return {*}  {Boolean}   true if the line have been completly cleared
+   * @memberof Grid
+   */
+  public  removeLine(pRow: number):Boolean {
     //if (constants.cDebugGridClass == true) {
     //  this.dumpGrid();
     //}
+    let lineCompletlyCleared = true;
 
     for (let row = pRow; row > 0; row--) {
       if (row == pRow) {
@@ -291,6 +373,9 @@ export class Grid {
             effect: constants.cDefaultCellEffect,
             timeToLive: constants.cInfiniteTTL,
           };
+        } else if ( row == pRow) {
+          // if at least one cell cannot be removed on the lien to clear do not count the line as completed
+          lineCompletlyCleared = false   
         }
       }
     }
@@ -299,27 +384,33 @@ export class Grid {
       console.log('removeline('+pRow+')');
       this.dumpGrid();
     }
+
+    return lineCompletlyCleared;
   }
 
-  // Remove a line & reset all cells attributes
-  // Then shift down all lines above
-  public removeAllLine() {
+  /**
+   * Remove all grid lines & cells initializing removed cells with new cells with properties to default values  
+   * @memberof Grid
+   */
+  public removeAllLine():void {
     // Shift all lines above the given row down by one
     for (let row = 0; row < this._rowsNb; row++) {
       for (let col = 0; col < this._columnsNb; col++) {
-        // uses ... spread syntax to create a shallow copy of the cell object into a new object.
-        this._cells[row][col] = {
-          weight: constants.cDefaultCellWeight,
-          content: constants.cEmptyPos,
-          effect: constants.cDefaultCellEffect,
-          timeToLive: constants.cInfiniteTTL,
-        };
+        this.setupStandardCell(row, col, constants.cEmptyPos, constants.cDefaultCellWeight);
+        //this._cells[row][col] = {
+        //  weight: constants.cDefaultCellWeight,
+        //  content: constants.cEmptyPos,
+        //  effect: constants.cDefaultCellEffect,
+        //  timeToLive: constants.cInfiniteTTL,
       }
     }
   }
 
-  // Clear all the bonuses in the grid by setting their content to constants.cEmptyPos
-  public clearBonuses() {
+  /**
+   * Clear all the bonuses in the active grid by setting their cell content to constants.cEmptyPos
+   * @memberof Grid
+   */
+  public clearBonuses():void {
     for (let row = 0; row < this._rowsNb; row++) {
       for (let col = 0; col < this._columnsNb; col++) {
         if (this._cells[row][col].content in this._bonusHandler.bonusTypes) {
@@ -329,28 +420,49 @@ export class Grid {
     }
   }
 
-  private highlightLine(pRow: number) {
+  /**
+   * Change the state/content of the cells before removing them so they can are rendered as "highlighted"
+   * before disappearing 
+   * All the cells of the line where one unit of weight will be removed are highlighted, including the cell that will remain
+   * because of weight greater than 0
+   * @private
+   * @param {number} pRow
+   * @memberof Grid
+   */
+  private highlightLine(pRow: number):void {
     for (let col = 0; col < this._columnsNb; col++) {
       this._cells[pRow][col].content = constants.cHighLightedCell; // Assign cHighLightedCell to indicate a highlighted cell
     }
   }
 
-  // Add a tetrimino to the grid when it reach bottom or blocked (isValidPosition == false)
+  /**
+   * Add a tetrimino to the grid when it reach the bottom or is blocked by a cell already filled 
+   * weight depending on tetrimino shapes, it is transfered to each grid cells
+   * @param {Tetrimino} pTetrimino
+   * @memberof Grid
+   */
   public addTetriminoToGrid(pTetrimino: Tetrimino):void {
     // Transfer the color of each unit of the tetrimino to the grid cells array
     for (let row = 0; row < pTetrimino.shapeObject.shape.length; row++) {
       for (let col = 0; col < pTetrimino.shapeObject.shape[row].length; col++) {
         if (pTetrimino.shapeObject.shape[row][col] !== 0) {
+          // for each active cell of the active tetrimino calculate the absolute position  
           const newRow = row + pTetrimino.position.y;
           const newCol = col + pTetrimino.position.x;
+          // and setup a cell with default value and tetrimo weight (can varies depending on tetrimino shape)
           this.setupStandardCell(newRow, newCol, constants.cStandardFilledCell, pTetrimino.shapeObject.weight);
         }
       }
     }
   }
 
-  // Add random bonus in one of the filled cell of the grid
-  // taking into account the various probabilities of each bonus
+  /**
+   * Add the number of bonuses provided as parameter in one of the filled cell of the grid
+   * Bonus is randomly selected taking into account the probabilities of each bonus
+   * If not enough fileld cells are available, bonuses are added on the bottom row 
+   * @param {number} pNbBonus bonus# to be added
+   * @memberof Grid
+   */
   public addBonusInActivePlayerGrid(pNbBonus: number): void {
     let firstNonEmptyRow = this.firstNonEmptyRow(); // limit bad allocation by limiting search to nonEmpty rows
 
@@ -403,16 +515,24 @@ export class Grid {
     }
   }
 
-  // raise grid by several lines following another player attack
-  public raiseGrid(pNbLinesCleared: number): void {
-    if (pNbLinesCleared == 0) {
-      return;
+  // 
+  /**
+   * Raise/Shift player grid by the number of lines provided as input parameter
+   * each line added will have two empty cells
+   * if the top non non empty rows goes above grid limit an cEventGameOver event is raised
+   * @param {number} pNbLinesToAdd #lines to be added
+   * @return {*}  {Boolean}  "true" if end of game position, false otherwise
+   * @memberof Grid
+   */
+  public raiseGrid(pNbLinesToAdd: number): Boolean {
+    if (pNbLinesToAdd == 0) {
+      return false; // no lines to be added
     } else {
       // If top lines going up are not empty, the game is over
-      for (let row = 0; row < pNbLinesCleared; row++) {
+      for (let row = 0; row < pNbLinesToAdd; row++) {
         if (!this.isLineEmpty(row)) {
           this._eventBus.emit(constants.cEventGameOver, this._playerID);
-          return;
+          return true;  // game over event
         }
       }
 
@@ -420,24 +540,25 @@ export class Grid {
       // and reuse the ones moving out of the grid to the top
 
       // Step 1: Save the first pNbLinesCleared rows in a new array
-      const savedRows = this._cells.slice(0, pNbLinesCleared);
+      const savedRows = this._cells.slice(0, pNbLinesToAdd);
       // Step 2: Shift up the remaining rows in the this._cells array
-      for (let row = 0; row < this._rowsNb - pNbLinesCleared; row++) {
-        this._cells[row] = this._cells[row + pNbLinesCleared];
+      for (let row = 0; row < this._rowsNb - pNbLinesToAdd; row++) {
+        this._cells[row] = this._cells[row + pNbLinesToAdd];
       }
       // Step 3: Append the saved pNbLinesCleared rows to the bottom of the this._cells array
-      for (let row = this._rowsNb - pNbLinesCleared, savedRowIndex = 0; row < this._cells.length; row++, savedRowIndex++) {
+      for (let row = this._rowsNb - pNbLinesToAdd, savedRowIndex = 0; row < this._cells.length; row++, savedRowIndex++) {
         this._cells[row] = savedRows[savedRowIndex];
       }
 
-      // Add new rows at the bottom with a random missing cell
+      // Add new rows at the bottom with two random missing cells
       // remove +1 since tab rows start at 0
-      for (let row = this._cells.length - pNbLinesCleared; row < this._cells.length; row++) {
+      for (let row = this._cells.length - pNbLinesToAdd; row < this._cells.length; row++) {
         // select randomly empty cell position
-        const randomMissingCell = Math.floor(Math.random() * this._columnsNb);
+        const randomMissingCell1 = Math.floor(Math.random() * this._columnsNb);
+        const randomMissingCell2 = Math.floor(Math.random() * this._columnsNb);
 
         for (let column = 0; column < this._cells[row].length; column++) {
-          if (column === randomMissingCell) {
+          if (column === randomMissingCell1 || column === randomMissingCell2) {
             this._cells[row][column] = { weight: 1, content: constants.cEmptyPos, effect: constants.cDefaultCellEffect, timeToLive: constants.cInfiniteTTL };
           } else {
             this._cells[row][column] = { weight: 1, content: constants.cStandardFilledCell, effect: constants.cDefaultCellEffect, timeToLive: constants.cInfiniteTTL };
@@ -445,46 +566,66 @@ export class Grid {
         }
       }
     }
+    return false;
   }
 
-  // Check for completed lines, remove them and shift the remaining lines down
-  // return the number of lines deleted between 0 and 4
+  /**
+   * Check for completed lines in the grid and remove all of them
+   * Line removal logic is based on each cell weighting
+   * When a line is completed, one unit of weigth is removed for each cell of the line
+   * and the cells above shift down for each cell cleared (weight of 0)
+   * @return {*}  {number}  #of line(s) cleared [0-4]
+   * @memberof Grid
+   */
   public removeCompletedLines(): number {
-    let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
+    let linesCleared = 0; // compute the number of lines cleared for bonus score calculation
 
     for (let row = this._rowsNb - 1; row >= 0;) {
       if (this.isLineComplete(row)) {
         // remove the line in the grid & increase removedline
-        this.removeLine(row);
-        linesToBeCleared++;
+        if (this.removeLine(row) == true) { linesCleared++; };  // Only if the line have been completly cleared
       } else {
         row--;
       }
     }
 
-    return linesToBeCleared;
+    return linesCleared;
   }
 
-  // Return an array with the list of bonusID in the specified row# of the grid
+  /**
+   * Return an array with the list of bonusID in the specified row# of the grid
+   * This is used when a line is cleared to collect the bonuses
+   * @private
+   * @param {number} row
+   * @return {*}  {string[]}   array of bonusID
+   * @memberof Grid
+   */
   private getBonusIntoLine(row: number): string[] {
     const bonuses: string[] = [];
     for (let col = 0; col < this._columnsNb; col++) {
       // Create a copy of the cell object
       const cell = { ...this._cells[row][col] };
       if (cell.content in this._bonusHandler.bonusTypes) {
+        // if the cell content a bonus, add its BonusID to the bonus lists
         bonuses.push(cell.content);
       }
     }
     return bonuses;
   }
 
-  // Check for completed lines, remove them and shift the remaining lines down
-  // Set completed line to dark gray in the grid for brief display before removal
-  // if at least two lines are cleared, generate bonus in the player grid
-  // Emit "constants.cEventLinesCleared" event with the number of lines cleared
-  // If not in simulation mode, Emit "constants.cEventBonusesWon" event with the Bonus that were present in the lines cleared
-  // return the number of lines deleted between 0 and 4
-  public async removeCompletedLinesAndDisplayBlink(pDisplay = true): Promise<number> {
+
+  /**
+   * Check for completed lines, remove them and shift the remaining lines down
+   * Set completed line to dark gray in the grid for brief display before removal
+   * if at least two lines are cleared, generate bonus in the player grid
+   * Emit "constants.cEventLinesCleared" event with the number of lines cleared
+   * If not in simulation mode, Emit "constants.cEventBonusesWon" event with the Bonus that were present in the lines cleared
+   * return through the promise the number of lines deleted between 0 and 4
+   * @param {boolean} [pDisplay=true]  flag to desactive the highlighting display of completed lines (for bot simulation)
+   * @return {*}  {Promise<number>}    async function promise
+   * @memberof Grid
+   */
+  public async removeCompletedLinesAndDisplayBlink(pDisplay:boolean = true): Promise<number> {
     let linesToBeCleared = 0; // compute the number of lines cleared for bonus score calculation
     const bonusesWon: string[] = []; // array to store the bonuses won in the completed lines
 
@@ -535,6 +676,15 @@ export class Grid {
     return linesToBeCleared;
   }
 
+  /**
+   * creates a "Promise" object to handle asynchronous operations 
+   * A Promise is an object that represents the eventual completion (or failure) of an asynchronous operation and its resulting value.
+   * resolve function should be called with the resulting value when the asynchronous operation is successful.
+   * @private
+   * @param {number} pDelayMs     Duration in ms before the promise resolution
+   * @return {*}  {Promise<void>}
+   * @memberof Grid
+   */
   private async delay(pDelayMs: number): Promise<void> {
     // creates a "Promise" object to handle asynchronous operations 
     // A Promise is an object that represents the eventual completion (or failure) of an asynchronous operation and its resulting value.
@@ -542,7 +692,19 @@ export class Grid {
     return new Promise<void>((resolve) => setTimeout(resolve, pDelayMs));
   }
 
-  // Display the grid on the canvas
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  // PLAYER GRID DISPLAY  
+  // > public displayGrid(pxOffset: number, pyOffset: number, pCellsize: number): void
+  // > public dumpGrid(): void
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+
+  /**
+   * Display the grid and its content on the active P5.js instance canvas considering the X/Y offset provided as input
+   * @param {number} pxOffset
+   * @param {number} pyOffset
+   * @param {number} pCellsize
+   * @memberof Grid
+   */
   public displayGrid(pxOffset: number, pyOffset: number, pCellsize: number): void {
     // Draw a grey background for the grid
     this._p5.fill(constants.cColorDarkGrey);
@@ -597,6 +759,10 @@ export class Grid {
     }
   }
 
+  /**
+   * Dump grid content in the console displaying in text mode the .content and .weight attributes 
+   * @memberof Grid
+   */
   public dumpGrid(): void {
     this._cells.forEach((rowCells, rowIndex) => {
       let rowString = '';
@@ -637,3 +803,4 @@ export class Grid {
     });
   }
 }
+////////////////////////////////////////////////// END OF FILE ////////////////////////////////////////////////

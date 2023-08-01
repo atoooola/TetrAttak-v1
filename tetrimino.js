@@ -219,6 +219,7 @@ export class Tetrimino {
     }
 }
 // Define shapes characteristics at Class level
+// The key cannot be of type TetriminoShapeID so a conversion will be needed when using a shapeID to access a specific object
 Tetrimino.shapesTypes = {
     I: {
         shapeID: "I",
@@ -287,8 +288,8 @@ Tetrimino.shapesTypes = {
         weight: 1,
         probability: 1,
     },
-    'P': {
-        shapeID: "+",
+    P: {
+        shapeID: "P",
         shape: [
             [0, 1, 0],
             [1, 1, 1],

@@ -8,18 +8,18 @@
 // > private eventSendPlusTetrimino(pTargetPlayerID: number, pEmittingPlayerID: number):void 
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // PLAYERS MANAGEMENT 
-// > public  addPlayer(pPlayerID: number, pPlayerType: string, pStartLevel: number, pCellSize: number, pInputSettings: constants.InputSettings, pP5Handler: p5): void {
-// > public  removePlayer(pPlayerID: number): void 
-// > private orderPlayersByScore(): void {
-// > public  getNextPlayerIDByScore(pActivePlayerID: number): number 
-// > public  getPreviousPlayerIDByScore(pActivePlayerID: number): number
+// >> public addPlayer(pPlayerID: number, pPlayerType: string, pStartLevel: number, pCellSize: number, pInputSettings: constants.InputSettings, pP5Handler: p5): void {
+// >> public removePlayer(pPlayerID: number): void 
+// > private orderPlayersByScore(): void 
+// >> public getNextPlayerIDByScore(pActivePlayerID: number): number 
+// >> public getPreviousPlayerIDByScore(pActivePlayerID: number): number
 // > private getPlayerIDByScoreGivenAGap(pActivePlayerID: number, pGap: number): number
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // DRAWING MANAGEMENT 
-// > public  drawGameFrame(): void 
+// >> public drawGameFrame(): void 
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // INPUT MANAGEMENT
-// > public  handleInput(pPlayerContext:Player): void
+// >> public handleInput(pPlayerContext:Player): void
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // Importing necessary classes and constants
 import * as constants from './constants.js';
@@ -122,11 +122,11 @@ export class Game {
     }
     // ////////////////////////////////////////////////////////////////////////////////////////////
     // PLAYERS MANAGEMENT 
-    // > public  addPlayer(pPlayerID: number, pPlayerType: string, pStartLevel: number, pCellSize: number, pInputSettings: constants.InputSettings, pP5Handler: p5): void {
-    // > public  removePlayer(pPlayerID: number): void 
+    // >> public addPlayer(pPlayerID: number, pPlayerType: string, pStartLevel: number, pCellSize: number, pInputSettings: constants.InputSettings, pP5Handler: p5): void {
+    // >> public removePlayer(pPlayerID: number): void 
     // > private orderPlayersByScore(): void {
-    // > public  getNextPlayerIDByScore(pActivePlayerID: number): number 
-    // > public  getPreviousPlayerIDByScore(pActivePlayerID: number): number
+    // >> public getNextPlayerIDByScore(pActivePlayerID: number): number 
+    // >> public getPreviousPlayerIDByScore(pActivePlayerID: number): number
     // > private getPlayerIDByScoreGivenAGap(pActivePlayerID: number, pGap: number): number
     // ////////////////////////////////////////////////////////////////////////////////////////////
     /**
@@ -218,7 +218,7 @@ export class Game {
     }
     // ////////////////////////////////////////////////////////////////////////////////////////////
     // DRAWING MANAGEMENT 
-    // > public drawGameFrame(): void {
+    // >> public drawGameFrame(): void {
     // ////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * Manage game logic & screen rendering for each frame and for each active players
@@ -299,7 +299,7 @@ export class Game {
     }
     // ////////////////////////////////////////////////////////////////////////////////////////////
     // INPUT MANAGEMENT 
-    // > public handleInput(pPlayerContext:Player): void
+    // >> public handleInput(pPlayerContext:Player): void
     // ////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * Handle keyIsDown() p5.js events supportting autorepeat/continuous input when moving Tetrimino left, right, or down

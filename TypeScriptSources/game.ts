@@ -9,18 +9,18 @@
   // > private eventSendPlusTetrimino(pTargetPlayerID: number, pEmittingPlayerID: number):void 
   // ////////////////////////////////////////////////////////////////////////////////////////////
   // PLAYERS MANAGEMENT 
-  // > public  addPlayer(pPlayerID: number, pPlayerType: string, pStartLevel: number, pCellSize: number, pInputSettings: constants.InputSettings, pP5Handler: p5): void {
-  // > public  removePlayer(pPlayerID: number): void 
-  // > private orderPlayersByScore(): void {
-  // > public  getNextPlayerIDByScore(pActivePlayerID: number): number 
-  // > public  getPreviousPlayerIDByScore(pActivePlayerID: number): number
+  // >> public addPlayer(pPlayerID: number, pPlayerType: string, pStartLevel: number, pCellSize: number, pInputSettings: constants.InputSettings, pP5Handler: p5): void {
+  // >> public removePlayer(pPlayerID: number): void 
+  // > private orderPlayersByScore(): void 
+  // >> public getNextPlayerIDByScore(pActivePlayerID: number): number 
+  // >> public getPreviousPlayerIDByScore(pActivePlayerID: number): number
   // > private getPlayerIDByScoreGivenAGap(pActivePlayerID: number, pGap: number): number
   // ////////////////////////////////////////////////////////////////////////////////////////////
   // DRAWING MANAGEMENT 
-  // > public  drawGameFrame(): void 
+  // >> public drawGameFrame(): void 
   // ////////////////////////////////////////////////////////////////////////////////////////////
   // INPUT MANAGEMENT
-  // > public  handleInput(pPlayerContext:Player): void
+  // >> public handleInput(pPlayerContext:Player): void
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
 
@@ -160,11 +160,11 @@ import p5 from 'p5';
 
   // ////////////////////////////////////////////////////////////////////////////////////////////
   // PLAYERS MANAGEMENT 
-  // > public  addPlayer(pPlayerID: number, pPlayerType: string, pStartLevel: number, pCellSize: number, pInputSettings: constants.InputSettings, pP5Handler: p5): void {
-  // > public  removePlayer(pPlayerID: number): void 
+  // >> public addPlayer(pPlayerID: number, pPlayerType: string, pStartLevel: number, pCellSize: number, pInputSettings: constants.InputSettings, pP5Handler: p5): void {
+  // >> public removePlayer(pPlayerID: number): void 
   // > private orderPlayersByScore(): void {
-  // > public  getNextPlayerIDByScore(pActivePlayerID: number): number 
-  // > public  getPreviousPlayerIDByScore(pActivePlayerID: number): number
+  // >> public getNextPlayerIDByScore(pActivePlayerID: number): number 
+  // >> public getPreviousPlayerIDByScore(pActivePlayerID: number): number
   // > private getPlayerIDByScoreGivenAGap(pActivePlayerID: number, pGap: number): number
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -276,7 +276,7 @@ import p5 from 'p5';
 
   // ////////////////////////////////////////////////////////////////////////////////////////////
   // DRAWING MANAGEMENT 
-  // > public drawGameFrame(): void {
+  // >> public drawGameFrame(): void {
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
   /**
@@ -376,7 +376,7 @@ import p5 from 'p5';
 
   // ////////////////////////////////////////////////////////////////////////////////////////////
   // INPUT MANAGEMENT 
-  // > public handleInput(pPlayerContext:Player): void
+  // >> public handleInput(pPlayerContext:Player): void
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
   /**

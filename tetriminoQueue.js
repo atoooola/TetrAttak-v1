@@ -8,7 +8,9 @@ export class TetriminoQueue {
         // Queue configuration
         this._batchSize = pBatchSize;
         this._nbTetriminoShapes = this.calculateNbTetriminoShapes();
-        this._tetriminoShapesKeys = Object.keys(Tetrimino.shapesTypes);
+        // gets all the enumerable property names (keys) of an object and returns them as an array of strings
+        // this._tetriminoShapesKeys = Object.keys(Tetrimino.shapesTypes);
+        this._tetriminoShapesKeys = Object.values(Tetrimino.shapesTypes).map(shapeType => shapeType.shapeID);
         this._sumOfDefinedProbabilities = 0;
         for (const key of this._tetriminoShapesKeys) {
             this._sumOfDefinedProbabilities += Tetrimino.shapesTypes[key].probability;

@@ -4,26 +4,27 @@
  * Player class will also managed the rendering of its contextual elements ; statistics, next tetrimino, hold tetrimino, events, bonus and attack queue
  */
 // ////////////////////////////////////////////////////////////////////////////////////////////
-// Player Events processing functions
-// > eventLinesCleared(pClearingPlayerID, pNbLinesCleared)
-// > eventTetriminoAdded(pClearingPlayerID)
-// > eventGameOver(pClearingPlayerID)
-// > eventHoldTetrimino(pHoldingPlayerID)
-// > eventBonusesWon(pHoldingPlayerID, pBonusQueue)
-// > eventAttackReceived(pTargetPlayerID: number, pAttackIdQueue: string[], pEmittingPlayerID: number)    )
+// PLAYER EVENTS PROCESSING
+// > private eventLinesCleared(pClearingPlayerID: number, pNbLinesCleared: number):void
+// > private eventTetriminoAdded(pClearingPlayerID: number):void
+// > private eventGameOver(pClearingPlayerID: number):void
+// > private eventHoldTetrimino(pHoldingPlayerID: number):void
+// > private eventBonusesWon(pHoldingPlayerID: number, pBonusIDQueue: string[]):void
+// > private eventAttackReceived(pTargetPlayerID: number, pAttackIdQueue: string[], pEmittingPlayerID: number)    )
 // ////////////////////////////////////////////////////////////////////////////////////////////
-// Miscellaneous functions
-// > updateScoreForLinesCleared(pNbLinesCleared)
-// > holdTetrimino()
-// > sendAttack(pTargetPlayerID, pSourcePlayerID)
-// > processAttackQueue()
+// PLAYER ACTIONS
+// > private updateScoreForLinesCleared(pNbLinesCleared: number):boolean
+// >> public holdTetrimino():Boolean
+// >> public sendAttack(pTargetPlayerID: number, pSourcePlayerID: number): boolean
+// >> public processAttackQueue():boolean
 // ////////////////////////////////////////////////////////////////////////////////////////////
-// Player metrics & context display
-// > displayScore(pXOffset, pYOffset, pTextSize)
-// > displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize)
-// > displayHoldTetrimino(pXOffset, pYOffset, pTextSize)
-// > displayBonusQueue(pXOffset, pYOffset, pTextSize)
-// > public displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
+// PLAYER METRICS & CONTEXT DISPLAY  
+// >> public displayScore(pXOffset: number, pYOffset: number, pTextSize: number):void
+// >> public displayGameOver(pXOffset: number, pYOffset: number, pTextSize: number):void
+// >> public displayNextTetriminos(pXOffset: number, pYOffset: number, pNbTetriminoToDisplay: number, pTextSize: number):void
+// >> public displayHoldTetrimino(pXOffset: number, pYOffset: number, pTextSize: number): void
+// >> public displayBonusQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
+// >> public displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // Import dependencies
 import * as constants from './constants.js';
@@ -49,7 +50,7 @@ export class Player {
      * @param {TetriminoQueue} pTetriminoQueue             Handler for the tetrimino queue shared accross players
      * @param {EventBus} pEventBus                         Handler for the event bus shared accross players
      * @param {number} pStartLevel                         Start level from [1-12]
-     * @param {number} pCellSize                           Size of cell in pixels [1-n]
+     * @param {number} pCellSize                           Size of a cell for rendering in pixels [1-n]
      * @param {constants.InputSettings} pInputSettings     Control keys defined for the player
      * @param {p5} pP5                                     Handler for the P5 instance
      * @memberof Player
@@ -91,7 +92,7 @@ export class Player {
         this._eventBus.subscribe(constants.cEventAttackReceived, this.eventAttackReceived.bind(this));
     }
     // ////////////////////////////////////////////////////////////////////////////////////////////
-    // Getter & Setter for public parameters
+    // GETTERS & SETTERS FOR PUBLIC EXPOSURE
     // ////////////////////////////////////////////////////////////////////////////////////////////
     get playerID() { return this._playerID; }
     get playerType() { return this._playerType; }
@@ -109,13 +110,13 @@ export class Player {
     set holdedTetrimino(holdedTetrimino) { this._holdedTetrimino = holdedTetrimino; }
     set keyMoveDelay(keyMoveDelay) { this._keyMoveDelay = keyMoveDelay; }
     // ////////////////////////////////////////////////////////////////////////////////////////////
-    // Player Events processing functions
-    // > eventLinesCleared(pClearingPlayerID, pNbLinesCleared)
-    // > eventTetriminoAdded(pClearingPlayerID)
-    // > eventGameOver(pClearingPlayerID)
-    // > eventHoldTetrimino(pHoldingPlayerID)
-    // > eventBonusesWon(pHoldingPlayerID, pBonusQueue)
-    // > eventAttackReceived(pTargetPlayerID: number, pAttackIdQueue: string[], pEmittingPlayerID: number)    )
+    // PLAYER EVENTS PROCESSING
+    // > private eventLinesCleared(pClearingPlayerID: number, pNbLinesCleared: number):void
+    // > private eventTetriminoAdded(pClearingPlayerID: number):void
+    // > private eventGameOver(pClearingPlayerID: number):void
+    // > private eventHoldTetrimino(pHoldingPlayerID: number):void
+    // > private eventBonusesWon(pHoldingPlayerID: number, pBonusIDQueue: string[]):void
+    // > private eventAttackReceived(pTargetPlayerID: number, pAttackIdQueue: string[], pEmittingPlayerID: number)    )
     // ////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * Event handler executed after an "eventLinesCleared" is raised
@@ -250,11 +251,11 @@ export class Player {
         }
     }
     // ////////////////////////////////////////////////////////////////////////////////////////////
-    // Miscellaneous functions
-    // > updateScoreForLinesCleared(pNbLinesCleared)
-    // > holdTetrimino()
-    // > sendAttack(pTargetPlayerID, pSourcePlayerID)
-    // > processAttackQueue()
+    // PLAYER ACTIONS
+    // > private updateScoreForLinesCleared(pNbLinesCleared: number):boolean
+    // >> public holdTetrimino():Boolean
+    // >> public sendAttack(pTargetPlayerID: number, pSourcePlayerID: number): boolean
+    // >> public processAttackQueue():boolean
     // ////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * Update the score & total lines cleared based on the number of lines that have just been cleared
@@ -395,12 +396,13 @@ export class Player {
         return somethingToProcess;
     }
     // ////////////////////////////////////////////////////////////////////////////////////////////
-    // Player metrics & context display
-    // > displayScore(pXOffset, pYOffset, pTextSize)
-    // > displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize)
-    // > displayHoldTetrimino(pXOffset, pYOffset, pTextSize)
-    // > displayBonusQueue(pXOffset, pYOffset, pTextSize)
-    // > public displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
+    // PLAYER METRICS & CONTEXT DISPLAY  
+    // >> public displayScore(pXOffset: number, pYOffset: number, pTextSize: number):void
+    // >> public displayGameOver(pXOffset: number, pYOffset: number, pTextSize: number):void
+    // >> public displayNextTetriminos(pXOffset: number, pYOffset: number, pNbTetriminoToDisplay: number, pTextSize: number):void
+    // >> public displayHoldTetrimino(pXOffset: number, pYOffset: number, pTextSize: number): void
+    // >> public displayBonusQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
+    // >> public displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
     // ////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * Display player score statistics

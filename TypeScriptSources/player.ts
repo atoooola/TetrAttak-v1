@@ -4,26 +4,27 @@
  * Player class will also managed the rendering of its contextual elements ; statistics, next tetrimino, hold tetrimino, events, bonus and attack queue
  */
     // ////////////////////////////////////////////////////////////////////////////////////////////
-    // Player Events processing functions
-    // > eventLinesCleared(pClearingPlayerID, pNbLinesCleared)
-    // > eventTetriminoAdded(pClearingPlayerID)
-    // > eventGameOver(pClearingPlayerID)
-    // > eventHoldTetrimino(pHoldingPlayerID)
-    // > eventBonusesWon(pHoldingPlayerID, pBonusQueue)
-    // > eventAttackReceived(pTargetPlayerID: number, pAttackIdQueue: string[], pEmittingPlayerID: number)    )
+    // PLAYER EVENTS PROCESSING
+    // > private eventLinesCleared(pClearingPlayerID: number, pNbLinesCleared: number):void
+    // > private eventTetriminoAdded(pClearingPlayerID: number):void
+    // > private eventGameOver(pClearingPlayerID: number):void
+    // > private eventHoldTetrimino(pHoldingPlayerID: number):void
+    // > private eventBonusesWon(pHoldingPlayerID: number, pBonusIDQueue: string[]):void
+    // > private eventAttackReceived(pTargetPlayerID: number, pAttackIdQueue: string[], pEmittingPlayerID: number)    )
     // ////////////////////////////////////////////////////////////////////////////////////////////
-    // Miscellaneous functions
-    // > updateScoreForLinesCleared(pNbLinesCleared)
-    // > holdTetrimino()
-    // > sendAttack(pTargetPlayerID, pSourcePlayerID)
-    // > processAttackQueue()
+    // PLAYER ACTIONS
+    // > private updateScoreForLinesCleared(pNbLinesCleared: number):boolean
+    // >> public holdTetrimino():Boolean
+    // >> public sendAttack(pTargetPlayerID: number, pSourcePlayerID: number): boolean
+    // >> public processAttackQueue():boolean
     // ////////////////////////////////////////////////////////////////////////////////////////////
-    // Player metrics & context display
-    // > displayScore(pXOffset, pYOffset, pTextSize)
-    // > displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize)
-    // > displayHoldTetrimino(pXOffset, pYOffset, pTextSize)
-    // > displayBonusQueue(pXOffset, pYOffset, pTextSize)
-    // > public displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
+    // PLAYER METRICS & CONTEXT DISPLAY  
+    // >> public displayScore(pXOffset: number, pYOffset: number, pTextSize: number):void
+    // >> public displayGameOver(pXOffset: number, pYOffset: number, pTextSize: number):void
+    // >> public displayNextTetriminos(pXOffset: number, pYOffset: number, pNbTetriminoToDisplay: number, pTextSize: number):void
+    // >> public displayHoldTetrimino(pXOffset: number, pYOffset: number, pTextSize: number): void
+    // >> public displayBonusQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
+    // >> public displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
 // Import dependencies
@@ -34,6 +35,7 @@ import { BonusHandler } from './bonusHandler.js';
 import { Grid } from './grid.js';  
 import { Tetrimino } from './tetrimino.js';  
 import { BotPlayer } from './botPlayer.js';   
+import { TetriminoShapeID } from './tetrimino.js';  
 import p5 from 'p5';
 
 /**
@@ -163,7 +165,7 @@ export class Player {
     }
 
     // ////////////////////////////////////////////////////////////////////////////////////////////
-    // Getter & Setter for public parameters
+    // GETTERS & SETTERS FOR PUBLIC EXPOSURE
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
     public get playerID() { return this._playerID; }
@@ -184,13 +186,13 @@ export class Player {
     public set keyMoveDelay(keyMoveDelay) { this._keyMoveDelay = keyMoveDelay; }
 
     // ////////////////////////////////////////////////////////////////////////////////////////////
-    // Player Events processing functions
-    // > eventLinesCleared(pClearingPlayerID, pNbLinesCleared)
-    // > eventTetriminoAdded(pClearingPlayerID)
-    // > eventGameOver(pClearingPlayerID)
-    // > eventHoldTetrimino(pHoldingPlayerID)
-    // > eventBonusesWon(pHoldingPlayerID, pBonusQueue)
-    // > eventAttackReceived(pTargetPlayerID: number, pAttackIdQueue: string[], pEmittingPlayerID: number)    )
+    // PLAYER EVENTS PROCESSING
+    // > private eventLinesCleared(pClearingPlayerID: number, pNbLinesCleared: number):void
+    // > private eventTetriminoAdded(pClearingPlayerID: number):void
+    // > private eventGameOver(pClearingPlayerID: number):void
+    // > private eventHoldTetrimino(pHoldingPlayerID: number):void
+    // > private eventBonusesWon(pHoldingPlayerID: number, pBonusIDQueue: string[]):void
+    // > private eventAttackReceived(pTargetPlayerID: number, pAttackIdQueue: string[], pEmittingPlayerID: number)    )
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
     /**
@@ -342,11 +344,11 @@ export class Player {
     }
 
     // ////////////////////////////////////////////////////////////////////////////////////////////
-    // Miscellaneous functions
-    // > updateScoreForLinesCleared(pNbLinesCleared)
-    // > holdTetrimino()
-    // > sendAttack(pTargetPlayerID, pSourcePlayerID)
-    // > processAttackQueue()
+    // PLAYER ACTIONS
+    // > private updateScoreForLinesCleared(pNbLinesCleared: number):boolean
+    // >> public holdTetrimino():Boolean
+    // >> public sendAttack(pTargetPlayerID: number, pSourcePlayerID: number): boolean
+    // >> public processAttackQueue():boolean
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
     /**
@@ -515,12 +517,13 @@ export class Player {
     }
 
     // ////////////////////////////////////////////////////////////////////////////////////////////
-    // Player metrics & context display
-    // > displayScore(pXOffset, pYOffset, pTextSize)
-    // > displayNextTetriminos(pXOffset, pYOffset, pNbTetriminoToDisplay, pTextSize)
-    // > displayHoldTetrimino(pXOffset, pYOffset, pTextSize)
-    // > displayBonusQueue(pXOffset, pYOffset, pTextSize)
-    // > public displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
+    // PLAYER METRICS & CONTEXT DISPLAY  
+    // >> public displayScore(pXOffset: number, pYOffset: number, pTextSize: number):void
+    // >> public displayGameOver(pXOffset: number, pYOffset: number, pTextSize: number):void
+    // >> public displayNextTetriminos(pXOffset: number, pYOffset: number, pNbTetriminoToDisplay: number, pTextSize: number):void
+    // >> public displayHoldTetrimino(pXOffset: number, pYOffset: number, pTextSize: number): void
+    // >> public displayBonusQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
+    // >> public displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
     /**
@@ -644,7 +647,7 @@ export class Player {
         pYOffset += pTextSize + 5;
 
         // Ranomly generate  next shape
-        const nextTetriminos = this._tetriminoQueue.readNext(
+        const nextTetriminos:TetriminoShapeID[] = this._tetriminoQueue.readNext(
             this._playerID,
             pNbTetriminoToDisplay
         );

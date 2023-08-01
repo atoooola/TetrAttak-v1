@@ -4,21 +4,24 @@
 // Import dependencies with Tetrimino class
 import * as constants from './constants.js';
 import { Tetrimino } from './tetrimino.js';        // Import Tetrimino class from './Tetrimino' file
+import { TetriminoShapeID } from './tetrimino.js';  
 
 export class TetriminoQueue {
     private _batchSize: number;
     private _nbTetriminoShapes: number;
-    private _tetriminoShapesKeys: string[];
+    private _tetriminoShapesKeys: TetriminoShapeID[];
     private _sumOfDefinedProbabilities: number;
     private _playersPositions: number[];
     private _playersDone: number;
-    private _tetriminoQueue: string[];
+    private _tetriminoQueue: TetriminoShapeID[];
   
     constructor(pBatchSize: number, pMaxNbPlayers: number) {
       // Queue configuration
       this._batchSize = pBatchSize;
       this._nbTetriminoShapes = this.calculateNbTetriminoShapes();
-      this._tetriminoShapesKeys = Object.keys(Tetrimino.shapesTypes);
+      // gets all the enumerable property names (keys) of an object and returns them as an array of strings
+      // this._tetriminoShapesKeys = Object.keys(Tetrimino.shapesTypes);
+      this._tetriminoShapesKeys = Object.values(Tetrimino.shapesTypes).map(shapeType => shapeType.shapeID);
       this._sumOfDefinedProbabilities = 0;
       for (const key of this._tetriminoShapesKeys) {
         this._sumOfDefinedProbabilities += Tetrimino.shapesTypes[key].probability;
@@ -52,7 +55,7 @@ export class TetriminoQueue {
   
     // Return a random tetrimino shapeType ID based on each shape's probability
     // Return null if no tetrimino has been found
-    private getRandomTetriminoID(): string  {
+    private getRandomTetriminoID(): TetriminoShapeID  {
       let randomValue = Math.random() * this._sumOfDefinedProbabilities;
       let cumulativeProbability = 0;
   
@@ -73,7 +76,7 @@ export class TetriminoQueue {
         );
       }
   
-      return "-";
+      return "-" as TetriminoShapeID;
     }
   
     // Generate batchSize tetrimino shapes in the queue
@@ -93,9 +96,9 @@ export class TetriminoQueue {
     // Get the next tetrimino shape in the queue for the PlayerID/index
     // Generate new tetrimino shapes when the queue gets less than batchSize items
     // Remove tetrimino shapes in queue when they have been used by all active players
-    public getNext(pPlayerIndex: number): string {
+    public getNext(pPlayerIndex: number): TetriminoShapeID {
       const playerShapePosition = this._playersPositions[pPlayerIndex];
-      const nextTetrimino = this._tetriminoQueue[playerShapePosition];
+      const nextTetrimino:TetriminoShapeID = this._tetriminoQueue[playerShapePosition];
       this._playersPositions[pPlayerIndex]++;
   
       let allPlayersDone = this._playersPositions.every((pPosition) => {
@@ -121,9 +124,9 @@ export class TetriminoQueue {
     }
   
     // Return an array with the list of next shapes for the player
-    public readNext(pPlayerID: number, pNumberOfShapes: number): string[] {
+    public readNext(pPlayerID: number, pNumberOfShapes: number): TetriminoShapeID[] {
       const playerShapePosition = this._playersPositions[pPlayerID];
-      const nextPieces: string[] = [];
+      const nextPieces: TetriminoShapeID[] = [];
   
       for (let i = 0; i < pNumberOfShapes; i++) {
         if (playerShapePosition + i >= this._tetriminoQueue.length) {
