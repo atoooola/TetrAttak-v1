@@ -27,7 +27,7 @@
 // >        Doc > JSDoc for BotPlayer.ts
 // >        Doc > JSDoc for TetriminoQueue.ts
 // >        Doc > JSDoc for BonusHandler.ts
-// >        Doc > JSDoc for EventBus.ts
+// > (done) Doc > JSDoc for EventBus.ts
 // > (done) Rendering > Line(s) cleared blink a few moment on the screen before being removed
 // >        Rendering > Add color to tetromino for each shape falling & in next preview
 // >        Rendering > Adapt grid size to screen size with minimum size 
