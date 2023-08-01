@@ -1,7 +1,3 @@
-
-
-// Add documentation module JSDoc ?
-
 // Feature List
 // > (done) gameplay > same shape order for all players
 // > (done) gameplay > manage events when line is done or tetrimino placed for updating score 
@@ -24,11 +20,14 @@
 // > (done) Core > p5.js migration to instance mode
 // >        Core > BonusID should have its own type and managed as ENUM instead of :number
 // >        Core > manage message to player about events or information (ex: bonus queue full, attack sent or received by )
-// > (done) Doc > JSDoc for Player.ts
-// >        Doc > JSDoc for Grid.ts
-// >        Doc > JSDoc for Tetrimino.ts
 // > (done) Doc > JSDoc for Game.ts
+// > (done) Doc > JSDoc for Player.ts
+// > (done) Doc > JSDoc for Grid.ts
+// >        Doc > JSDoc for Tetrimino.ts
 // >        Doc > JSDoc for BotPlayer.ts
+// >        Doc > JSDoc for TetriminoQueue.ts
+// >        Doc > JSDoc for BonusHandler.ts
+// >        Doc > JSDoc for EventBus.ts
 // > (done) Rendering > Line(s) cleared blink a few moment on the screen before being removed
 // >        Rendering > Add color to tetromino for each shape falling & in next preview
 // >        Rendering > Adapt grid size to screen size with minimum size 
