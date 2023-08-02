@@ -144,6 +144,7 @@ export const cJTetriminoID:TetriminoShapeID   = "J";
 export const cOTetriminoID:TetriminoShapeID   = "O";
 export const cTTetriminoID:TetriminoShapeID   = "T";
 export const cSTetriminoID:TetriminoShapeID   = "S";
+export const cNullID:TetriminoShapeID         = "-"; // Null TetriminoID
 
 
 // Player 1 default keyboard setting

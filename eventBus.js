@@ -1,9 +1,32 @@
+/** EVENTBUS CLASS //////////////////////////////////////////////////////////////////////////////////
+  * The EventBus class serves as a central hub for event-driven communication across different
+  * parts of an application. This allows for a decoupled architecture where components can
+  * react to events without directly referencing the event emitter. Components or services can
+  * register (subscribe) to specific events and get notified when these events occur. Similarly,
+  * any component can emit (or broadcast) an event to notify subscribed listeners
+*/
+// ////////////////////////////////////////////////////////////////////////////////////////////
+// EVENTS MANAGEMENT
+// >> public subscribe(eventName: string, callback: (...args: any[]) => void): void
+// >> public unsubscribe(eventName: string, callback: (...args: any[]) => void): void
+// >> public emit(eventName: string, ...args: any[]): void
+// ////////////////////////////////////////////////////////////////////////////////////////////
 export class EventBus {
+    /**
+     * Creates an instance of EventBus.
+     * @memberof EventBus
+     */
     constructor() {
         this._listeners = {};
     }
-    // Register a callback function for a specific event. 
-    // It the event  already has any callbacks registered, and if not, initializes an empty array for that event. Then it adds the provided callback function to the array of callbacks for that event.
+    /**
+    * Enable to Register a callback function for a specific event.
+    * Only one callback handler can be registered for a given even
+    * The callback function can accept any number of arguments ("rest parameter" syntax) with each argumentbeing of type "any" and return nothing
+    * @param {string} eventName                  name of the event to which the observer wants to subscribe
+    * @param {(...args: any[]) => void} callback callback function with any number of parameters with type "any"
+    * @memberof EventBus
+    */
     subscribe(eventName, callback) {
         if (!this._listeners[eventName]) {
             // if a callback is already registered remove it
@@ -12,11 +35,24 @@ export class EventBus {
         // Register the callback function
         this._listeners[eventName].push(callback);
     }
+    /**
+     * Unsubscribe a callback for an event
+     * @param {string} eventName                    name of the event to which the observer wants to subscribe
+     * @param {(...args: any[]) => void} callback   Signature of the callback function already registered
+     * @memberof EventBus
+     */
     unsubscribe(eventName, callback) {
         if (this._listeners[eventName]) {
             this._listeners[eventName] = this._listeners[eventName].filter((listener) => listener !== callback);
         }
     }
+    /**
+     * Emit an event that will be transfered to each of the callback functions registered for this event
+     *
+     * @param {string} eventName                  name of the event to which the observer wants to subscribe
+     * @param {...any[]} args                     list of arguments to be transfered to the callback functions
+     * @memberof EventBus
+     */
     emit(eventName, ...args) {
         if (this._listeners[eventName]) {
             // iterates over the array of callback functions for a specific event and invokes each callback function with the provided arguments

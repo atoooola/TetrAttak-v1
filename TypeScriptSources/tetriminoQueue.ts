@@ -1,3 +1,17 @@
+
+/** TETRIMINOQUEUE CLASS ////////////////////////////////////////////////////////////////////////
+  * The tetrimino queue allow to manage a shared queue of tetrimino shapes shared accross players
+  * This ensure that each player receive the same sequence of tetrimino  
+  * The class expose two public methods to get a new tetrimino shape or to read what's next in the queue
+*/
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  // QUEUE MANAGEMENT
+  // > private calculateNbTetriminoShapes(): number
+  // > private getRandomTetriminoID(): TetriminoShapeID 
+  // > private generateBatch(): number
+  // >> public getNext(pPlayerIndex: number): TetriminoShapeID
+  // >> public readNext(pPlayerID: number, pNumberOfShapes: number): TetriminoShapeID[]
+  // ////////////////////////////////////////////////////////////////////////////////////////////
 // Tetrimino queue mechanism
 // Manages shared Tetrimino sequence and provides methods to get the next Tetrimino and update the queue.
 
@@ -6,15 +20,28 @@ import * as constants from './constants.js';
 import { Tetrimino } from './tetrimino.js';        // Import Tetrimino class from './Tetrimino' file
 import { TetriminoShapeID } from './tetrimino.js';  
 
+/**
+  * The tetrimino queue allow to manage a shared queue of tetrimino shapes shared accross players
+  * This ensure that each player receive the same sequence of tetrimino  
+  * The class expose two public methods to get a new tetrimino shape or to read what's next in the queue
+ * @export
+ * @class TetriminoQueue
+ */
 export class TetriminoQueue {
     private _batchSize: number;
     private _nbTetriminoShapes: number;
     private _tetriminoShapesKeys: TetriminoShapeID[];
     private _sumOfDefinedProbabilities: number;
     private _playersPositions: number[];
-    private _playersDone: number;
+    //private _playersDone: number;
     private _tetriminoQueue: TetriminoShapeID[];
   
+    /**
+     * Creates an instance of TetriminoQueue.
+     * @param {number} pBatchSize       Number of new shapesID to add to the queue each time the queue is empty 
+     * @param {number} pMaxNbPlayers    Number of players accessing the queue (for which an index need to be me managed) 
+     * @memberof TetriminoQueue
+     */
     constructor(pBatchSize: number, pMaxNbPlayers: number) {
       // Queue configuration
       this._batchSize = pBatchSize;
@@ -29,7 +56,7 @@ export class TetriminoQueue {
   
       // Status
       this._playersPositions = Array(pMaxNbPlayers).fill(0);
-      this._playersDone = 0;
+      //this._playersDone = 0;
   
       // Related Objects handler
       this._tetriminoQueue = [];
@@ -37,9 +64,24 @@ export class TetriminoQueue {
       // Setup Queue
       this.generateBatch();
     }
+
+    // ////////////////////////////////////////////////////////////////////////////////////////////
+    // GETTERS & SETTERS FOR PUBLIC EXPOSURE
+    // ////////////////////////////////////////////////////////////////////////////////////////////
+
+    // public get batchSize() { return this._batchSize; }
+    // public set batchSize(batchSize) { this._batchSize = batchSize; }
   
-    // Determine the number of shapes to be used (with probability greater than 0)
-    // Return the number of shapes
+    // ////////////////////////////////////////////////////////////////////////////////////////////
+    // QUEUE MANAGEMENT 
+    // ////////////////////////////////////////////////////////////////////////////////////////////
+    
+    /**
+     * Calculate & return the number of active type of shapes to be used (active =  occurence probability greater than 0)
+     * @private
+     * @return {*}  {number}    number of active shapes type
+     * @memberof TetriminoQueue
+     */
     private calculateNbTetriminoShapes(): number {
       const shapesTypes = Tetrimino.shapesTypes;
       let count = 0;
@@ -52,9 +94,14 @@ export class TetriminoQueue {
       }
       return count;
     }
-  
-    // Return a random tetrimino shapeType ID based on each shape's probability
-    // Return null if no tetrimino has been found
+
+    /**
+     * Return a random tetrimino shapeType ID based on each shape's probability
+     * Return cNullID if no tetrimino has been found (error state)
+     * @private
+     * @return {*}  {TetriminoShapeID}
+     * @memberof TetriminoQueue
+     */
     private getRandomTetriminoID(): TetriminoShapeID  {
       let randomValue = Math.random() * this._sumOfDefinedProbabilities;
       let cumulativeProbability = 0;
@@ -76,11 +123,16 @@ export class TetriminoQueue {
         );
       }
   
-      return "-" as TetriminoShapeID;
+      return constants.cNullID;
     }
   
-    // Generate batchSize tetrimino shapes in the queue
-    private generateBatch(): void {
+    /**
+     * Generate batchSize tetrimino shapes and push it in the Tetrimino queue
+     * @private
+     * @return {*}  {number}    number of shapes added
+     * @memberof TetriminoQueue
+     */
+    private generateBatch(): number {
       for (let i = 0; i < this._batchSize; i++) {
         if (constants.cDebugSamePiece) {
           this._tetriminoQueue.push(constants.cDebugPieceID);
@@ -91,16 +143,26 @@ export class TetriminoQueue {
           }
         }
       }
+      return this._batchSize;
     }
   
-    // Get the next tetrimino shape in the queue for the PlayerID/index
-    // Generate new tetrimino shapes when the queue gets less than batchSize items
-    // Remove tetrimino shapes in queue when they have been used by all active players
+    /**
+     * Get the next tetrimino shape in the queue for the PlayerID 
+     * If the player reach the last tetrimino shapes available in the queue, the queue is increased by a new cBatchSize
+     * tetrimino shapes in queue are removed when all active players have used them
+     * @param {number} pPlayerIndex
+     * @return {*}  {TetriminoShapeID} next shapeID in the queue for the player 
+     * @memberof TetriminoQueue
+     */
     public getNext(pPlayerIndex: number): TetriminoShapeID {
+
+      // Collect the next available tetrimino for the playerID
+      // An index is managed for each player
       const playerShapePosition = this._playersPositions[pPlayerIndex];
       const nextTetrimino:TetriminoShapeID = this._tetriminoQueue[playerShapePosition];
       this._playersPositions[pPlayerIndex]++;
   
+      // Check if PlayerID is the last one to consume the shape
       let allPlayersDone = this._playersPositions.every((pPosition) => {
         return (
           pPosition > playerShapePosition ||
@@ -108,14 +170,15 @@ export class TetriminoQueue {
         );
       });
   
+      // When all players have taken the shape, remove it from queue and decrease all indexes
       if (allPlayersDone) {
         this._tetriminoQueue.shift();
-  
         this._playersPositions = this._playersPositions.map(
           (pPosition) => pPosition - 1
         );
       }
   
+      // Generate a new batch when the player use the last item available in the queue
       if (this._playersPositions[pPlayerIndex] >= this._tetriminoQueue.length) {
         this.generateBatch();
       }
@@ -123,7 +186,14 @@ export class TetriminoQueue {
       return nextTetrimino;
     }
   
-    // Return an array with the list of next shapes for the player
+    /**
+     * Return an array with the list of the next incoming shapes for the player
+     * The shapes are only read and not removed from the queue
+     * @param {number} pPlayerID            ID of the player
+     * @param {number} pNumberOfShapes      Numberof shapes to return
+     * @return {*}  {TetriminoShapeID[]}    List of next shapesID
+     * @memberof TetriminoQueue
+     */
     public readNext(pPlayerID: number, pNumberOfShapes: number): TetriminoShapeID[] {
       const playerShapePosition = this._playersPositions[pPlayerID];
       const nextPieces: TetriminoShapeID[] = [];
@@ -132,10 +202,8 @@ export class TetriminoQueue {
         if (playerShapePosition + i >= this._tetriminoQueue.length) {
           this.generateBatch();
         }
-  
         nextPieces.push(this._tetriminoQueue[playerShapePosition + i]);
-      }
-  
+      } 
       return nextPieces;
     }
   }

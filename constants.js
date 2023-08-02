@@ -122,6 +122,7 @@ export const cJTetriminoID = "J";
 export const cOTetriminoID = "O";
 export const cTTetriminoID = "T";
 export const cSTetriminoID = "S";
+export const cNullID = "-"; // Null TetriminoID
 export const cP1InputSettings = {
     left: 74,
     right: 76,
