@@ -1,3 +1,7 @@
+Refactor logging message
+PlayerID type
+
+
 // Feature List
 // > (done) gameplay > same shape order for all players
 // > (done) gameplay > manage events when line is done or tetrimino placed for updating score 
