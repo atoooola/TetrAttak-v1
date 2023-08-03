@@ -28,9 +28,9 @@ PlayerID type
 // > (done) Doc > JSDoc for Player.ts
 // > (done) Doc > JSDoc for Grid.ts
 // >        Doc > JSDoc for Tetrimino.ts
-// >        Doc > JSDoc for BotPlayer.ts
+// > (done) Doc > JSDoc for BotPlayer.ts
 // > (done) Doc > JSDoc for TetriminoQueue.ts
-// >        Doc > JSDoc for BonusHandler.ts
+// > (done) Doc > JSDoc for BonusHandler.ts
 // > (done) Doc > JSDoc for EventBus.ts
 // > (done) Rendering > Line(s) cleared blink a few moment on the screen before being removed
 // >        Rendering > Add color to tetromino for each shape falling & in next preview

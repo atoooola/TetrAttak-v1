@@ -121,9 +121,9 @@ import p5 from 'p5';
       // Swap the grid references of both players & bot that hold a copy of the handler
       const tempGrid = targetPlayer.grid;
       targetPlayer.grid = emittingPlayer.grid;
-      targetPlayer.bot.grid = emittingPlayer.grid;
+      //targetPlayer.bot.grid = emittingPlayer.grid;
       emittingPlayer.grid = tempGrid;
-      emittingPlayer.bot.grid = tempGrid;
+      //emittingPlayer.bot.grid = tempGrid;
     } else if (constants.cLogError === true) {
       console.log(constants.cLogErrorText + constants.cLogSeparator + constants.cEventSwapGrid + constants.cLogSeparator + pEmittingPlayerID + constants.cLogSeparator + "Cannot swap grid. No grid found for" + pTargetPlayerID);
     }
@@ -339,7 +339,7 @@ import p5 from 'p5';
           playerContext.playerType === constants.cLocalBotPlayer ||
           playerContext.playerType === constants.cBotPlayer
         ) {
-          playerContext.bot.makeMove();
+          playerContext.bot.makeMove(playerContext.grid);
           // Check if debug mode enabled to manually capture keyboard attack keys
           if (constants.cDebugBotAttack === true) {
             this.handleInput(playerContext);

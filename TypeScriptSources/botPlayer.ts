@@ -1,16 +1,27 @@
 /** BOTPLAYER CLASS ////////////////////////////////////////////////////////////////////////
- *  
+ *  The BotPlayer class simulates the actions of an automated player.
+ *  It can make moves by determining possible positions and rotations for a tetrimino 
+ *  and then evaluating the best option based on a scoring system. 
+ *  After being determined, a move is executed progressively like a human player
+ *  First rotating the tetrimino, then moving it to its destination column then making it fall in accelerated mode
+ *  !!! current bot release have limitations :
+ *  > only consider the next move to evaluate a position,
+ *  > do not handle the "hold" feature
+ *  > is not able to fill gaps bellow a filled cells by left/right shifting a piece in its fall 
  */
   // ////////////////////////////////////////////////////////////////////////////////////////////
   // BOTPLAYER MANAGEMENT
-  // >>  
-  // > private getPossibleMoves():TetriminoMove[]
+  // >> public makeMove(pGrid:Grid):void
+  // > private getPossibleMoves(pGrid:Grid):TetriminoMove[]
   // > private getBestMove(pMoves:TetriminoMove[]):TetriminoMove
   // > private executeMove(pMoveVector: TetriminoMove):boolean
   // > private isValidMove(pGrid: Grid, pMove: TetriminoMove):boolean
   // > private evaluateMove(pGrid: Grid, pMove: TetriminoMove):number
   // > private calculateHeightScore(pClonedGrid: Grid):number
   // > private calculateHolesScore(pClonedGrid: Grid):number
+  // > private calculateGridConfigurationtScore(pClonedGrid: Grid):number
+  // > private calculateCanyonScore(pClonedGrid: Grid):number
+  // > private hasNonEmptyNeighbors(pClonedGrid: Grid, pCol: number, pRow: number):boolean
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
 // Import dependencies with Tetrimino class
@@ -23,56 +34,84 @@ import { Tetrimino } from './tetrimino.js'; // Replace './Tetrimino' with the ac
 // Bot class
 const cTopGrid = 0.33; // Top of grid = 25% of the top rows. Factor used to score grid configuration
 
-// Define move evaluation object format
+/**
+ * @typedef {object} TetriminoMove
+ * Represents the movement instructions & target position scoring for a Tetrimino move.
+ * @property {number} rotation - #rotation. Typically, this could be an index (0-3)                
+ * @property {number} col - The column position to which the Tetrimino should move.
+ * @property {number} moveScore - Score associated with the move target grid position evaluation.
+ */
 type TetriminoMove = { 
-  rotation: number; 
-  col: number; 
-  moveScore: number;
+  rotation: number;             // #rotations to be done Typically, this could be an index (0-3)  
+  col: number;                  // The column position to which the Tetrimino should move.
+  moveScore: number;            // Score associated with the move.
 } 
 
+/**
+ *
+ *
+ * @export
+ * @class BotPlayer
+ */
 export class BotPlayer {
-  private _grid: Grid;
+  //private _grid: Grid;
   private _currentTetrimino: Tetrimino;
   private _onGoingMove: boolean;
   private _onGoingMoveVector: TetriminoMove;
 
-  constructor(pGrid: Grid, pCurrentTetrimino: Tetrimino) {
-    this._grid = pGrid;
+  /**
+   * Creates an instance of BotPlayer.
+   * @param {Tetrimino} pCurrentTetrimino   Handler to the current tetrimino
+   * @memberof BotPlayer
+   */
+  constructor( pCurrentTetrimino: Tetrimino) {
+    //this._grid = pGrid;
     //this.clonedGrid;
     this._currentTetrimino = pCurrentTetrimino;
     this._onGoingMove = false; // By default no move have started
     this._onGoingMoveVector = { rotation: 0, col: 0, moveScore: 0 }; // Move vector
   }
 
-  // Getter & setter for public access
-  public get grid() { return this._grid; }
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  // GETTERS & SETTERS FOR PUBLIC EXPOSURE
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  //public get grid() { return this._grid; }
   public get onGoingMove() { return this._onGoingMove; }
 
-  public set grid(grid) { this._grid = grid; }
+  //public set grid(grid) { this._grid = grid; }
   public set onGoingMove(onGoingMove) { this._onGoingMove = onGoingMove; }
 
-  // Make the bot move
-  public makeMove() {
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+
+  /**
+   * Manage the next bot move
+   * If no move has already been defined, Calculate the next best move   
+   * If a move have already been calculated execute the next step of move; rotate then shift left/rigth then accelerate to end position )
+   * @param {Grid} pGrid              Active grid handler
+   * @memberof BotPlayer
+   */
+  public makeMove(pGrid:Grid):void {
     if (this._onGoingMove == false) {
       // Start processing a new movement
       this._onGoingMove = true;
-      const possibleMoves = this.getPossibleMoves();
+      const possibleMoves = this.getPossibleMoves(pGrid);
       // Randomly select move between all best move with the same score
       this._onGoingMoveVector = this.getBestMove(possibleMoves);
     }
 
     // Start executing the move
-    this.executeMove(this._onGoingMoveVector);
+    this.executeMove(pGrid, this._onGoingMoveVector);
   }
 
   /**
    * Find all possible valid moves and evaluate them through a scoring function 
    * A move is defined as the sum of unit movement to place a new tetrimino at an end position on the grid 
    * @private
+   * @param {Grid} pGrid              Active grid handler
    * @return {*}  {TetriminoMove[]}   List of possible moves
    * @memberof BotPlayer
    */
-  private getPossibleMoves():TetriminoMove[] {
+  private getPossibleMoves(pGrid:Grid):TetriminoMove[] {
     const moves = [];
     let moveScore = 0;
 
@@ -89,10 +128,10 @@ export class BotPlayer {
 
     // Iterate over all possible rotations and positions
     for (let rotation = 0; rotation < 4; rotation++) {
-      for (let col = 0; col < this._grid.columnsNb; col++) {
+      for (let col = 0; col < pGrid.columnsNb; col++) {
         let move = { rotation, col, moveScore };
-        if (this.isValidMove(this._grid, move)) {
-          moveScore = this.evaluateMove(this._grid, move);
+        if (this.isValidMove(pGrid, move)) {
+          moveScore = this.evaluateMove(pGrid, move);
           moves.push(move);
         }
       }
@@ -154,18 +193,19 @@ export class BotPlayer {
    * If the move cannot be executed because the context have changed a new bext move will be calculated
    * Return true as long as the move can be executed as planned
    * @private
+   * @param {Grid} pGrid                  Active grid handler
    * @param {TetriminoMove} pMoveVector   Movement to be executed
    * @return {*}  {boolean}               False is the planned move cannot be anymore executed
    * @memberof BotPlayer
    */
-  private executeMove(pMoveVector: TetriminoMove):boolean {
+  private executeMove(pGrid:Grid, pMoveVector: TetriminoMove):boolean {
     const { rotation, col } = pMoveVector;
     const tetrimino = this._currentTetrimino;
     let moveExecutionError = false;
 
     // Execute the first rotation step if a rotation needed
     if (rotation > 0) {
-      if (tetrimino.rotate(this._grid, 1)) {
+      if (tetrimino.rotate(pGrid, 1)) {
         pMoveVector.rotation--;
       } else {
         // the previous rotation cannot be executed. stop rotating  
@@ -179,7 +219,7 @@ export class BotPlayer {
       // if the tetrimino need to move horizontally
       // shift right or left from one unit max
       let step = horizontalMove / Math.abs(horizontalMove);
-      if (tetrimino.moveHorizontally(this._grid, step) == false) {
+      if (tetrimino.moveHorizontally(pGrid, step) == false) {
         // if the steptetrimino cannot be shift, stop shifting
         pMoveVector.col = 0;
         moveExecutionError = true;
@@ -371,6 +411,15 @@ export class BotPlayer {
   // Calculate an average grid cell weight for the grid configuration
   // Encourage to play at the lowest possible row by having a higher weight for the bottom cells
   // Discourage to play in the top part of the grid with negative weight
+  /**
+   * Calculate an overall grid position score encouraging lowest construction & organization
+   * Encourage to play at the lowest possible row by having a higher weight for the bottom cells
+   * Discourage to play in the cTopGrid part (33% of rowsNbr) of the grid which will be evaluated with negative weight
+   * @private
+   * @param {Grid} pClonedGrid      Grid position to be evaluated
+   * @return {*}  {number}          position scoring between -n and +m
+   * @memberof BotPlayer
+   */
   private  calculateGridConfigurationtScore(pClonedGrid: Grid):number {
     // Calculate top row weight as the lowest
     let rowWeight = Math.floor(pClonedGrid.rowsNb * (1 - cTopGrid)) - pClonedGrid.rowsNb;
@@ -394,8 +443,16 @@ export class BotPlayer {
     return gridConfigScore;
   }
 
-  // Detect canyon and return a negative score based on their depth
-  // a canyon is set from at least 4 or more empty consecutive rows with either grid border or non-empty cells on each of their side
+  /**
+   * Calculate a grid "canyon score" by counting the # of holes
+   * a canyon is set from at least 4 or more empty consecutive rows with either grid border or non-empty cells on each of their side
+   * Up to 4 levels, canyon enables to do "Tetris" but when raising too hight it leads to and-of-game risks 
+   * canyon score is a negative score ranginf from -n to 0 and depdending on canyons depths >= 4
+   * @private
+   * @param {Grid} pClonedGrid      Grid position to be evaluated
+   * @return {*}  {number}          Score rangeing from -n to 0 based on canyon numbers and depths
+   * @memberof BotPlayer
+   */
   private calculateCanyonScore(pClonedGrid: Grid):number {
     let canyonScore = 0;
 
@@ -422,6 +479,17 @@ export class BotPlayer {
     return canyonScore;
   }
 
+  /**
+   * This function helps to identify a canyon topology
+   * a canyon is set from at least 4 or more empty consecutive rows with either grid border or non-empty cells on each of their side
+   * return true if left & right cells are either non empty or borders positions
+   * @private
+   * @param {Grid} pClonedGrid      Grid position to be evaluated
+   * @param {number} pCol           col position to be evaluated
+   * @param {number} pRow           row position to be evaluated 
+   * @return {*}  {boolean}         true if both neighboor cell are not empty or borders
+   * @memberof BotPlayer
+   */
   private hasNonEmptyNeighbors(pClonedGrid: Grid, pCol: number, pRow: number):boolean {
     //  const rowsNb = pClonedGrid.rowsNb;
     //  const columnsNb = pClonedGrid.columnsNb;
@@ -452,4 +520,5 @@ export class BotPlayer {
     }
   }
 }
+
 /////////////////////////////////////// END OF CODE ///////////////////////////////////////

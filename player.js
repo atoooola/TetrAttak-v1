@@ -73,7 +73,7 @@ export class Player {
         this._grid = new Grid(constants.cNbRows, constants.cNbColumns, pCellSize, pPlayerID, pEventBus, this._bonusHandler, pP5);
         this._tetrimino = new Tetrimino(pTetriminoQueue, pEventBus, pPlayerID, this._tetriminoQueue.getNext(this._playerID), this._gamelevel, constants.cTetriminoDefaultColor, this._p5.createVector(Math.floor(this._grid.columnsNb / 2) - 1, 0), pP5);
         this._holdedTetrimino = null; // nothing in the holdTetrimino position by default
-        this._bot = new BotPlayer(this._grid, this._tetrimino); // Store tetris bot context
+        this._bot = new BotPlayer(this._tetrimino); // Store tetris bot context
         // Statistics
         this._nbTetriminoPlayed = 0;
         this._nbLinesCleared = 0;

@@ -1,5 +1,31 @@
+/** BONUSHANDLER CLASS ////////////////////////////////////////////////////////////////////////
+ * A Bonus is an item that can appears on the grid when making 2+ line.
+ * A bonus can be captured by clearing the grid line where it is.
+ * A bonus can then be used to defend or attack other players.
+ * This class provides a bonus handler for each player so they can generate a bonus and render a bonus on the grid
+ */
+// ////////////////////////////////////////////////////////////////////////////////////////////
+// BONUS MANAGEMENT
+// >> public bonusRandomSelect(): Bonus
+// > private getBonusColor(pBonusID: string): number[]
+// >> public drawBonus(pBonusID: string, pX: number, pY: number, pBonusSize: number): void
+// ////////////////////////////////////////////////////////////////////////////////////////////
 import * as constants from './constants.js';
+/**
+* A Bonus is an item that can appears on the grid when making 2+ line.
+ * A bonus can be captured by clearing the grid line where it is.
+ * A bonus can then be used to defend or attack other players.
+ * This class provides a bonus handler for each player so they can generate a bonus and render a bonus on the grid
+ * @export
+ * @class BonusHandler
+ */
 export class BonusHandler {
+    /**
+     * Creates an instance of BonusHandler.
+     * @param {number} pPlayerID         ID of the player to which the handler will be attached to
+     * @param {p5} pP5                   handler of the p5 instance for being able to render a Bonus in the active window
+     * @memberof BonusHandler
+     */
     constructor(pPlayerID, pP5) {
         this._sumOfDefinedProbabilities = 0;
         this._player = pPlayerID; // PlayerID
@@ -11,11 +37,23 @@ export class BonusHandler {
             this._sumOfDefinedProbabilities += this._bonusTypes[key].probability;
         }
     }
-    // Getter & setter for public access
+    // ////////////////////////////////////////////////////////////////////////////////////////////
+    // GETTERS & SETTERS FOR PUBLIC EXPOSURE
+    // ////////////////////////////////////////////////////////////////////////////////////////////
     get bonusTypes() { return this._bonusTypes; }
     set bonusTypes(bonusTypes) { this._bonusTypes = bonusTypes; }
-    // Randomly select a bonus taking into account the probabilities defined for each bonus
-    // Returns the entire bonus object
+    // ////////////////////////////////////////////////////////////////////////////////////////////
+    // BONUS MANAGEMENT
+    // >> public bonusRandomSelect(): Bonus
+    // > private getBonusColor(pBonusID: string): number[]
+    // >> public drawBonus(pBonusID: string, pX: number, pY: number, pBonusSize: number): void
+    // ////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * Randomly select a bonus taking into account the probabilities defined for each bonus
+     * Returns the entire bonus object
+     * @return {*}  {Bonus}   Selected Bonus with all its attributes
+     * @memberof BonusHandler
+     */
     bonusRandomSelect() {
         let randomValue = Math.random() * this._sumOfDefinedProbabilities;
         let cumulativeProbability = 0;
@@ -30,14 +68,30 @@ export class BonusHandler {
         }
         return this._bonusTypes[lastActiveBonusKey]; // Return the entire bonus object
     }
-    // if pBonusKey exists,  it retrieves the corresponding color value from the cBonusTypes 
+    /**
+     * Return the RGB color definition of a Bonus
+     * If the Bonus definition is not found, the cDefaultBonusColor is returned
+     * @private
+     * @param {string} pBonusID
+     * @return {*}  {number[]}
+     * @memberof BonusHandler
+     */
     getBonusColor(pBonusID) {
         if (this._bonusTypes.hasOwnProperty(pBonusID)) {
             return this._bonusTypes[pBonusID].color;
         }
         return constants.cDefaultBonusColor;
     }
-    // Draw a bonus at the defined position with its letter in the middle
+    // 
+    /**
+     * Draw a bonus of pBonusSize pixels at the defined pX & pY position
+     * A bonus is rendered as a circle with bonusID letter in the middle
+     * @param {string} pBonusID
+     * @param {number} pX
+     * @param {number} pY
+     * @param {number} pBonusSize
+     * @memberof BonusHandler
+     */
     drawBonus(pBonusID, pX, pY, pBonusSize) {
         if (pBonusID in this._bonusTypes) {
             const bonusColor = this.getBonusColor(pBonusID);
@@ -105,4 +159,5 @@ BonusHandler.bonusTypes = {
         probability: 9.1,
     },
 };
+/////////////////////////////////////// END OF CODE ///////////////////////////////////////
 //# sourceMappingURL=bonusHandler.js.map

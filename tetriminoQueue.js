@@ -11,8 +11,6 @@
 // >> public getNext(pPlayerIndex: number): TetriminoShapeID
 // >> public readNext(pPlayerID: number, pNumberOfShapes: number): TetriminoShapeID[]
 // ////////////////////////////////////////////////////////////////////////////////////////////
-// Tetrimino queue mechanism
-// Manages shared Tetrimino sequence and provides methods to get the next Tetrimino and update the queue.
 // Import dependencies with Tetrimino class
 import * as constants from './constants.js';
 import { Tetrimino } from './tetrimino.js'; // Import Tetrimino class from './Tetrimino' file
@@ -170,4 +168,5 @@ export class TetriminoQueue {
         return nextPieces;
     }
 }
+/////////////////////////////////////// END OF CODE ///////////////////////////////////////
 //# sourceMappingURL=tetriminoQueue.js.map

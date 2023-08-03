@@ -144,7 +144,7 @@ export class Player {
             pP5
         );
         this._holdedTetrimino = null; // nothing in the holdTetrimino position by default
-        this._bot = new BotPlayer(this._grid, this._tetrimino); // Store tetris bot context
+        this._bot = new BotPlayer(this._tetrimino); // Store tetris bot context
         // Statistics
         this._nbTetriminoPlayed = 0;
         this._nbLinesCleared = 0;
