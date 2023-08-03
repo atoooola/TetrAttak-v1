@@ -1,5 +1,19 @@
+/** BOTPLAYER CLASS ////////////////////////////////////////////////////////////////////////
+ *  
+ */
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  // BOTPLAYER MANAGEMENT
+  // >>  
+  // > private getPossibleMoves():TetriminoMove[]
+  // > private getBestMove(pMoves:TetriminoMove[]):TetriminoMove
+  // > private executeMove(pMoveVector: TetriminoMove):boolean
+  // > private isValidMove(pGrid: Grid, pMove: TetriminoMove):boolean
+  // > private evaluateMove(pGrid: Grid, pMove: TetriminoMove):number
+  // > private calculateHeightScore(pClonedGrid: Grid):number
+  // > private calculateHolesScore(pClonedGrid: Grid):number
+  // ////////////////////////////////////////////////////////////////////////////////////////////
 
-//import p5 from 'p5';
+// Import dependencies with Tetrimino class
 import * as constants from './constants.js';
 import { BonusHandler } from './bonusHandler.js';
 import { Grid } from './grid.js'; // Replace './Grid' with the actual path to the Grid class file
@@ -51,7 +65,13 @@ export class BotPlayer {
     this.executeMove(this._onGoingMoveVector);
   }
 
-  // Get all possible moves and score them
+  /**
+   * Find all possible valid moves and evaluate them through a scoring function 
+   * A move is defined as the sum of unit movement to place a new tetrimino at an end position on the grid 
+   * @private
+   * @return {*}  {TetriminoMove[]}   List of possible moves
+   * @memberof BotPlayer
+   */
   private getPossibleMoves():TetriminoMove[] {
     const moves = [];
     let moveScore = 0;
@@ -80,8 +100,15 @@ export class BotPlayer {
     return moves;
   }
 
-  // Get the best move based on a simple scoring algorithm
-  // If there are several equal best moves, randomly select one
+  /**
+   * Identify the best move based on scoring algorithm
+   * A move is defined as the sum of unit movement to place a new tetrimino at an end position on the grid 
+   * When several move have the same score, the best move is chosen randomly to avoid bots all playing the same move
+   * @private
+   * @param {TetriminoMove[]} pMoves      List of valid moves
+   * @return {*}  {TetriminoMove}         Best move to play next
+   * @memberof BotPlayer
+   */
   private getBestMove(pMoves:TetriminoMove[]):TetriminoMove {
     let bestScore = -Infinity;
     let bestMoves: TetriminoMove[] = [];
@@ -120,7 +147,17 @@ export class BotPlayer {
     return selectedMove;
   }
 
-  // Execute the best move on the grid one step per screen refresh cycle
+  /**
+   * Execute the best move on the grid one step per screen refresh cycle
+   * A move is defined as the sum of unit movement to place a new tetrimino at an end position on the grid 
+   * The tetrimino is first rotated step by step, moved to the right column then moves-down using acceleration 
+   * If the move cannot be executed because the context have changed a new bext move will be calculated
+   * Return true as long as the move can be executed as planned
+   * @private
+   * @param {TetriminoMove} pMoveVector   Movement to be executed
+   * @return {*}  {boolean}               False is the planned move cannot be anymore executed
+   * @memberof BotPlayer
+   */
   private executeMove(pMoveVector: TetriminoMove):boolean {
     const { rotation, col } = pMoveVector;
     const tetrimino = this._currentTetrimino;
@@ -166,7 +203,15 @@ export class BotPlayer {
     return true;
   }
 
-  // Simulate the move and check if it's valid on the current grid
+  /**
+   * Evaluate if a unitary movement (rotation, shift) can be executed (is valid) on the current grid
+   * Return true if the movement is valid
+   * @private
+   * @param {Grid} pGrid            Grid used to evaluate the move (a clone of the active grid)
+   * @param {TetriminoMove} pMove   The move to be evaluated
+   * @return {*}  {boolean}         True if the movement is value
+   * @memberof BotPlayer
+   */
   private isValidMove(pGrid: Grid, pMove: TetriminoMove):boolean {
     const { rotation, col, moveScore } = pMove;
     const clonedTetrimino = this._currentTetrimino.clone();
@@ -180,7 +225,16 @@ export class BotPlayer {
     return false;
   }
 
-  // Evaluate a move by assigning a score
+  /**
+   * Evaluate a move by assigning a score to the grid resulting from this move 
+   * A move can be defined as the final placement of a shape 
+   * The highest the score is, the better the move
+   * @private
+   * @param {Grid} pGrid                    Grid used to evaluate the move (a clone of the active grid)
+   * @param {TetriminoMove} pMove           The move to be evaluated
+   * @return {*}  {number}                  Score of the resulting position
+   * @memberof BotPlayer
+   */
   private evaluateMove(pGrid: Grid, pMove: TetriminoMove):number {
     // Simulate the move on a copy of the grid and calculate a score based on various factors
     const { rotation, col, moveScore } = pMove;
@@ -258,8 +312,16 @@ export class BotPlayer {
     return pMove.moveScore;
   }
 
-  // Calculate the height score between 0 and rowNb. The higher, the better
-  // deprecated : Calculate the height score between 0 and 1, 1 being the best
+  /**
+   * Calculate the grid "height" score. 
+   * Highest grid configuration augment the risk of end-of-game and so are scored less
+   * The hight score takes into account the hights position (occupied row) in the grid
+   * Return a score between 0 and cRowsNb. The higher the score, the better it is.
+   * @private
+   * @param {Grid} pClonedGrid    Grid position to be evaluated   
+   * @return {*}  {number}        Grid position score between 0 and cRowsNb
+   * @memberof BotPlayer
+   */
   private calculateHeightScore(pClonedGrid: Grid):number {
     // Calculate the lowest height among all columns
     // The lowest the tetrimino assembly the best
@@ -276,10 +338,16 @@ export class BotPlayer {
     return heightScore;
   }
 
-  // Calculate the holes score counting the "holes"
-  // between 0 and -((rowNb-1) * columnsNb)
-  // the lower the better
-  // a hole is an empty cell is found below a filled cell (indicating a hole), the holesCount variable is incremented.
+  /** 
+   * Calculate a grid "holes score" by counting the # of holes
+   * a hole is an empty cell is found below a filled cell (indicating a hole)
+   * The more hole there is an grid, the worse the position is
+   * Return a negative score between 0 and -((rowNb-1) * columnsNb), the higher the better 
+   * @private
+   * @param {Grid} pClonedGrid      Grid position to be evaluated   
+   * @return {*}  {number}          Grid position score between 0 and -((rowNb-1)
+   * @memberof BotPlayer
+   */
   private calculateHolesScore(pClonedGrid: Grid):number {
     let holesCount = 0;
 
@@ -384,3 +452,4 @@ export class BotPlayer {
     }
   }
 }
+/////////////////////////////////////// END OF CODE ///////////////////////////////////////
