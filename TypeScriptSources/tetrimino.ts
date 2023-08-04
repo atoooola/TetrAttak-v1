@@ -1,8 +1,7 @@
-// Define the ShapesTypes so it can be accessed from other classes as Tetrimino.shapesTypes
-
-
 /** TETRIMINO CLASS ////////////////////////////////////////////////////////////////////////
- *   
+ * Define all the possible TetriminoShapes with defaut characteristics such as shape, weight, color and probability
+ * The key cannot be of type TetriminoShapeID so a conversion will be needed when using a shapeID to access a specific object
+ * Defined at Class level to be shared accross players  
  */
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // TETRIMINO MANAGEMENT
@@ -11,9 +10,12 @@
 // >> public clone():Tetrimino
 // >> public updatePosition(pGrid:Grid, pFrameBetweenUpdate:number, pSkipTimeCounterControl:boolean = false):boolean
 // >> public drop(pGrid:Grid):boolean
-
-
-
+// >> public moveHorizontally(pGrid:Grid, pXVector:number):boolean
+// >> public rotate(pGrid:Grid, pRotationsNb:number = 1):boolean
+// >> public public transpose(pMatrix:TetriminoShape, pClockwise:boolean = true):TetriminoShape
+// >> public display(xOffset:number, yOffset:number, pCellSize:number, pColor:number[] = this._color, pPosition = this._position, pTakeWeightIntoAccount = true):void
+// >> public displayShadow(pGrid:Grid, pXOffset:number, pYOffset:number, pColor:number[]):void
+// ////////////////////////////////////////////////////////////////////////////////////////////
 
 // Import dependencies
 import * as constants from './constants.js';
@@ -22,8 +24,37 @@ import { TetriminoQueue } from './tetriminoQueue.js';
 import { Grid } from './grid.js';
 import p5 from 'p5';
 
+// ////////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * Represents the shape of a Tetrimino.
+ * It's a 2D array where each inner array represents a row of the shape,
+ * and each number in these arrays indicates the state of a cell (e.g., 0 for empty, 1 for filled).
+ * @typedef {number[][]} TetriminoShape
+ */
 export type TetriminoShape = number[][];                                /// Define a type for tetriminoShape
+/**
+ * Represents the identifier for a Tetrimino shape.
+ * - "I": Straight tetrimino
+ * - "O": Square tetrimino
+ * - "T": T-shaped tetrimino
+ * - "S": S-shaped tetrimino
+ * - "Z": Z-shaped tetrimino
+ * - "J": J-shaped tetrimino
+ * - "L": L-shaped tetrimino
+ * - "P": Placeholder for additional shape type
+ * - "-": Placeholder for a null or undefined shape type
+ */ 
 export type TetriminoShapeID = "I" | "O" | "T" | "S" | "Z" | "J" | "L" | "P" | "-";
+/**
+ * Represents the detailed properties of a Tetrimino shape.
+ * @typedef {Object} TetriminoShapeType
+ * @property {TetriminoShapeID} shapeID - The identifier for the Tetrimino shape.
+ * @property {TetriminoShape} shape - The 2D matrix representation of the Tetrimino shape.
+ * @property {number[]} color - RGB color values for the Tetrimino.
+ * @property {number} weight - The weightage of the Tetrimino. Used for mechanics like hardness & drop speed.
+ * @property {number} probability - The probability factor of the Tetrimino shape to be selected
+ */
 export type TetriminoShapeType = {
   shapeID: TetriminoShapeID;
   shape: TetriminoShape;
@@ -32,18 +63,30 @@ export type TetriminoShapeType = {
   probability: number;
 }
 
+/**
+ * A tetrimino is a shape that can be moved, dropped and placed within a grid
+ * Tetrimino shape have attributes such as color, shape or weight
+ * @export
+ * @class Tetrimino
+ */
 export class Tetrimino {
-  // Define shapes characteristics at Class level
-  // The key cannot be of type TetriminoShapeID so a conversion will be needed when using a shapeID to access a specific object
+  /**
+   * Define all the possible TetriminoShapes with defaut characteristics such as shape, weight, color and probability
+   * The key cannot be of type TetriminoShapeID so a conversion will be needed when using a shapeID to access a specific object
+   * Defined at Class level to be shared accross players
+   * @static
+   * @type {{ [key: string]: TetriminoShapeType }}
+   * @memberof Tetrimino
+   */
   public static readonly shapesTypes: { [key: string]: TetriminoShapeType } = {
-      I: {
+      first: {
         shapeID: "I",
         shape: [[1, 1, 1, 1]],
         color: constants.cColorMediumGrey, 
         weight: 1,
         probability: 1,
       },
-      O: {
+      second: {
         shapeID: "O",
         shape: [
           [1, 1],
@@ -53,7 +96,7 @@ export class Tetrimino {
         weight: 1,
         probability: 1,
       },
-      T: {
+      third: {
         shapeID: "T",
         shape: [
           [0, 1, 0],
@@ -63,7 +106,7 @@ export class Tetrimino {
         weight: 1,
         probability: 1,
       },
-      S: {
+      fourth: {
         shapeID: "S",
         shape: [
           [0, 1, 1],
@@ -73,7 +116,7 @@ export class Tetrimino {
         weight: 1,
         probability: 1,
       },
-      Z: {
+      fifth: {
         shapeID: "Z",
         shape: [
           [1, 1, 0],
@@ -83,7 +126,7 @@ export class Tetrimino {
         weight: 1,
         probability: 1,
       },     
-      J: {
+      sixth: {
         shapeID: "J",
         shape: [
           [1, 0, 0],
@@ -93,7 +136,7 @@ export class Tetrimino {
         weight: 1,
         probability: 1,
       },
-      L: {
+      seventh: {
         shapeID: "L",
         shape: [
           [0, 0, 1],
@@ -103,7 +146,7 @@ export class Tetrimino {
         weight: 1,
         probability: 1,
       },
-      P: {
+      eigth: {
         shapeID: "P",
         shape: [
           [0, 1, 0],
@@ -130,6 +173,19 @@ export class Tetrimino {
     private _shapesTypes: typeof Tetrimino.shapesTypes;   // Reference to the static member shapesTypes for reverse compatibility
     private _p5: p5;                                      // this._p5.js handler
   
+    /**
+     * Creates an instance of Tetrimino.
+     * @param {TetriminoQueue} pTetriminoQueue            // Shared TetriminoQueue handler
+     * @param {EventBus} pEventBus                        // Shared EventBus handler
+     * @param {number} pPlayerID                          // ID of the player owning the Tetrimino
+     * @param {TetriminoShapeID} pShapeID                 // ShapeID of the Tetrimino
+     * @param {number} pPlayerLevel                       // Player Level (to define fall speed)
+     * @param {number[]} pColor                           // Tetrimino Color
+     * @param {p5.Vector} pPosition                       // X,Y Position 
+     * @param {p5} pP5Handler                             // Handler to active p5.js instance
+     * @param {boolean} [pSimulationMode=false]           // Simulation mode (used by BotPlayer to desactive sync with sreen frame refresh )
+     * @memberof Tetrimino
+     */
     constructor(
       pTetriminoQueue: TetriminoQueue,                    // Shared tetrimino queue handler
       pEventBus: EventBus,                                // Shared bus event handler
@@ -168,7 +224,10 @@ export class Tetrimino {
       this._shapeObject = this.spawnNewTetrimino(pShapeID);
     }
 
-    // Getter & setter for public access
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  // GETTERS & SETTERS FOR PUBLIC EXPOSURE
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+
     public get shapesTypes() { return this._shapesTypes; }
     public get playerID() { return this._playerID; }
     public get shapeID() { return this._shapeID; }
@@ -186,6 +245,10 @@ export class Tetrimino {
     public set simulationMode(simulationMode) { this._simulationMode = simulationMode; }
     public set shapeObject(shapeObject) { this._shapeObject = shapeObject; }
   
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+  // TETRIMINO MANAGEMENT
+  // ////////////////////////////////////////////////////////////////////////////////////////////
+
     /**
      * Update existing tetrimino instance with a new Tetrimino shape whose shapeTypeID is provided as parameter 
      * to the default sprawn position at the center of the grid.
@@ -311,9 +374,15 @@ export class Tetrimino {
       }
       return true;
     }
-  
-    // Move horizontally from pXVector (typically -1 or +1)
-    // return "false" if the move cannot be executed
+
+    /**
+     * Move horizontally from pXVector (typically -1 or +1)
+     * return "false" if the move cannot be executed
+     * @param {Grid} pGrid        // active grid handler 
+     * @param {number} pXVector   // deplacement x/Y vector
+     * @return {*}  {boolean}     // true if the move have/can been executed
+     * @memberof Tetrimino
+     */
     public moveHorizontally(pGrid:Grid, pXVector:number):boolean {
       let newPosition = this._p5.createVector(this._position.x + pXVector, this._position.y);
       if (pGrid.isValidPosition(this._shapeObject, newPosition)) {
@@ -324,23 +393,42 @@ export class Tetrimino {
       }
     }
   
-    // Rotate a tetrimino pRotationsNb times
-    // return "false" if the rotation cannot occurs
+    /**
+     * Rotate a tetrimino pRotationsNb times in clockwise direction
+     * If the number of rotation is negative the rotation will be counter-clockwize and clockwize if positive
+     * return "false" if the rotation cannot occurs because blocked by the current grid configuraton
+     * @param {Grid} pGrid                // active grid handler
+     * @param {number} [pRotationsNb=1]   // Number of rotations    
+     * @return {*}  {boolean}             // true if the rotation is possible
+     * @memberof Tetrimino
+     */
     public rotate(pGrid:Grid, pRotationsNb:number = 1):boolean {
-      for (let i = 0; i < pRotationsNb; i++) {
+      const rotationCount:number = Math.abs(pRotationsNb);  // get the absolute number of rotations
+      const isClockwise:boolean = pRotationsNb > 0;          // determine the direction based on the sign of pRotationsNb   
+
+      for (let i = 0; i < rotationCount; i++) {
         //let newShapeObject = this._shapeObject;
-        let newShapeObject = Object.assign({}, this._shapeObject); // Create a copy of the shapeObject
-        newShapeObject.shape = this.transpose(this._shapeObject.shape, true);
+        let newShapeObject = Object.assign({}, this._shapeObject);  // Create a copy of the shapeObject
+        newShapeObject.shape = this.transpose(this._shapeObject.shape, isClockwise);
         if (pGrid.isValidPosition(newShapeObject, this._position)) {
           this._shapeObject = newShapeObject;
         } else {
+          // Do not keep transposition if end position is not valid
           return false;
         }
       }
       return true;
     }
   
-    // Transpose a matrix once in clockwise direction
+    /**
+     * Transposes the matrix provided as parameter 
+     * Transposition is used to rotate a shape
+     * By default, the matrix is transposed in a clockwise direction.
+     * @param {TetriminoShape} pMatrix        // The matrix representing the Tetrimino shape to be transposed.
+     * @param {boolean} [pClockwise=true]     // rotation is clockwise be default (true)
+     * @return {*}  {TetriminoShape}
+     * @memberof Tetrimino
+     */
     public transpose(pMatrix:TetriminoShape, pClockwise:boolean = true):TetriminoShape {
       const rows = pMatrix.length;
       const cols = pMatrix[0].length;
@@ -362,9 +450,18 @@ export class Tetrimino {
       return transposed;
     }
   
-    // show current tetrimino
-    // pPosition enables to use a different position of the tetrimino one (for shadow)
-    // pTakeWeightIntoAccount enable to activate or not tetrimiono weight to change its color
+    /**
+     * Render Tetrimino based on its charecteristics (position, color, shape, weight...)
+     * Grid object is not needed since Tetrimino is floating on top of it
+     * Therefore, the method must be called after rendering the grid
+     * @param {number} xOffset                            // xOffset defining players top corner of the player rendering area
+     * @param {number} yOffset                            // yOffset defining players top corner of the player rendering area
+     * @param {number} pCellSize                          // cell size in pixels
+     * @param {number[]} [pColor=this._color]             // color to be used for rendering Tetrimino shape (Own Tetrimino shape by default)
+     * @param {*} [pPosition=this._position]              // Position of the tetrimino in the grid
+     * @param {boolean} [pTakeWeightIntoAccount=true]     // boolean to activate the use of Tetrimino weigth for defining the color
+     * @memberof Tetrimino
+     */
     public display(xOffset:number, yOffset:number, pCellSize:number, pColor:number[] = this._color, pPosition = this._position, pTakeWeightIntoAccount = true):void {
   
       this._p5.push();
@@ -397,7 +494,14 @@ export class Tetrimino {
       this._p5.pop();
     }
   
-    // Display the shadow of the current tetrimino where it will fall if dropped
+    /**
+     * Display the shadow of the current tetrimino where it will fall in the grid
+     * @param {Grid} pGrid        // handler of the grid where the tetrimino shoudl be rendered
+     * @param {number} pXOffset   // xOffset defining players top corner of the player rendering area
+     * @param {number} pYOffset   // yOffset defining players top corner of the player rendering area
+     * @param {number[]} pColor   // Shadow color
+     * @memberof Tetrimino
+     */
     public displayShadow(pGrid:Grid, pXOffset:number, pYOffset:number, pColor:number[]):void {
      
       // clone this._position object 
