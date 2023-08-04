@@ -1,3 +1,13 @@
+/** MAIN  //////////////////////////////////////////////////////////////////////////////////
+ * Main program that contain p5.js instance mode definitions and will be used when seetting up a p5.js instance
+ */
+    // ////////////////////////////////////////////////////////////////////////////////////////////
+    // MAIN EVENTS PROCESSING
+    // > export function sketch (pP5: p5):void
+    // > function drawMenuScreen(): void
+    // > function drawGameScreen(): void
+    // ////////////////////////////////////////////////////////////////////////////////////////////
+
 // Import dependencies
 import * as constants from './constants.js';
 import p5 from 'p5';
@@ -15,10 +25,14 @@ let gActiveScreen:string = constants.cGameMenuScreen;
 // Game management
 // ///////////////////////////////////////////////////////////////////
 
-// use p5 in instance mode
-// Define "sketch" as a constant function with p as argument of p5 class.
-// p will then  gives you access to all the p5.js functionality.
-export function sketch (pP5: p5) {
+/**
+ * When using p5.js in instance mode, the sketch function enables to define the 
+ * standard p5.js function that we want to use (setup(), draw(), mouseClicked(), keyreleased()...
+ * pP5 will then be kept to access p5.js methods and attributes in the program
+ * @export  
+ * @param {p5} pP5       // p5 instance handler
+ */
+export function sketch (pP5: p5):void {
   
   pP5.setup = () => {
     // Setup canvas
@@ -42,7 +56,9 @@ export function sketch (pP5: p5) {
   // Display management
   // ///////////////////////////////////////////////////////////////////
 
-
+  /**
+   * Use to ganerate and manage game menu
+   */
   function drawMenuScreen(): void {
     // Setup context
     pP5.push(); // Store default draw context
@@ -145,8 +161,9 @@ export function sketch (pP5: p5) {
     }
   }
 
-
-  // Draw current frame and capture inputs
+  /**
+   * Draw current frame and capture inputs
+   */
   function drawGameScreen(): void {
     
     // Draw active game
@@ -183,17 +200,18 @@ export function sketch (pP5: p5) {
   }
 
 
+  // Implment KeyReleased callback function
   // KeyReleased() and keyPressed need to be implemented to avoid porblem witk KeyIsDonw()
   // If not implemented, it seems that the key events are not properly consumed and keys stays down even after being released
   pP5.keyReleased = () => {
-//  function keyReleased(): void {
+  //  function keyReleased(): void {
     if (constants.cInputEventsDebug) {
       console.log("KEY_RELEASED:", pP5.keyCode);
     }
   }
 
+  // Implment KeyPressed  callback function
   pP5.keyPressed = () => {
-  //function keyPressed(): void {
     const activeGame: Game = gGame[0];
 
     if (constants.cInputEventsDebug) {
@@ -226,10 +244,5 @@ export function sketch (pP5: p5) {
       }
     }
   }
-
 };
-
-
-
-
-
+/////////////////////////////////////////// END OF PROGRAM //////////////////////////////////////////////////////

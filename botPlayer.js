@@ -28,8 +28,15 @@ import * as constants from './constants.js';
 // Bot class
 const cTopGrid = 0.33; // Top of grid = 25% of the top rows. Factor used to score grid configuration
 /**
- *
- *
+ *  The BotPlayer class simulates the actions of an automated player.
+ *  It can make moves by determining possible positions and rotations for a tetrimino
+ *  and then evaluating the best option based on a scoring system.
+ *  After being determined, a move is executed progressively like a human player
+ *  First rotating the tetrimino, then moving it to its destination column then making it fall in accelerated mode
+ *  !!! current bot release have limitations :
+ *  > only consider the next move to evaluate a position,
+ *  > do not handle the "hold" feature
+ *  > is not able to fill gaps bellow a filled cells by left/right shifting a piece in its fall
  * @export
  * @class BotPlayer
  */
@@ -53,6 +60,8 @@ export class BotPlayer {
     get onGoingMove() { return this._onGoingMove; }
     //public set grid(grid) { this._grid = grid; }
     set onGoingMove(onGoingMove) { this._onGoingMove = onGoingMove; }
+    // ////////////////////////////////////////////////////////////////////////////////////////////
+    // BOTPLAYER MANAGEMENT
     // ////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * Manage the next bot move

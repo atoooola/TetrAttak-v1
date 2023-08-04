@@ -1,3 +1,4 @@
+new Tetrimino appears one line at a time
 Refactor logging message
 PlayerID type
 
@@ -13,6 +14,7 @@ PlayerID type
 // >        gameplay > when a line is added with add(), add two holes instead of just one
 // > (done) gameplay > when a line is completed only remove a cell if the weight is one and only make the above columns fall-down above remove cells
 // >        gameplay > Bonus can have different time to live and so progress in the attack queue (add attributes, sort the queue continuously, display TTL on the right of each item:)
+// >        gameplay > Fall Speed is influenced by each tetrimino weigth (cross with double weight will fall faster)
 // > (done) Core > Describes tetrimino not only as a shape but as objectwith color & dureté/weight attribute to tetrimino
 // > (done) Core > Describes grill cells not only as a shape but as objectwith color & dureté/weight attribute to tetrimino
 // > (done) Core > Split bonus in a specific Class
@@ -27,7 +29,7 @@ PlayerID type
 // > (done) Doc > JSDoc for Game.ts
 // > (done) Doc > JSDoc for Player.ts
 // > (done) Doc > JSDoc for Grid.ts
-// >        Doc > JSDoc for Tetrimino.ts
+// > (done) Doc > JSDoc for Tetrimino.ts
 // > (done) Doc > JSDoc for BotPlayer.ts
 // > (done) Doc > JSDoc for TetriminoQueue.ts
 // > (done) Doc > JSDoc for BonusHandler.ts
