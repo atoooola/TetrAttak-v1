@@ -1,14 +1,26 @@
 // Define the ShapesTypes so it can be accessed from other classes as Tetrimino.shapesTypes
 
 
+/** TETRIMINO CLASS ////////////////////////////////////////////////////////////////////////
+ *   
+ */
+// ////////////////////////////////////////////////////////////////////////////////////////////
+// TETRIMINO MANAGEMENT
+// >> public spawnNewTetrimino(pShapeID:TetriminoShapeID):TetriminoShapeType 
+// >> public isEndGameTetriminoPosition(pGrid:Grid):boolean
+// >> public clone():Tetrimino
+// >> public updatePosition(pGrid:Grid, pFrameBetweenUpdate:number, pSkipTimeCounterControl:boolean = false):boolean
+// >> public drop(pGrid:Grid):boolean
+
+
+
+
 // Import dependencies
 import * as constants from './constants.js';
-//import p5 from 'p5';
 import { EventBus } from './eventBus.js';
 import { TetriminoQueue } from './tetriminoQueue.js';
 import { Grid } from './grid.js';
 import p5 from 'p5';
-//import p5 from 'p5';
 
 export type TetriminoShape = number[][];                                /// Define a type for tetriminoShape
 export type TetriminoShapeID = "I" | "O" | "T" | "S" | "Z" | "J" | "L" | "P" | "-";
@@ -173,11 +185,16 @@ export class Tetrimino {
     public set timeCounter(timeCounter) { this._timeCounter = timeCounter; }
     public set simulationMode(simulationMode) { this._simulationMode = simulationMode; }
     public set shapeObject(shapeObject) { this._shapeObject = shapeObject; }
-
   
-    // Add the Tetrimino with ID provided as parameter
-    // sets the initial position at the top center of the grid,
-    // and initializes the speed and elapsedTime properties.
+    /**
+     * Update existing tetrimino instance with a new Tetrimino shape whose shapeTypeID is provided as parameter 
+     * to the default sprawn position at the center of the grid.
+     * The timeCounter to calculate the fall is also reset
+     * !!! The tetrimino object envelop is reused, only the shape and position is reset 
+     * @param {TetriminoShapeID} pShapeID   // Shape ID
+     * @return {*}  {TetriminoShapeType}    // Tetrimino ShapeType handlet (shapeID, shape[], color, weight)
+     * @memberof Tetrimino
+     */
     public spawnNewTetrimino(pShapeID:TetriminoShapeID):TetriminoShapeType {
       this._shapeID = pShapeID;
       this._shapeObject = this._shapesTypes[pShapeID];
@@ -187,9 +204,13 @@ export class Tetrimino {
       return (this._shapeObject);
     }
   
-    // Check if tetrimino is in end-game situation
-    // true : endgame situation
-    // false : not end-egame situation
+    /**
+     * Check if the tetrimino is in an end-game situation (invalid position)
+     * Return true if this is an end-of game situation
+     * @param {Grid} pGrid
+     * @return {*}  {boolean}   true : endgame situation
+     * @memberof Tetrimino
+     */
     public isEndGameTetriminoPosition(pGrid:Grid):boolean {
       // check end of game situation where new tetrimino is invalid and we not in simulation mode
       if (!pGrid.isValidPosition(this._shapeObject, this._position) && this._simulationMode == false) {
@@ -199,9 +220,12 @@ export class Tetrimino {
         return false;
       }
     }
-  
-    // Clone a tetrimino and its shapes
-    // Shapes remains a shared reference
+
+    /**
+     * Clone a tetrimino object and its shape matrix (deep copy)
+     * @return {*}  {Tetrimino}       // Handler to the clone instance
+     * @memberof Tetrimino
+     */
     public clone():Tetrimino {
       const clone = new Tetrimino(
         this._tetriminoQueue,
@@ -225,9 +249,16 @@ export class Tetrimino {
       return clone;
     }
   
-    // Update active tetrimino position every pFrameBetweenUpdate frames
-    // pSkipTimeCounterControl boolean enable to by-pass wait cycle for simulation purpose
-    // return true if the position have changed
+    /**
+     * Update active tetrimino position. The vertical position is automatically increased every pFrameBetweenUpdate frames 
+     * If the next position is not valid, the tetrimino is added to the grid if this is possible or an end-game events is generated  
+     * When used in BOT move simulation, the paramer pSkipTimeCounterControl enable to by-pass wait cycle.
+     * @param {Grid} pGrid                                // active grid handler
+     * @param {number} pFrameBetweenUpdate                // number of frame between two vertical positions (fall speed) 
+     * @param {boolean} [pSkipTimeCounterControl=false]   // desactivate the wait period of pFrameBetweenUpdate frame
+     * @return {*}  {boolean}                             // true if the position have been updated
+     * @memberof Tetrimino
+     */
     public updatePosition(pGrid:Grid, pFrameBetweenUpdate:number, pSkipTimeCounterControl:boolean = false):boolean {
       
       // Update wait cycle counter
@@ -259,11 +290,15 @@ export class Tetrimino {
       return false; // position have not changed
     }
   
-    // move the Tetrimino down as long as it has a valid position.
-    // When it reaches an invalid position, the Tetrimino will be added to the grid, and the reset() method will be called to spawn a new Tetrimino.
-    // return true if the drop is successfull and false if an end-game situation have arised
+    /**
+     * move the Tetrimino down as long as it has a valid position.
+     * When it reaches an invalid position, the Tetrimino will be added to the grid, and the reset() method will be called to spawn a new Tetrimino.
+     * return true if the drop is successfull and false if an end-game situation have arised
+     * @param {Grid} pGrid        // active grid handler 
+     * @return {*}  {boolean}     // true if the drop has been successfull or false if end-game situation
+     * @memberof Tetrimino
+     */
     public drop(pGrid:Grid):boolean {
-//    while (pGrid.isValidPosition(this._shapeObject, { x: this._position.x, y: this._position.y + 1 })) {
       while (pGrid.isValidPosition(this._shapeObject, this._p5.createVector( this._position.x, this._position.y + 1 ))) {
         this._position.y++;
       }
