@@ -157,7 +157,7 @@ export class Tetrimino {
       ],
       color: constants.cColorMediumGrey,
       weight: 2,
-      probability: 5,
+      probability: 0.5,
     },
   };
 
@@ -172,7 +172,7 @@ export class Tetrimino {
   private _timeCounter: number; // Time counter controlling tetrimino fall to the next row
   private _simulationMode: boolean; // Used in simulation mode to avoid raising events
   private _shapeObject: TetriminoShapeType; // Tetrimino shape
-  private _shapesTypes: typeof Tetrimino.shapesTypes; // Reference to the static member shapesTypes for reverse compatibility
+  //private _shapesTypes: typeof Tetrimino.shapesTypes; // Reference to the static member shapesTypes for reverse compatibility
   private _p5: p5; // this._p5.js handler
 
   /**
@@ -218,7 +218,7 @@ export class Tetrimino {
     this._simulationMode = pSimulationMode;
 
     // Tetrimino shapes reference definition
-    this._shapesTypes = Tetrimino.shapesTypes; // for reverse compatibility
+    // this._shapesTypes = Tetrimino.shapesTypes; // for reverse compatibility
 
     // spawn an active tetrimino
     this._sprawnPosition = pPosition; // Use a copy
@@ -230,7 +230,6 @@ export class Tetrimino {
   // GETTERS & SETTERS FOR PUBLIC EXPOSURE
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
-  /* prettier-ignore */ public get shapesTypes()    { return this._shapesTypes; }
   /* prettier-ignore */ public get playerID()       { return this._playerID; }
   /* prettier-ignore */ public get shapeID()        { return this._shapeID; }
   /* prettier-ignore */ public get speed()          { return this._speed; }
@@ -240,7 +239,6 @@ export class Tetrimino {
   /* prettier-ignore */ public get simulationMode() { return this._simulationMode; }
   /* prettier-ignore */ public get shapeObject()    { return this._shapeObject; }
 
-  /* prettier-ignore */ public set shapesTypes(shapesTypes)       { this._shapesTypes = shapesTypes;   }
   /* prettier-ignore */ public set shapeID(shapeID)               { this._shapeID = shapeID; }
   /* prettier-ignore */ public set speed(speed)                   { this._speed = speed; }
   /* prettier-ignore */ public set timeCounter(timeCounter)       { this._timeCounter = timeCounter;  }
@@ -346,7 +344,7 @@ export class Tetrimino {
     );
 
     clone.timeCounter = this._timeCounter;
-    clone.shapesTypes = this._shapesTypes;
+    //clone.shapesTypes = this._shapesTypes;
 
     // create a deep copy of the this._shapeObject and assign it to the shapeObject property of the clone object
     // "JSON.stringify(this.shape)" converts object into a JSON string

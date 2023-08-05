@@ -2,13 +2,13 @@
 // Constant & parameters definition
 // ///////////////////////////////////////////////////////////////////
 
-import p5 from "p5";
+//import p5 from "p5";
 import { TetriminoShapeID } from './tetrimino.js';  
 
 // Debug & log
 export const cInputEventsDebug: boolean           = false;          // Debug Keyboard detection
 export const cScoringDebug: boolean               = false;          // DebudFlag
-export const cDebugSamePiece: boolean             = true;           // only use one piece (no random)
+export const cDebugSamePiece: boolean             = false;           // only use one piece (no random)
 export const cDebugPieceID: TetriminoShapeID      = "I";
 export const cDebugBotAttack: boolean             = true;           // activate keyboard to capture attack key
 export const cDebugGridClass: boolean             = false;          // dump grid before/after removal position
@@ -36,7 +36,7 @@ export const cMaxPlayersNb: number                = 2;              // 3 player 
 
 // Display control - Global
 export const cWidth: number                       = 800;
-export const cHeight: number                      = 550;
+export const cHeight: number                      = 580;
 export const cMainGridsToDisplay: number          = 2;              // Number of large grids displayed on the screen
 export const cGameMenuScreen: string              = "GameMenuScreen";
 export const cGameBoardScreen: string             = "GameBoardScreen";
@@ -173,6 +173,21 @@ export const cP1InputSettings: InputSettings = {
   attackOwn: 83, //s
   attackRight: 68 //d
 };
+
+// Input settings for controller
+export const cP1InputSettingsController: InputSettings = {
+  left: 999, // GamePad axes left
+  right: 999, // GamePad axes right
+  rotateLeft: 0, // A button 
+  rotateRight: 1, // B button
+  drop: 6, // LT Button  
+  accelerate: 999, // GamePad axes bottom
+  hold: 72, // RB Button
+  attackLeft: 14, // left cross left
+  attackOwn: 12, // feft cross up
+  attackRight: 15 // left cross right
+};
+
 
 // Player 2 default keyboard setting
 export const cP2iInputSettings:InputSettings = {

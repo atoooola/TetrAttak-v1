@@ -28,7 +28,7 @@ import { TetriminoShapeID } from './tetrimino.js';
 export class TetriminoQueue {
     private _batchSize: number;
     private _nbTetriminoShapes: number;
-    private _tetriminoShapesKeys: TetriminoShapeID[];
+    //private _tetriminoShapesKeys: TetriminoShapeID[];
     private _sumOfDefinedProbabilities: number;
     private _playersPositions: number[];
     //private _playersDone: number;
@@ -45,17 +45,12 @@ export class TetriminoQueue {
       this._batchSize = pBatchSize;
       this._nbTetriminoShapes = this.calculateNbTetriminoShapes();
       // gets all the enumerable property names (keys) of an object and returns them as an array of strings
-      // this._tetriminoShapesKeys = Object.keys(Tetrimino.shapesTypes);
-      this._tetriminoShapesKeys = Object.values(Tetrimino.shapesTypes).map(shapeType => shapeType.shapeID);
+      //this._tetriminoShapesKeys = Object.values(Tetrimino.shapesTypes).map(shapeType => shapeType.shapeID);
       this._sumOfDefinedProbabilities = 0;
-      for (const key of this._tetriminoShapesKeys) {
-        //this._sumOfDefinedProbabilities += Tetrimino.shapesTypes[key].probability;      
-        const shapeType = Object.values(Tetrimino.shapesTypes).find(shape => shape.shapeID === key);
-        if (shapeType) {
-            this._sumOfDefinedProbabilities += shapeType.probability;
-        } else {
-            console.warn(`Shape with shapeID ${key} not found.`);
-        }
+      
+      for (const key in Tetrimino.shapesTypes) {
+//      const shapeType = Object.values(Tetrimino.shapesTypes).find(shape => shape.shapeID === key);
+        this._sumOfDefinedProbabilities += Tetrimino.shapesTypes[key].probability;
       }
   
       // Status
@@ -110,10 +105,12 @@ export class TetriminoQueue {
       let randomValue = Math.random() * this._sumOfDefinedProbabilities;
       let cumulativeProbability = 0;
   
-      for (const key of this._tetriminoShapesKeys) {
+      for (const key in Tetrimino.shapesTypes) {
+      //for (const key of this._tetriminoShapesKeys) {
         cumulativeProbability += Tetrimino.shapesTypes[key].probability;
         if (randomValue < cumulativeProbability) {
-          return key;
+//        return key;
+          return Tetrimino.shapesTypes[key].shapeID;
         }
       }
   

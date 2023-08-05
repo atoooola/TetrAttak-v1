@@ -3,8 +3,7 @@ Refactor logging messages
 add & refactor to use "PlayerID" type instead of "number"
 Manage and display event messages for each player
 Manage priorities in attack queue (lifespan, age or spead)
-Display attack name insstead of ID
-
+Display attack name instead of ID
 
 # Feature List  
 ## Gameplay >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -89,7 +88,8 @@ Display attack name insstead of ID
 **done**hold&release > bug. store shape instead of shapeID but shapeID is needed for display not shape
 **done**hold&release > bug. hold keys keeps being down even when released
 **done**hold&release > bug. hold keys keeps being down even when released
-        hold&release > bug. released piece is added in the middle left or right border if larger than the current tetrimino (=> prevent releasing and send a message
+**done**hold&release > bug. released piece is added in the middle left or right border if larger than the current tetrimino (=> prevent releasing and send a message
+**done**hold&release > bug. continuously holding tetrimino freeze the drop / game 
 **done**accelerate > bug. Bot Acceleration is not maintained when the player 2 key is not maintained 
 **done**drop     > drop tetrimino to the bottom of the grid
 **done**drop     > bug. gameOver not detected as long as the drop key is pressed                     
@@ -143,7 +143,6 @@ Display attack name insstead of ID
 ## observability with open >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>  
 
  ---------------------------------------------------------------------------------------
-
 
 # Tetris scoring system
 Soft drop 1 x distance 

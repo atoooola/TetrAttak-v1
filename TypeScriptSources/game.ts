@@ -400,9 +400,6 @@ import p5 from 'p5';
       //this._p5.keyIsDown(pPlayerContext.inputSettings.drop) ||
       this._p5.keyIsDown(pPlayerContext.inputSettings.accelerate) ||
       this._p5.keyIsDown(pPlayerContext.inputSettings.hold) 
-      //this._p5.keyIsDown(pPlayerContext.inputSettings.leftAttack) ||
-      //this._p5.keyIsDown(pPlayerContext.inputSettings.ownAttack) ||
-      //this._p5.keyIsDown(pPlayerContext.inputSettings.rightAttack) 
     ) {
       // Handle inputs for the player
       if (pPlayerContext.keyMoveDelay >= constants.cKeyRepeatThreshold) {
@@ -424,6 +421,24 @@ import p5 from 'p5';
         } else if (this._p5.keyIsDown(pPlayerContext.inputSettings.hold)) {
           pPlayerContext.holdTetrimino();
         } 
+      }
+    }
+
+
+    let gamepad = navigator.getGamepads()[0];
+    // Manage controllers
+    // gamepad = navigator.getGamepads()[0];
+    if (gamepad) {
+      // cooldown period to avoid capturing too many events
+      if (pPlayerContext.keyMoveDelay >= constants.cKeyRepeatThreshold) {
+        pPlayerContext.keyMoveDelay = 0;      // init keyboard wait cycle
+        if (gamepad.axes[0] < -0.5) { pPlayerContext.tetrimino.moveHorizontally(pPlayerContext.grid, -1); } 
+        else if (gamepad.axes[0] > 0.5) { pPlayerContext.tetrimino.moveHorizontally(pPlayerContext.grid, 1); }
+        if (gamepad.axes[1] > 0.5) { pPlayerContext.tetrimino.speed = Math.max( constants.cAccelerateDefaultSpeed, pPlayerContext.gamelevel); 
+        } else { pPlayerContext.tetrimino.speed = pPlayerContext.gamelevel; }
+        if (gamepad.buttons[constants.cP1InputSettingsController.rotateLeft].pressed)  { pPlayerContext.tetrimino.rotate(pPlayerContext.grid, 1); }
+        if (gamepad.buttons[constants.cP1InputSettingsController.rotateRight].pressed) { pPlayerContext.tetrimino.rotate(pPlayerContext.grid, -1); }
+        if (gamepad.buttons[constants.cP1InputSettingsController.drop].pressed) { pPlayerContext.tetrimino.drop(pPlayerContext.grid); }
       }
     }
 

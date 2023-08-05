@@ -81,7 +81,7 @@ export class BonusHandler {
       bonusID: constants.cBonusPlus,
       color: [180, 0, 0], // Red
       name: "Plus in hold",
-      probability: 9.1,
+      probability: 0.1,
     },
   };
 

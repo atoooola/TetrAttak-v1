@@ -65,7 +65,7 @@ export class Tetrimino {
         // Status
         this._simulationMode = pSimulationMode;
         // Tetrimino shapes reference definition
-        this._shapesTypes = Tetrimino.shapesTypes; // for reverse compatibility
+        // this._shapesTypes = Tetrimino.shapesTypes; // for reverse compatibility
         // spawn an active tetrimino
         this._sprawnPosition = pPosition; // Use a copy
         // current shape (cells and rotations applied) will be set by the sprawnNew Tetrimino method()
@@ -74,7 +74,6 @@ export class Tetrimino {
     // ////////////////////////////////////////////////////////////////////////////////////////////
     // GETTERS & SETTERS FOR PUBLIC EXPOSURE
     // ////////////////////////////////////////////////////////////////////////////////////////////
-    /* prettier-ignore */ get shapesTypes() { return this._shapesTypes; }
     /* prettier-ignore */ get playerID() { return this._playerID; }
     /* prettier-ignore */ get shapeID() { return this._shapeID; }
     /* prettier-ignore */ get speed() { return this._speed; }
@@ -83,7 +82,6 @@ export class Tetrimino {
     /* prettier-ignore */ get timeCounter() { return this._timeCounter; }
     /* prettier-ignore */ get simulationMode() { return this._simulationMode; }
     /* prettier-ignore */ get shapeObject() { return this._shapeObject; }
-    /* prettier-ignore */ set shapesTypes(shapesTypes) { this._shapesTypes = shapesTypes; }
     /* prettier-ignore */ set shapeID(shapeID) { this._shapeID = shapeID; }
     /* prettier-ignore */ set speed(speed) { this._speed = speed; }
     /* prettier-ignore */ set timeCounter(timeCounter) { this._timeCounter = timeCounter; }
@@ -171,7 +169,7 @@ export class Tetrimino {
     clone() {
         const clone = new Tetrimino(this._tetriminoQueue, this._eventBus, this._playerID, this._shapeID, this._speed, this._color, this._position, this._p5);
         clone.timeCounter = this._timeCounter;
-        clone.shapesTypes = this._shapesTypes;
+        //clone.shapesTypes = this._shapesTypes;
         // create a deep copy of the this._shapeObject and assign it to the shapeObject property of the clone object
         // "JSON.stringify(this.shape)" converts object into a JSON string
         // JSON.parse() convert the JSON string back into a JavaScript object
@@ -448,7 +446,7 @@ Tetrimino.shapesTypes = {
         ],
         color: constants.cColorMediumGrey,
         weight: 2,
-        probability: 5,
+        probability: 0.5,
     },
 };
 //# sourceMappingURL=tetrimino.js.map
