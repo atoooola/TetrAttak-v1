@@ -26,10 +26,8 @@
 
 // Import dependencies with Tetrimino class
 import * as constants from './constants.js';
-import { BonusHandler } from './bonusHandler.js';
 import { Grid } from './grid.js'; // Replace './Grid' with the actual path to the Grid class file
 import { Tetrimino } from './tetrimino.js'; // Replace './Tetrimino' with the actual path to the Tetrimino class file
-
 
 // Bot class
 const cTopGrid = 0.33; // Top of grid = 25% of the top rows. Factor used to score grid configuration
