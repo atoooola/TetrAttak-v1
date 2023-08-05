@@ -5,6 +5,8 @@
  */
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // TETRIMINO MANAGEMENT
+// > private getShapeByShapeID(pShapeID: string): TetriminoShapeType
+// > private generateEmptyShapeType(): TetriminoShapeType
 // >> public spawnNewTetrimino(pShapeID:TetriminoShapeID):TetriminoShapeType 
 // >> public isEndGameTetriminoPosition(pGrid:Grid):boolean
 // >> public clone():Tetrimino
@@ -48,7 +50,7 @@ export class Tetrimino {
     pP5Handler, // this._p5.js handler
     pSimulationMode = false // Optional simulation mode for Not desabling events
     ) {
-        // Other object handlers  
+        // Other object handlers
         this._tetriminoQueue = pTetriminoQueue;
         this._eventBus = pEventBus;
         this._p5 = pP5Handler;
@@ -65,31 +67,65 @@ export class Tetrimino {
         // Tetrimino shapes reference definition
         this._shapesTypes = Tetrimino.shapesTypes; // for reverse compatibility
         // spawn an active tetrimino
-        this._sprawnPosition = pPosition; // Use a copy 
+        this._sprawnPosition = pPosition; // Use a copy
         // current shape (cells and rotations applied) will be set by the sprawnNew Tetrimino method()
         this._shapeObject = this.spawnNewTetrimino(pShapeID);
     }
     // ////////////////////////////////////////////////////////////////////////////////////////////
     // GETTERS & SETTERS FOR PUBLIC EXPOSURE
     // ////////////////////////////////////////////////////////////////////////////////////////////
-    get shapesTypes() { return this._shapesTypes; }
-    get playerID() { return this._playerID; }
-    get shapeID() { return this._shapeID; }
-    get speed() { return this._speed; }
-    get position() { return this._position; }
-    get color() { return this._color; }
-    get timeCounter() { return this._timeCounter; }
-    get simulationMode() { return this._simulationMode; }
-    get shapeObject() { return this._shapeObject; }
-    set shapesTypes(shapesTypes) { this._shapesTypes = shapesTypes; }
-    set shapeID(shapeID) { this._shapeID = shapeID; }
-    set speed(speed) { this._speed = speed; }
-    set timeCounter(timeCounter) { this._timeCounter = timeCounter; }
-    set simulationMode(simulationMode) { this._simulationMode = simulationMode; }
-    set shapeObject(shapeObject) { this._shapeObject = shapeObject; }
+    /* prettier-ignore */ get shapesTypes() { return this._shapesTypes; }
+    /* prettier-ignore */ get playerID() { return this._playerID; }
+    /* prettier-ignore */ get shapeID() { return this._shapeID; }
+    /* prettier-ignore */ get speed() { return this._speed; }
+    /* prettier-ignore */ get position() { return this._position; }
+    /* prettier-ignore */ get color() { return this._color; }
+    /* prettier-ignore */ get timeCounter() { return this._timeCounter; }
+    /* prettier-ignore */ get simulationMode() { return this._simulationMode; }
+    /* prettier-ignore */ get shapeObject() { return this._shapeObject; }
+    /* prettier-ignore */ set shapesTypes(shapesTypes) { this._shapesTypes = shapesTypes; }
+    /* prettier-ignore */ set shapeID(shapeID) { this._shapeID = shapeID; }
+    /* prettier-ignore */ set speed(speed) { this._speed = speed; }
+    /* prettier-ignore */ set timeCounter(timeCounter) { this._timeCounter = timeCounter; }
+    /* prettier-ignore */ set simulationMode(simulationMode) { this._simulationMode = simulationMode; }
+    /* prettier-ignore */ set shapeObject(shapeObject) { this._shapeObject = shapeObject; }
     // ////////////////////////////////////////////////////////////////////////////////////////////
     // TETRIMINO MANAGEMENT
     // ////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * Return a TetritiminoShapeType based on its pShapeID instead of key
+     * @static
+     * @param {string} pShapeID
+     * @return {*}  {(TetriminoShapeType | null)}
+     * @memberof Tetrimino
+     */
+    getShapeByShapeID(pShapeID) {
+        for (let key in Tetrimino.shapesTypes) {
+            if (Tetrimino.shapesTypes[key].shapeID === pShapeID) {
+                return Tetrimino.shapesTypes[key];
+            }
+        }
+        // Log an error
+        if (constants.cLogErrorText) {
+            console.log("Tetrimino.ts, getShapeByShapeID, playerID " + this._playerID + "Unable to find shapeType: ," + pShapeID);
+        }
+        return this.generateEmptyShapeType(); // Return null if no matching shape is found
+    }
+    /**
+     * Generate an empty shapeType object
+     * @private
+     * @return {*}  {TetriminoShapeType}
+     * @memberof Tetrimino
+     */
+    generateEmptyShapeType() {
+        return {
+            shapeID: constants.cNullID,
+            shape: [],
+            color: [0, 0, 0],
+            weight: 0,
+            probability: 0,
+        };
+    }
     /**
      * Update existing tetrimino instance with a new Tetrimino shape whose shapeTypeID is provided as parameter
      * to the default sprawn position at the center of the grid.
@@ -103,12 +139,11 @@ export class Tetrimino {
         this._shapeID = pShapeID;
         //this._shapeObject = this._shapesTypes[pShapeID];
         //const shapeType = Object.values(Tetrimino.shapesTypes).find(shape => shape.shapeID === key);
-        this._shapeObject = Object.values(Tetrimino.shapesTypes).find(shape => shape.shapeID === pShapeID);
-        this._shapeObject = Object.values(Tetrimino.shapesTypes).find(shape => shape.shapeID === pShapeID);
+        this._shapeObject = this.getShapeByShapeID(pShapeID);
         //this._position = createVector(floor(pGrid.columnsNb / 2) - 1, 0);
-        this._position = Object.assign({}, this._sprawnPosition); // Use a copy 
+        this._position = Object.assign({}, this._sprawnPosition); // Use a copy
         this._timeCounter = 0;
-        return (this._shapeObject);
+        return this._shapeObject;
     }
     /**
      * Check if the tetrimino is in an end-game situation (invalid position)
@@ -119,7 +154,8 @@ export class Tetrimino {
      */
     isEndGameTetriminoPosition(pGrid) {
         // check end of game situation where new tetrimino is invalid and we not in simulation mode
-        if (!pGrid.isValidPosition(this._shapeObject, this._position) && this._simulationMode == false) {
+        if (!pGrid.isValidPosition(this._shapeObject, this._position) &&
+            this._simulationMode == false) {
             this._eventBus.emit(constants.cEventGameOver, this._playerID);
             return true;
         }
@@ -158,7 +194,8 @@ export class Tetrimino {
             this._timeCounter += this._speed;
         }
         // If the time/frame interval have been passed then move the shape one line down
-        if (this._timeCounter >= pFrameBetweenUpdate || pSkipTimeCounterControl == true) {
+        if (this._timeCounter >= pFrameBetweenUpdate ||
+            pSkipTimeCounterControl == true) {
             if (pGrid.isValidPosition(this._shapeObject, this._p5.createVector(this._position.x, this._position.y + 1))) {
                 // Valid position on the next row => Move one line down
                 if (!pSkipTimeCounterControl) {
@@ -170,7 +207,7 @@ export class Tetrimino {
                 // Add to shape to the grid then generate a new tetrimino on the top
                 pGrid.addTetriminoToGrid(this);
                 this.spawnNewTetrimino(this._tetriminoQueue.getNext(this._playerID));
-                this._eventBus.emit(constants.cEventTetriminoAdded, this._playerID); // Emit event for updating score       
+                this._eventBus.emit(constants.cEventTetriminoAdded, this._playerID); // Emit event for updating score
                 this.isEndGameTetriminoPosition(pGrid); // check end of game situation where new tetrimino is invalid
             }
             if (!pSkipTimeCounterControl) {
@@ -196,7 +233,7 @@ export class Tetrimino {
         this.spawnNewTetrimino(this._tetriminoQueue.getNext(this._playerID));
         if (this._simulationMode == false) {
             // if not in simulation mode generate event for player metrics update and sending attack events
-            this._eventBus.emit(constants.cEventTetriminoAdded, this._playerID); // Emit event for updating score       
+            this._eventBus.emit(constants.cEventTetriminoAdded, this._playerID); // Emit event for updating score
             return this.isEndGameTetriminoPosition(pGrid); // check end of game situation where new tetrimino is invalid
         }
         return true;
@@ -230,7 +267,7 @@ export class Tetrimino {
      */
     rotate(pGrid, pRotationsNb = 1) {
         const rotationCount = Math.abs(pRotationsNb); // get the absolute number of rotations
-        const isClockwise = pRotationsNb > 0; // determine the direction based on the sign of pRotationsNb   
+        const isClockwise = pRotationsNb > 0; // determine the direction based on the sign of pRotationsNb
         for (let i = 0; i < rotationCount; i++) {
             //let newShapeObject = this._shapeObject;
             let newShapeObject = Object.assign({}, this._shapeObject); // Create a copy of the shapeObject
@@ -260,7 +297,7 @@ export class Tetrimino {
         // creates a new array with a length of cols of the transposed matrix.
         const transposed = new Array(cols)
             .fill(null) // fill each element with null
-            .map(() => new Array(rows).fill(0)); // for each row, create an array of rows elements 
+            .map(() => new Array(rows).fill(0)); // for each row, create an array of rows elements
         for (let row = 0; row < rows; row++) {
             for (let col = 0; col < cols; col++) {
                 if (pClockwise) {
@@ -315,7 +352,7 @@ export class Tetrimino {
      * @memberof Tetrimino
      */
     displayShadow(pGrid, pXOffset, pYOffset, pColor) {
-        // clone this._position object 
+        // clone this._position object
         // The cloned object is then assigned to the variable shadowPositionCopy.
         let shadowPositionCopy = Object.assign({}, this._position);
         //while (pGrid.isValidPosition(this._shapeObject, { x: shadowPositionCopy.x, y: shadowPositionCopy.y + 1 })) {
@@ -336,14 +373,14 @@ export class Tetrimino {
  */
 Tetrimino.shapesTypes = {
     first: {
-        shapeID: "I",
+        shapeID: constants.cITetriminoID,
         shape: [[1, 1, 1, 1]],
         color: constants.cColorMediumGrey,
         weight: 1,
         probability: 5,
     },
     second: {
-        shapeID: "O",
+        shapeID: constants.cOTetriminoID,
         shape: [
             [1, 1],
             [1, 1],
@@ -353,7 +390,7 @@ Tetrimino.shapesTypes = {
         probability: 1,
     },
     third: {
-        shapeID: "T",
+        shapeID: constants.cTTetriminoID,
         shape: [
             [0, 1, 0],
             [1, 1, 1],
@@ -363,7 +400,7 @@ Tetrimino.shapesTypes = {
         probability: 1,
     },
     fourth: {
-        shapeID: "S",
+        shapeID: constants.cSTetriminoID,
         shape: [
             [0, 1, 1],
             [1, 1, 0],
@@ -373,7 +410,7 @@ Tetrimino.shapesTypes = {
         probability: 1,
     },
     fifth: {
-        shapeID: "Z",
+        shapeID: constants.cZTetriminoID,
         shape: [
             [1, 1, 0],
             [0, 1, 1],
@@ -383,7 +420,7 @@ Tetrimino.shapesTypes = {
         probability: 1,
     },
     sixth: {
-        shapeID: "J",
+        shapeID: constants.cJTetriminoID,
         shape: [
             [1, 0, 0],
             [1, 1, 1],
@@ -393,7 +430,7 @@ Tetrimino.shapesTypes = {
         probability: 1,
     },
     seventh: {
-        shapeID: "L",
+        shapeID: constants.cLTetriminoID,
         shape: [
             [0, 0, 1],
             [1, 1, 1],
@@ -403,7 +440,7 @@ Tetrimino.shapesTypes = {
         probability: 1,
     },
     eigth: {
-        shapeID: "P",
+        shapeID: constants.cPlusTetrimino,
         shape: [
             [0, 1, 0],
             [1, 1, 1],
