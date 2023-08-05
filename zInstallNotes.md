@@ -1,57 +1,51 @@
-https://codesandbox.io/s/p5js-with-typescript-8rgs6?file=/src/app.ts:0-6
-https://dev.to/tendonnman/how-to-use-p5js-with-typescript-and-webpack-57ae
-
-/// Visual studio code extensions
+# Visual studio code extensions
+## List of add-ins
 GitLens — Git supercharged https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens
 Prettier - Code formatter https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode
 Live server https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer
 GitHub Copilot https://github.com/features/copilot
 javascript booster https://marketplace.visualstudio.com/items?itemName=sburg.vscode-javascript-booster
-Document This https://marketplace.visualstudio.com/items?itemName=oouo-diogo-perdigao.docthis
 
-// Generate JSDoc annotation with "document this" ctrl+alt+d + ctrl+alt+d
-// Search text within all project ctrl+shift+f
+## JSDoc
+[Document This add-in](https://marketplace.visualstudio.com/items?itemName=oouo-diogo-perdigao.docthis)
+Generate JSDoc annotation with "document this" `ctrl+alt+d + ctrl+alt+d`
+Search text within all project ctrl+shift+f
 
+## Typescript configuration //////////////
+`npm install -g typescript`                    // Install TypeScript
+`npm install typescript ts-node --save-dev`    // Install dependencies: 
 
-/// Typescript configuration //////////////
-// npm install -g typescript                    // Install TypeScript
-// npm install typescript ts-node --save-dev    // Install dependencies: 
+## Compile typescript code
+`npx tsc --init`                               // Setup Typescript compiler options 
+`npx tsc`                                      // Compile .ts files and generate .js
+`npx tsc --outDir compiledJs`                  // Compile .ts files and generate .js in "compiledJS" folder
+`npx tsc -p TypeScriptSources --outDir .`      // from root folder, compile .ts file in TypeScriptSources and generate results at the root
 
-/// Install p5 & types to enable typescript and instance mode
-// npm install p5
-// npm install @types/p5
+## Install p5 & types to enable typescript and instance mode
+`npm install p5`
+`npm install @types/p5`
 
-/// Compile typescript code
-// npx tsc --init                               // Setup Typescript compiler options 
-// npx tsc                                      // Compile .ts files and generate .js
-// npx tsc --outDir compiledJs                  // Compile .ts files and generate .js in "compiledJS" folder
-// npx tsc -p TypeScriptSources --outDir .      // from root folder, compile .ts file in TypeScriptSources and generate results at the root
+[p5.js & typescript](https://codesandbox.io/s/p5js-with-typescript-8rgs6?file=/src/app.ts:0-6)
+[p5.js, typescript & webpack](https://dev.to/tendonnman/how-to-use-p5js-with-typescript-and-webpack-57ae)
 
-// To for browser mode for the code generated "--module ESNext"
+# Keboard shortuts
+Note pretty print : ctrl k + ctrl f or shift alt f
+Cross-file search ctrl + shift + f
+JSDOC annotation ctrl + alt + d two times
 
+#Markdown cheat-sheet
+https://www.markdownguide.org/cheat-sheet
+# H1 ## H2 ### H3
+**bold text** *italicized text*
+> blockquote
+1. First item 2. Second item
+- First item - Second item
+`code`
+Horizontal Rule	---
+Link	[title](https://www.example.com)
+Image	![alt text](image.jpg)
 
-
-// Note pretty print : ctrl k + ctrl f or shift alt f
-// Cross-file search ctrl + shift + f
-
-
-Error with the "import p5 from 'p5';" ----------------------------------------------------------
-"Loading index.html page i got the error "127.0.0.1/:1  Uncaught TypeError: Failed to resolve module specifier "p5". Relative references must start with either "/", "./", or "../".""
-
-The error message you're seeing suggests that the browser is having trouble locating the p5 module. This is because browsers don't understand node_modules and can't import modules from there directly. In a typical front-end project, you would use a bundler like Webpack or Parcel to bundle your JavaScript files and their dependencies into a single file (or a few files) that can be served to the browser. These bundlers understand node_modules and can include your dependencies in the bundle.
-
-Here's a basic setup with Parcel, which is simpler to use than Webpack:
-"npm install -g parcel-bundler"
-
----- 
-
-It looks like you want to use TypeScript with p5.js library and bundle it for a browser. The TypeScript code you provided and HTML structure are generally fine but there are a couple of issues you should address:
-
-Importing p5.js in the HTML file: This line <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script> in your HTML isn't necessary because you are already importing it in your TypeScript file (main.ts). The p5 library will be bundled with your code when it is transpiled and bundled.
-
-Transpiling TypeScript to JavaScript: Browsers do not understand TypeScript directly. Therefore, your TypeScript code needs to be transpiled into JavaScript. This can be done using a tool like webpack or Parcel with TypeScript loader / plugin.
-
-Here's an example on how to set up a simple TypeScript and webpack configuration:
+# Webpack for TypeScript  configuration:
 
 1. Install the necessary dependencies:
 

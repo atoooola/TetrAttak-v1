@@ -49,7 +49,13 @@ export class TetriminoQueue {
       this._tetriminoShapesKeys = Object.values(Tetrimino.shapesTypes).map(shapeType => shapeType.shapeID);
       this._sumOfDefinedProbabilities = 0;
       for (const key of this._tetriminoShapesKeys) {
-        this._sumOfDefinedProbabilities += Tetrimino.shapesTypes[key].probability;
+        //this._sumOfDefinedProbabilities += Tetrimino.shapesTypes[key].probability;      
+        const shapeType = Object.values(Tetrimino.shapesTypes).find(shape => shape.shapeID === key);
+        if (shapeType) {
+            this._sumOfDefinedProbabilities += shapeType.probability;
+        } else {
+            console.warn(`Shape with shapeID ${key} not found.`);
+        }
       }
   
       // Status

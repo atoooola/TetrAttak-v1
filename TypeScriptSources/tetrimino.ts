@@ -84,7 +84,7 @@ export class Tetrimino {
         shape: [[1, 1, 1, 1]],
         color: constants.cColorMediumGrey, 
         weight: 1,
-        probability: 1,
+        probability: 5,
       },
       second: {
         shapeID: "O",
@@ -249,6 +249,17 @@ export class Tetrimino {
   // TETRIMINO MANAGEMENT
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
+
+    static getShapeByShapeID(pShapeID: string): TetriminoShapeType | null {
+      for (let key in Tetrimino.shapesTypes) {
+          if (Tetrimino.shapesTypes[key].shapeID === pShapeID) {
+              return Tetrimino.shapesTypes[key];
+          }
+      }
+      return null; // Return null if no matching shape is found
+  }
+
+
     /**
      * Update existing tetrimino instance with a new Tetrimino shape whose shapeTypeID is provided as parameter 
      * to the default sprawn position at the center of the grid.
@@ -260,7 +271,11 @@ export class Tetrimino {
      */
     public spawnNewTetrimino(pShapeID:TetriminoShapeID):TetriminoShapeType {
       this._shapeID = pShapeID;
-      this._shapeObject = this._shapesTypes[pShapeID];
+      //this._shapeObject = this._shapesTypes[pShapeID];
+      //const shapeType = Object.values(Tetrimino.shapesTypes).find(shape => shape.shapeID === key);
+      this._shapeObject = Object.values(Tetrimino.shapesTypes).find(shape => shape.shapeID === pShapeID);
+      this._shapeObject = Object.values(Tetrimino.shapesTypes).find(shape => shape.shapeID === pShapeID);
+
       //this._position = createVector(floor(pGrid.columnsNb / 2) - 1, 0);
       this._position = Object.assign({}, this._sprawnPosition); // Use a copy 
       this._timeCounter = 0;
