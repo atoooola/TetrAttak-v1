@@ -11,6 +11,7 @@
 // >> public updatePosition(pGrid:Grid, pFrameBetweenUpdate:number, pSkipTimeCounterControl:boolean = false):boolean
 // >> public drop(pGrid:Grid):boolean
 // >> public moveHorizontally(pGrid:Grid, pXVector:number):boolean
+// >> public rotate(pGrid:Grid, pRotationsNb:number = 1):boolean
 // >> public public transpose(pMatrix:TetriminoShape, pClockwise:boolean = true):TetriminoShape
 // >> public display(xOffset:number, yOffset:number, pCellSize:number, pColor:number[] = this._color, pPosition = this._position, pTakeWeightIntoAccount = true):void
 // >> public displayShadow(pGrid:Grid, pXOffset:number, pYOffset:number, pColor:number[]):void
@@ -24,6 +25,19 @@ import * as constants from './constants.js';
  * @class Tetrimino
  */
 export class Tetrimino {
+    /**
+     * Creates an instance of Tetrimino.
+     * @param {TetriminoQueue} pTetriminoQueue            // Shared TetriminoQueue handler
+     * @param {EventBus} pEventBus                        // Shared EventBus handler
+     * @param {number} pPlayerID                          // ID of the player owning the Tetrimino
+     * @param {TetriminoShapeID} pShapeID                 // ShapeID of the Tetrimino
+     * @param {number} pPlayerLevel                       // Player Level (to define fall speed)
+     * @param {number[]} pColor                           // Tetrimino Color
+     * @param {p5.Vector} pPosition                       // X,Y Position
+     * @param {p5} pP5Handler                             // Handler to active p5.js instance
+     * @param {boolean} [pSimulationMode=false]           // Simulation mode (used by BotPlayer to desactive sync with sreen frame refresh )
+     * @memberof Tetrimino
+     */
     constructor(pTetriminoQueue, // Shared tetrimino queue handler
     pEventBus, // Shared bus event handler
     pPlayerID, // ID of the player
@@ -87,7 +101,10 @@ export class Tetrimino {
      */
     spawnNewTetrimino(pShapeID) {
         this._shapeID = pShapeID;
-        this._shapeObject = this._shapesTypes[pShapeID];
+        //this._shapeObject = this._shapesTypes[pShapeID];
+        //const shapeType = Object.values(Tetrimino.shapesTypes).find(shape => shape.shapeID === key);
+        this._shapeObject = Object.values(Tetrimino.shapesTypes).find(shape => shape.shapeID === pShapeID);
+        this._shapeObject = Object.values(Tetrimino.shapesTypes).find(shape => shape.shapeID === pShapeID);
         //this._position = createVector(floor(pGrid.columnsNb / 2) - 1, 0);
         this._position = Object.assign({}, this._sprawnPosition); // Use a copy 
         this._timeCounter = 0;
@@ -323,7 +340,7 @@ Tetrimino.shapesTypes = {
         shape: [[1, 1, 1, 1]],
         color: constants.cColorMediumGrey,
         weight: 1,
-        probability: 1,
+        probability: 5,
     },
     second: {
         shapeID: "O",
