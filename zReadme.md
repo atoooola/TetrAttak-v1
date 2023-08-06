@@ -144,3 +144,21 @@ npx webpack
 This will create a dist directory with the main.js file that is the bundled version of your TypeScript code along with p5.js. This main.js file is the one you are linking to in your HTML file.
 
 Remember, each time you make changes to your TypeScript file, you need to rebuild your project so the changes are reflected in the JavaScript file. You might want to set up a "watch" script or use webpack-dev-server for a smoother development experience.
+
+# Unit test with Jest and VS Code testing API and Test Explorer UI.
+1. Install Dependencies `npm install jest ts-jest @types/jest --save-dev`
+2. Create a jest.config.js file in the root of your project:
+```javascript
+      // jest.config.js 
+      module.exports = {
+        preset: 'ts-jest',
+        testEnvironment: 'node',
+        testMatch: ['<rootdir>/Tests/**/*.test.ts'],
+      };
+```
+3. install the `ts-jest` package and configure it as a Jest preset: `npm install jest ts-jest @types/jest --save-dev`
+> jest is the testing framework, ts-jest is the TypeScript support for Jest, and @types/jest provides TypeScript typings for Jest.
+4. Configure Jest with the ts-jest preset In your Jest configuration file (jest.config.js), specify `ts-jest` as the preset: preset: `"ts-jest",`
+
+
+
