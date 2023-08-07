@@ -156,7 +156,7 @@ BonusHandler.bonusTypes = {
         bonusID: constants.cBonusPlus,
         color: [180, 0, 0],
         name: "Plus in hold",
-        probability: 9.1,
+        probability: 0.1,
     },
 };
 /////////////////////////////////////// END OF CODE ///////////////////////////////////////

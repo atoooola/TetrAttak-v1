@@ -4,7 +4,7 @@
 // Debug & log
 export const cInputEventsDebug = false; // Debug Keyboard detection
 export const cScoringDebug = false; // DebudFlag
-export const cDebugSamePiece = true; // only use one piece (no random)
+export const cDebugSamePiece = false; // only use one piece (no random)
 export const cDebugPieceID = "I";
 export const cDebugBotAttack = true; // activate keyboard to capture attack key
 export const cDebugGridClass = false; // dump grid before/after removal position
@@ -27,7 +27,7 @@ export const cDefaultPlayersNb = 2;
 export const cMaxPlayersNb = 2; // 3 player max
 // Display control - Global
 export const cWidth = 800;
-export const cHeight = 550;
+export const cHeight = 580;
 export const cMainGridsToDisplay = 2; // Number of large grids displayed on the screen
 export const cGameMenuScreen = "GameMenuScreen";
 export const cGameBoardScreen = "GameBoardScreen";
@@ -134,6 +134,19 @@ export const cP1InputSettings = {
     attackLeft: 81,
     attackOwn: 83,
     attackRight: 68 //d
+};
+// Input settings for controller
+export const cP1InputSettingsController = {
+    left: 999,
+    right: 999,
+    rotateLeft: 0,
+    rotateRight: 1,
+    drop: 6,
+    accelerate: 999,
+    hold: 72,
+    attackLeft: 14,
+    attackOwn: 12,
+    attackRight: 15 // left cross right
 };
 // Player 2 default keyboard setting
 export const cP2iInputSettings = {

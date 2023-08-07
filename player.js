@@ -284,33 +284,42 @@ export class Player {
      * if the hold position is empty, the next tetrimino is used
      * if the hold position is occupied, the tetrimino in the hold position is switch with active tetrimino
      * hold command can only be used once for each tetrimino
-     * return false if there was no tetrimno previously held and true instead
+     * return false if the action cannot be performed (holded Tetrimino cannot be released into the grid or borders or bottom)
      * @return {*}  {Boolean}
      * @memberof Player
      */
     holdTetrimino() {
-        let holdWasEmpty;
+        let holdSuccess = false;
         if (this._holdedTetrimino === null) {
             // If there is no held Tetrimino, put a copy of the current Tetrimino in hold
             this._holdedTetrimino = this._tetrimino.clone();
+            this._holdedTetrimino.position.x = 0; // No more position into the grid
+            this._holdedTetrimino.position.y = 0;
             this._tetrimino.spawnNewTetrimino(this._tetriminoQueue.getNext(this._playerID));
-            holdWasEmpty = false;
+            holdSuccess = true;
         }
         else {
             // If there is already a held Tetrimino, swap it with the current Tetrimino
-            const tempShape = this._tetrimino.shapeObject;
-            const tempShapeID = this._tetrimino.shapeID;
-            this._tetrimino.shapeID = this._holdedTetrimino.shapeID;
-            this._tetrimino.shapeObject = this._holdedTetrimino.shapeObject;
-            this._holdedTetrimino.shapeObject = tempShape;
-            this._holdedTetrimino.shapeID = tempShapeID;
-            holdWasEmpty = true;
+            // check if the holden Tetrimino can be released at current position
+            if (this.grid.isValidPosition(this._holdedTetrimino.shapeObject, this._tetrimino.position)) {
+                // if the Holded Tetrimino can be relased here
+                const tempShape = this._tetrimino.shapeObject;
+                const tempShapeID = this._tetrimino.shapeID;
+                this._tetrimino.shapeID = this._holdedTetrimino.shapeID;
+                this._tetrimino.shapeObject = this._holdedTetrimino.shapeObject;
+                this._holdedTetrimino.shapeObject = tempShape;
+                this._holdedTetrimino.shapeID = tempShapeID;
+                holdSuccess = true;
+            }
+            else {
+                console.log("Tetrimino.ts, holdTetrimino(), playerID " + this.playerID + " Invalid release position. Cannot swap Tetriminos !");
+            }
         }
         // Reset the time counter and prevent holding again until the current Tetrimino is placed
-        this._tetrimino.timeCounter = 0;
+        // this._tetrimino.timeCounter = 0;
         // Emit hold event
         this._eventBus.emit(constants.cEventHoldTetrimino, this._playerID);
-        return holdWasEmpty;
+        return holdSuccess;
     }
     /**
      * Send current active attack to the target player specified and remove it from queue
@@ -502,9 +511,9 @@ export class Player {
         let yOffset = pYOffset;
         nextTetriminos.forEach((tetriminoShapeID, index) => {
             const tetrimino = new Tetrimino(this._tetriminoQueue, this._eventBus, this._playerID, tetriminoShapeID, this._gamelevel, constants.cTetriminoDefaultColor, this._p5.createVector(Math.floor(this._grid.columnsNb / 2) - 1, 0), this._p5);
-            tetrimino.position.x = 0; //by default, new tetrimino are centered
+            tetrimino.position.x = 0; //by default, new tetrimino are centered => flush value to zero 
             const xOffset = pXOffset + this._grid.columnsNb * this._cellSize + constants.cNextTetriminoGridXOffset;
-            //const yOffset = pYOffset + (index * cNextTetriminoHeight) ;
+            // const yOffset = pYOffset + (index * cNextTetriminoHeight) ;
             // Calculate the y offset based on the number of shape rows
             const tetriminoHeight = tetrimino.shapeObject.shape.length; // Number of rows in tetrimino shape
             tetrimino.display(xOffset, yOffset, this._cellSize * constants.cNextTetriminoZoomFactor, this._tetrimino.color);
@@ -536,7 +545,8 @@ export class Player {
         this._p5.text(`HOLD`, xOffset, yOffset + 5);
         // Display the held tetrimino
         if (typeof this._holdedTetrimino === 'object' && this._holdedTetrimino !== null) {
-            this._holdedTetrimino.position.x = 0; //by default, the hold tetrimino is centered
+            //this._holdedTetrimino.position.x = 0; //by default, the hold tetrimino is centered
+            //this._holdedTetrimino.position.y = 0; //by default, the hold tetrimino is centered
             this._holdedTetrimino.display(xOffset, yOffset + pTextSize * 0.8, this._cellSize * constants.cNextTetriminoZoomFactor, this._holdedTetrimino.color);
         }
         this._p5.pop(); // restore context
