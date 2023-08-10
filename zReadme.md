@@ -159,6 +159,7 @@ Remember, each time you make changes to your TypeScript file, you need to rebuil
 3. install the `ts-jest` package and configure it as a Jest preset: `npm install jest ts-jest @types/jest --save-dev`
 > jest is the testing framework, ts-jest is the TypeScript support for Jest, and @types/jest provides TypeScript typings for Jest.
 4. Configure Jest with the ts-jest preset In your Jest configuration file (jest.config.js), specify `ts-jest` as the preset: preset: `"ts-jest",`
+5. to run test scripts `npm tests`
 
 
 
