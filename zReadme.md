@@ -189,11 +189,13 @@ module.exports = {
 ```javascript
 // make p5 works
 npm install p5
+npm install -D @types/p5
 // import  packages "jest-canvas-mock" and "canvas-prebuilt" to mimit HTML dom
 npm install @mapbox/node-pre-gyp --save-dev
 // to address deprecation of the node-pre-gyp package. used for building and installing precompiled binaries of native Node.js modules.
 // upgrade from the non-scoped node-pre-gyp package to the @mapbox/node-pre-gyp
 npm install jest-canvas-mock --save-dev
+5. to run test scripts `npm tests`
 
 
 
