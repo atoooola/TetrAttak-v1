@@ -1,11 +1,12 @@
 // Import the Grid class and any other dependencies you need for the tests
-import gridProxy from '../Source/gridProxy';
-import { EventBus } from '../Source/eventBus';
-import { BonusHandler } from '../Source/bonusHandler';
-import { Tetrimino } from '../Source/tetrimino.js';
-import { TetriminoShapeType } from '../Source/tetrimino.js';
-import * as constants from '../Source/constants'; 
-import * as p5 from 'p5';
+import { GridProxy } from '@Tests/gridProxy';
+import { EventBus } from '@Source/eventBus';
+import { BonusHandler } from '@Source/bonusHandler';
+import { Tetrimino } from '@Source/tetrimino';
+import { TetriminoShapeType } from '@Source/tetrimino';
+import * as constants from '@Source/constants'; 
+import p5 from 'p5';
+//import * as p5 from 'p5';
 
 
 // Mock dependencies
@@ -14,7 +15,7 @@ import * as p5 from 'p5';
 
 // Create a test suite for the Grid class
 describe('Grid', () => {
-    let grid:gridProxy;
+    let gridProxy:GridProxy;
     let eventBus:EventBus;
     let bonusHandler:BonusHandler;
     let p5Handler:p5;
@@ -25,7 +26,7 @@ describe('Grid', () => {
       p5Handler = new p5(() => {});
       eventBus = new EventBus();
       bonusHandler = new BonusHandler(pPlayerID, p5Handler);
-      grid = new gridProxy(
+      gridProxy = new GridProxy(
         constants.cNbRows,
         constants.cNbColumns,
         constants.cCellSize,
@@ -43,17 +44,17 @@ describe('Grid', () => {
   ////////////////////////////////////////////////////////////////////////////////////////////////////////
   //  Test case for: public isCellEmpty(pRow: number, pCol: number):boolean
   
-  it('grid.isCellEmpty(pRow:number, pCol:number)should return true if the cell in the grid is empty', () => {
+  it('gridProxy.isCellEmpty(pRow:number, pCol:number)should return true if the cell in the grid is empty', () => {
     // Set up test data
     const pRow = 0; // Replace with the desired row number for testing
     const pCol = 0; // Replace with the desired column number for testing
 
     // Assuming the cell content is set to constants.cEmptyPos in the grid cells
     // You may need to set up the grid cells with empty content depending on your Grid class implementation
-    grid._cells[pRow][pCol].content = constants.cEmptyPos;
+    gridProxy._cells[pRow][pCol].content = constants.cEmptyPos;
 
     // Call the method being tested
-    const result = grid.isCellEmpty(pRow, pCol);
+    const result = gridProxy.isCellEmpty(pRow, pCol);
 
     // Assert that the result is true (indicating that the cell is empty)
     expect(result).toBe(true);
@@ -67,10 +68,10 @@ describe('Grid', () => {
 
     // Assuming all cells in the row are set to constants.cEmptyPos in the grid cells
     // You may need to set up the grid cells with empty content depending on your Grid class implementation
-    grid._cells[pRow].forEach((cell) => (cell.content = constants.cEmptyPos));
+    gridProxy._cells[pRow].forEach((cell) => (cell.content = constants.cEmptyPos));
 
     // Call the method being tested
-    const result = grid.testIsLineEmpty(pRow);
+    const result = gridProxy.testIsLineEmpty(pRow);
 
     // Assert that the result is true (indicating that all cells in the row are empty)
     expect(result).toBe(true);
@@ -82,12 +83,12 @@ describe('Grid', () => {
 
     // Assuming only one cell in the row is not empty, the rest are set to constants.cEmptyPos in the grid cells
     // You may need to set up the grid cells with empty content depending on your Grid class implementation
-    grid._cells[pRow].forEach((cell, index) => {
+    gridProxy._cells[pRow].forEach((cell, index) => {
       cell.content = index === 2 ? 'not empty' : constants.cEmptyPos;
     });
 
     // Call the method being tested
-    const result = grid.testIsLineEmpty(pRow);
+    const result = gridProxy.testIsLineEmpty(pRow);
 
     // Assert that the result is false (indicating that only one cell is not empty)
     expect(result).not.toBe(true);
@@ -101,10 +102,10 @@ describe('Grid', () => {
 
     // Assuming all cells in the row are set to non-empty content in the grid cells
     // You may need to set up the grid cells with non-empty content depending on your Grid class implementation
-    grid._cells[pRow].forEach((cell) => (cell.content = 'non-empty content'));
+    gridProxy._cells[pRow].forEach((cell) => (cell.content = 'non-empty content'));
 
     // Call the method being tested
-    const result = grid.testIsLineComplete(pRow);
+    const result = gridProxy.testIsLineComplete(pRow);
 
     // Assert that the result is true (indicating that all cells in the row are not empty)
     expect(result).toBe(true);
@@ -116,12 +117,12 @@ describe('Grid', () => {
 
     // Assuming at least one cell in the row is set to an empty content in the grid cells
     // You may need to set up the grid cells with non-empty content depending on your Grid class implementation
-    grid._cells[pRow].forEach((cell, index) => {
+    gridProxy._cells[pRow].forEach((cell, index) => {
       cell.content = index === 2 ? constants.cEmptyPos : 'non-empty content';
     });
 
     // Call the method being tested
-    const result = grid.testIsLineComplete(pRow);
+    const result = gridProxy.testIsLineComplete(pRow);
 
     // Assert that the result is false (indicating that at least one cell in the row is empty)
     expect(result).toBe(false);

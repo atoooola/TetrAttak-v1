@@ -12,8 +12,8 @@
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
 // Import dependencies with Tetrimino class
-import * as p5 from 'p5';
-import * as constants from './constants.js';
+import p5 from 'p5';
+import * as constants from '@Source/constants';
 
 /**
  * @interface

@@ -20,10 +20,10 @@
 // ////////////////////////////////////////////////////////////////////////////////////////////
 
 // Import dependencies
-import * as constants from './constants.js';
-import { EventBus } from './eventBus.js';
-import { TetriminoQueue } from './tetriminoQueue.js';
-import { Grid } from './grid.js';
+import * as constants from '@Source/constants';
+import { EventBus } from '@Source/eventBus';
+import { TetriminoQueue } from '@Source/tetriminoQueue';
+import { Grid } from '@Source/grid';
 import p5 from 'p5';
 
 // ////////////////////////////////////////////////////////////////////////////////////////////

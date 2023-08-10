@@ -21,7 +21,7 @@ p5.js cannot work in module mode
 Do not use p5.js in global mode (not working with module) but instead use the instance mode
 
 include p5 types in each module for typescript control
-for type control, install @types/p5 with "npm install -D @types/p5" and update tsconfig.json with 
+for type control, install @types/p5 with `npm install -D @types/p5` and update tsconfig.json with 
 `{
   "compilerOptions": {
     "allowJs": true,
@@ -146,19 +146,54 @@ This will create a dist directory with the main.js file that is the bundled vers
 Remember, each time you make changes to your TypeScript file, you need to rebuild your project so the changes are reflected in the JavaScript file. You might want to set up a "watch" script or use webpack-dev-server for a smoother development experience.
 
 # Unit test with Jest and VS Code testing API and Test Explorer UI.
-1. Install Dependencies `npm install jest ts-jest @types/jest --save-dev`
-2. Create a jest.config.js file in the root of your project:
+https://medium.com/swlh/jest-with-typescript-446ea996cc68
+
 ```javascript
-      // jest.config.js 
-      module.exports = {
-        preset: 'ts-jest',
-        testEnvironment: 'node',
-        testMatch: ['<rootdir>/Tests/**/*.test.ts'],
-      };
+npm init -y                                                // init a blank project
+// install typescript, jest, @types/jest, ts-jest as development dependencies.
+npm install --save-dev typescript jest @types/jest ts-jest 
+npm install --save-dev jest-environment-jsdom              // to test front-end code instead of node.js
+tsc --init                                                 // generate typescript config 
+npx ts-jest config:init                                    // generate jest config 
 ```
-3. install the `ts-jest` package and configure it as a Jest preset: `npm install jest ts-jest @types/jest --save-dev`
-> jest is the testing framework, ts-jest is the TypeScript support for Jest, and @types/jest provides TypeScript typings for Jest.
-4. Configure Jest with the ts-jest preset In your Jest configuration file (jest.config.js), specify `ts-jest` as the preset: preset: `"ts-jest",`
+
+> --save-dev: This flag specifies that the packages being installed are development dependencies. Development dependencies are packages that are used during development and testing of your project, but not in the production environment. 
+
+```javascript
+npx jest            // run the jest as per test config
+npm install -D @types/p5
+
+```
+
+> define the modulePathIgnorePatterns property in jest.config.js to prevent Jest from processing either Build/*.js and Source/*.ts folders
+
+```javascript
+module.exports = {
+  preset: 'ts-jest',
+  testEnvironment: 'jsdom',  // Use "jsdom" for front-end/browser environment
+  //testEnvironment: 'node',
+  roots: [
+    '<rootDir>/Source/',     // pointing to tests directory
+    '<rootDir>/Tests/'     // pointing to tests directory
+  ],
+  modulePathIgnorePatterns: [
+    "<rootDir>/Build/"      // Ignore the build directory
+  ],
+  moduleNameMapper: {
+    '^@Source/(.*)$': '<rootDir>/Source/$1',
+    '^@Tests/(.*)$': '<rootDir>/Tests/$1',
+  },
+  setupFilesAfterEnv: ["jest-canvas-mock"],
+};
+```
+```javascript
+// make p5 works
+npm install p5
+// import  packages "jest-canvas-mock" and "canvas-prebuilt" to mimit HTML dom
+npm install @mapbox/node-pre-gyp --save-dev
+// to address deprecation of the node-pre-gyp package. used for building and installing precompiled binaries of native Node.js modules.
+// upgrade from the non-scoped node-pre-gyp package to the @mapbox/node-pre-gyp
+npm install jest-canvas-mock --save-dev
 
 
 

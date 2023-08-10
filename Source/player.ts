@@ -28,14 +28,14 @@
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
 // Import dependencies
-import * as constants from './constants.js';
-import { EventBus } from './eventBus.js';
-import { TetriminoQueue } from './tetriminoQueue.js';
-import { BonusHandler } from './bonusHandler.js';
-import { Grid } from './grid.js';  
-import { Tetrimino } from './tetrimino.js';  
-import { BotPlayer } from './botPlayer.js';   
-import { TetriminoShapeID } from './tetrimino.js';  
+import * as constants from '@Source/constants';
+import { EventBus } from '@Source/eventBus';
+import { TetriminoQueue } from '@Source/tetriminoQueue';
+import { BonusHandler } from '@Source/bonusHandler';
+import { Grid } from '@Source/grid';  
+import { Tetrimino } from '@Source/tetrimino';  
+import { BotPlayer } from '@Source/botPlayer';   
+import { TetriminoShapeID } from '@Source/tetrimino';  
 import p5 from 'p5';
 
 /**

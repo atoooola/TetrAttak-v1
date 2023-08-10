@@ -34,12 +34,12 @@
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
 // Import dependencies
-import * as constants from './constants.js';
-import { EventBus } from './eventBus.js';
-import { BonusHandler } from './bonusHandler.js';
+import * as constants from '@Source/constants';
+import { EventBus } from '@Source/eventBus';
+import { BonusHandler } from '@Source/bonusHandler';
 import * as p5 from 'p5';
-import { Tetrimino } from './tetrimino.js';
-import { TetriminoShapeType } from './tetrimino.js';
+import { Tetrimino } from '@Source/tetrimino';
+import { TetriminoShapeType } from '@Source/tetrimino';
 
 /**
  * a CELL represents a grid elements with four properties.

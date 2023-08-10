@@ -25,11 +25,11 @@
 
 
 // Importing necessary classes and constants
-import * as constants from './constants.js';
-import { TetriminoQueue } from './tetriminoQueue.js';
-import { EventBus } from './eventBus.js';
-import { Tetrimino } from './tetrimino.js';
-import { Player } from './player.js';
+import * as constants from '@Source/constants';
+import { TetriminoQueue } from '@Source/tetriminoQueue';
+import { EventBus } from '@Source/eventBus';
+import { Tetrimino } from '@Source/tetrimino';
+import { Player } from '@Source/player';
 import p5 from 'p5';
 
   

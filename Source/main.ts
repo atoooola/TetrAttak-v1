@@ -9,10 +9,10 @@
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
 // Import dependencies
-import * as constants from './constants.js';
+import * as constants from '@Source/constants';
 import p5 from 'p5';
-import { Game } from './game.js';
-import { Player } from './player.js';
+import { Game } from '@Source/game';
+import { Player } from '@Source/player';
 
 // ///////////////////////////////////////////////////////////////////
 // Global variables
