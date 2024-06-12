@@ -1,5 +1,5 @@
 // __tests__/eventBus.test.ts
-import { EventBus } from '@Source/eventBus';
+import { EventBus } from 'source/eventBus';
 
 describe('EventBus', () => {
   let eventBus: EventBus;

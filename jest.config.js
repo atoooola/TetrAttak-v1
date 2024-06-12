@@ -4,15 +4,23 @@ module.exports = {
   testEnvironment: "jsdom", // Use "jsdom" for front-end/browser environment
   //testEnvironment: 'node',
   roots: [
-    "<rootDir>/Source/", // pointing to tests directory
-    "<rootDir>/Tests/", // pointing to tests directory
+    "<rootDir>/src/", // pointing to tests directory
+    "<rootDir>/tests/", // pointing to tests directory
   ],
   modulePathIgnorePatterns: [
-    "<rootDir>/Build/", // Ignore the build directory
+    "<rootDir>/dist/", // Ignore the build directory
   ],
   moduleNameMapper: {
-    "^@Source/(.*)$": "<rootDir>/Source/$1",
-    "^@Tests/(.*)$": "<rootDir>/Tests/$1",
+    '^@components/(.*)$': '<rootDir>/src/components/$1',
+    '^@services/(.*)$': '<rootDir>/src/services/$1',
+    '^@models/(.*)$': '<rootDir>/src/models/$1',
+    '^@utils/(.*)$': '<rootDir>/src/utils/$1'
+    "^@tests/(.*)$": "<rootDir>/tests/$1",
   },
   setupFilesAfterEnv: ["jest-canvas-mock"],
+  globals: {
+    'ts-jest': {
+      tsconfig: 'tsconfig.json'
+    }
+  }
 };

@@ -44,12 +44,28 @@ Prettier : `CMD + Shift + P` -> Format Document
 
 # Compile typescript code
 `npx tsc`                                      // Compile .ts files and generate .js
-`npx tsc --outDir compiledJs`                  // Compile .ts files and generate .js in "compiledJS" folder
+`npx tsc --outDir Build`                       // Compile .ts files and generate .js in "Build" folder
 `npx tsc -p TypeScriptSources --outDir .`      // from root folder, compile .ts file in TypeScriptSources and generate results at the root
 npx tsc will compile your TypeScript files into JavaScript files based on the configurations specified in the `tsconfig.json` file.
   
 - Running: If you installed `ts-node`, you can directly run your TypeScript files without explicitly compiling. Open the integrated terminal in Visual Studio Code and run: `npx ts-node your-file.ts`
 
+# Replace relatives path
+The paths option in tsconfig.json is used by the TypeScript compiler and your IDE for resolving module paths during development. However, it doesn't modify the actual import paths in the compiled JavaScript files. To transform the paths in your compiled JavaScript files, you can use a module bundler like Webpack, Rollup, or a tool like tsc-alias. Below, I'll describe the steps for using tsc-alias, which is specifically designed to rewrite path aliases after TypeScript compilation.
+
+`npm install tsc-alias --save-dev`
+
+Add a script in your package.json to run tsc and then tsc-alias:
+```javascript
+{
+  "scripts": {
+    "build": "tsc && tsc-alias"
+  }
+}
+```
+Now, run the build script:
+
+``` npm run build ```
 
 # Debug 
 Live server currently does not manage to start a browser session in debug mode but setup debug on port 9222

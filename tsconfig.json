@@ -31,12 +31,16 @@
     /* Modules */
     // "module": "commonjs",                             /* Specify what module code is generated. */
     "module": "ESNext",                                  /* for client side => JavaScript code should now use import and export statements instead of require and exports, which are compatible with modern browsers. */     
-    "rootDir": ".",                                      /* Specify the root folder within your source files. */
+    "rootDir": "./src",                                  /* Specify the root folder within your source files. */
+    "outDir": "dist",                                    /* Specify an output folder for all emitted files. */
     "moduleResolution": "node",                          /* Specify how TypeScript looks up a file from a given module specifier. */
-    "baseUrl": ".",                                      /* Specify the base directory (from current directory) to resolve non-relative module names. */
-    "paths": {                                           /* Specify a set of entries that re-map imports to additional lookup locations. */
-      "@Source/*": ["Source/*"],
-      "@Tests/*": ["Tests/*"]
+    "baseUrl": "./src",                                  /* Specify the base directory (from current directory) to resolve non-relative module names. */
+    "paths": {                                           /* Specify a set of entries from "baseUrl" that re-map imports to additional lookup locations. */
+      "@tests/*": ["tests/*"],
+      "@components/*": ["components/*"],
+      "@services/*": ["services/*"],
+      "@models/*": ["models/*"],
+      "@utils/*": ["utils/*"]
     },
     // "rootDirs": [],                                   /* Allow multiple folders to be treated as one when resolving modules. */
     // "typeRoots": [],                                  /* Specify multiple folders that act like './node_modules/@types'. */
@@ -63,7 +67,6 @@
        "sourceMap": true,                                /* Create source map files for emitted JavaScript files.  This is helpful for debugging because it allows you to debug your original TypeScript code rather than the compiled JavaScript.*/
     // "inlineSourceMap": true,                          /* Include sourcemap files inside the emitted JavaScript. */
     // "outFile": "./",                                  /* Specify a file that bundles all outputs into one JavaScript file. If 'declaration' is true, also designates a file that bundles all .d.ts output. */
-    // "outDir": "../compiledJS",                        /* Specify an output folder for all emitted files. */
     // "removeComments": true,                           /* Disable emitting comments. */
     // "noEmit": true,                                   /* Disable emitting files from a compilation. */
     // "importHelpers": true,                            /* Allow importing helper functions from tslib once per project, instead of including them per-file. */
@@ -117,6 +120,6 @@
     "skipLibCheck": true                                 /* Skip type checking all .d.ts files. */
   },
   // "files": [ "main.ts", "tetriminoQueue.ts" ],
-  "include": [ "Source/*.ts", "Tests/*.ts" ],                                 /* all file of tsconfig.json folder */
-  "exclude": [ "node_modules" ]
+  "include": [ "src/*.ts", "tests/*.ts" ],                                 /* all file of tsconfig.json folder */
+  "exclude": [ "node_modules", "dist" ]
 }
