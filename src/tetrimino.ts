@@ -20,10 +20,10 @@
 // ////////////////////////////////////////////////////////////////////////////////////////////
 
 // Import dependencies
-import * as constants from 'source/constants';
-import { EventBus } from 'source/eventBus';
-import { TetriminoQueue } from 'source/tetriminoQueue';
-import { Grid } from 'source/grid';
+import * as constants from 'constants';
+import { EventBus } from 'eventBus';
+import { TetriminoQueue } from 'tetriminoQueue';
+import { Grid } from 'grid';
 import p5 from 'p5';
 
 // ////////////////////////////////////////////////////////////////////////////////////////////

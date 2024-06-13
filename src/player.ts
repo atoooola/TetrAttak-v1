@@ -28,14 +28,14 @@
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
 // Import dependencies
-import * as constants from 'source/constants';
-import { EventBus } from 'source/eventBus';
-import { TetriminoQueue } from 'source/tetriminoQueue';
-import { BonusHandler } from 'source/bonusHandler';
-import { Grid } from 'source/grid';  
-import { Tetrimino } from 'source/tetrimino';  
-import { BotPlayer } from 'source/botPlayer';   
-import { TetriminoShapeID } from 'source/tetrimino';  
+import * as constants from 'constants';
+import { EventBus } from 'eventBus';
+import { TetriminoQueue } from 'tetriminoQueue';
+import { BonusHandler } from 'bonusHandler';
+import { Grid } from 'grid';  
+import { Tetrimino } from 'tetrimino';  
+import { BotPlayer } from 'botPlayer';   
+import { TetriminoShapeID } from 'tetrimino';  
 import p5 from 'p5';
 
 /**

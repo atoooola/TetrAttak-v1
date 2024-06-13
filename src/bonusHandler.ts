@@ -13,7 +13,7 @@
 
 // Import dependencies with Tetrimino class
 import p5 from 'p5';
-import * as constants from 'source/constants';
+import * as constants from 'constants';
 
 /**
  * @interface

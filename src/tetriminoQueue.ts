@@ -14,9 +14,9 @@
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
 // Import dependencies with Tetrimino class
-import * as constants from 'source/constants';
-import { Tetrimino } from 'source/tetrimino';        // Import Tetrimino class from './Tetrimino' file
-import { TetriminoShapeID } from 'source/tetrimino';  
+import * as constants from 'constants';
+import { Tetrimino } from 'tetrimino';        // Import Tetrimino class from './Tetrimino' file
+import { TetriminoShapeID } from 'tetrimino';  
 
 /**
   * The tetrimino queue allow to manage a shared queue of tetrimino shapes shared accross players

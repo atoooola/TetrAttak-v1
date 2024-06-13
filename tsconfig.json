@@ -120,6 +120,6 @@
     "skipLibCheck": true                                 /* Skip type checking all .d.ts files. */
   },
   // "files": [ "main.ts", "tetriminoQueue.ts" ],
-  "include": [ "src/*.ts", "tests/*.ts" ],                                 /* all file of tsconfig.json folder */
-  "exclude": [ "node_modules", "dist" ]
+  "include": [ "src/*.ts" ],                                 /* all file of tsconfig.json folder */
+  "exclude": [ "node_modules", "dist", "tests/*.ts" ]
 }

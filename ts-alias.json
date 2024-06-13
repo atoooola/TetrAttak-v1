@@ -1,7 +1,0 @@
-{
-    "replaceConfig": {
-      "@Source/*": "./BUILD/Source/*",
-      "@Tests/*": "./BUILD/Tests/*"
-    }
-  }
-  
