@@ -10,7 +10,7 @@
 // > private getBonusColor(pBonusID: string): number[]
 // >> public drawBonus(pBonusID: string, pX: number, pY: number, pBonusSize: number): void
 // ////////////////////////////////////////////////////////////////////////////////////////////
-import * as constants from './constants';
+import * as constants from './constants.js';
 /**
 * A Bonus is an item that can appears on the grid when making 2+ line.
  * A bonus can be captured by clearing the grid line where it is.

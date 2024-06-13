@@ -17,6 +17,6 @@
   },
   "scripts": {
     "test": "jest",
-    "build": "xnpx tsc && tsc-alias"
+    "build": "npx tsc && tsc-alias"
   }
 }
