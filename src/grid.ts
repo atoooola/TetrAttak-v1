@@ -34,12 +34,12 @@
   // ////////////////////////////////////////////////////////////////////////////////////////////
 
 // Import dependencies
-import * as constants from 'constants';
-import { EventBus } from 'eventBus';
-import { BonusHandler } from 'bonusHandler';
+import * as constants from './constants';
+import { EventBus } from './eventBus';
+import { BonusHandler } from './bonusHandler';
 import * as p5 from 'p5';
-import { Tetrimino } from 'tetrimino';
-import { TetriminoShapeType } from 'tetrimino';
+import { Tetrimino } from './tetrimino';
+import { TetriminoShapeType } from './tetrimino';
 
 /**
  * a CELL represents a grid elements with four properties.

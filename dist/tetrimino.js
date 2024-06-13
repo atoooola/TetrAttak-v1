@@ -19,7 +19,7 @@
 // >> public displayShadow(pGrid:Grid, pXOffset:number, pYOffset:number, pColor:number[]):void
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // Import dependencies
-import * as constants from 'source/constants';
+import * as constants from './constants';
 /**
  * A tetrimino is a shape that can be moved, dropped and placed within a grid
  * Tetrimino shape have attributes such as color, shape or weight

@@ -25,11 +25,11 @@
 
 
 // Importing necessary classes and constants
-import * as constants from 'constants';
-import { TetriminoQueue } from 'tetriminoQueue';
-import { EventBus } from 'eventBus';
-import { Tetrimino } from 'tetrimino';
-import { Player } from 'player';
+import * as constants from './constants';
+import { TetriminoQueue } from './tetriminoQueue';
+import { EventBus } from './eventBus';
+import { Tetrimino } from './tetrimino';
+import { Player } from './player';
 import p5 from 'p5';
 
   

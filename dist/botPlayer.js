@@ -24,7 +24,7 @@
 // > private hasNonEmptyNeighbors(pClonedGrid: Grid, pCol: number, pRow: number):boolean
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // Import dependencies with Tetrimino class
-import * as constants from 'constants';
+import * as constants from './constants';
 // Bot class
 const cTopGrid = 0.33; // Top of grid = 25% of the top rows. Factor used to score grid configuration
 /**

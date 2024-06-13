@@ -33,7 +33,7 @@
 // >> public  dumpGrid(): void
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // Import dependencies
-import * as constants from 'constants';
+import * as constants from './constants';
 /**
  * GRID class. A grid is a two dimentional matrix containing the tetrimino pieces
  * A grid provides all the method de move, store, detect events and display its contents

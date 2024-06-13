@@ -27,11 +27,11 @@
 // >> public displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // Import dependencies
-import * as constants from 'constants';
-import { BonusHandler } from 'bonusHandler';
-import { Grid } from 'grid';
-import { Tetrimino } from 'tetrimino';
-import { BotPlayer } from 'botPlayer';
+import * as constants from './constants';
+import { BonusHandler } from './bonusHandler';
+import { Grid } from './grid';
+import { Tetrimino } from './tetrimino';
+import { BotPlayer } from './botPlayer';
 /**
  * Player of the game. A player has status, statistics, bonus queue, attack queue, shared handler for the tetrimino queue and a grid
  * A player emit and received events to/from other players based on its actions

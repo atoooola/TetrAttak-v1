@@ -2,7 +2,7 @@
   "devDependencies": {
     "@mapbox/node-pre-gyp": "^1.0.11",
     "@types/jest": "^29.5.3",
-    "@types/p5": "^1.6.2",
+    "@types/p5": "^1.7.6",
     "jest": "^29.6.2",
     "jest-canvas-mock": "^2.5.2",
     "jest-environment-jsdom": "^29.6.2",
@@ -17,6 +17,6 @@
   },
   "scripts": {
     "test": "jest",
-    "build": "tsc --project tsconfig.build.json && tsc-alias -p tsconfig.build.json --config ts-alias.json"
+    "build": "xnpx tsc && tsc-alias"
   }
 }

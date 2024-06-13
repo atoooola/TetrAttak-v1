@@ -9,10 +9,10 @@
     // ////////////////////////////////////////////////////////////////////////////////////////////
 
 // Import dependencies
-import * as constants from 'constants';
+import * as constants from './constants';
 import p5 from 'p5';
-import { Game } from 'game';
-import { Player } from 'player';
+import { Game } from './game';
+import { Player } from './player';
 
 // ///////////////////////////////////////////////////////////////////
 // Global variables

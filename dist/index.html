@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Tetris Multijoueur racine2</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script> 
+    <!-- <script src="./p5.js"></script> -->
+
+    <!-- p5.js does not support module in global mode and have side effects in instance mode -->
+    <!-- at this stage no other proper solution found than creating the instances in index.html -->
+    <script type="module">
+        import { sketch } from './main.js';
+        new p5(sketch);
+    </script>
+
+    
+</head>
+<body>
+</body>
+</html>

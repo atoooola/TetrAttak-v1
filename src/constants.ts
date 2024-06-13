@@ -3,7 +3,7 @@
 // ///////////////////////////////////////////////////////////////////
 
 //import p5 from "p5";
-import { TetriminoShapeID } from 'tetrimino'; 
+import { TetriminoShapeID } from './tetrimino'; 
 
 // Debug & log
 export const cInputEventsDebug: boolean           = false;          // Debug Keyboard detection
