@@ -12,8 +12,9 @@
 // >> public readNext(pPlayerID: number, pNumberOfShapes: number): TetriminoShapeID[]
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // Import dependencies with Tetrimino class
-import * as constants from './constants.js';
-import { Tetrimino } from './tetrimino.js'; // Import Tetrimino class from './Tetrimino.js' file
+import * as constants from './constants';
+import * as tetrimino from './tetrimino'; // Import Tetrimino class from './Tetrimino' file
+import { Tetrimino } from './tetrimino'; // Import Tetrimino class from './Tetrimino' file
 /**
   * The tetrimino queue allow to manage a shared queue of tetrimino shapes shared accross players
   * This ensure that each player receive the same sequence of tetrimino
@@ -35,7 +36,7 @@ export class TetriminoQueue {
         // gets all the enumerable property names (keys) of an object and returns them as an array of strings
         //this._tetriminoShapesKeys = Object.values(Tetrimino.shapesTypes).map(shapeType => shapeType.shapeID);
         this._sumOfDefinedProbabilities = 0;
-        for (const key in Tetrimino.shapesTypes) {
+        for (const key in tetrimino.Tetrimino.shapesTypes) {
             //      const shapeType = Object.values(Tetrimino.shapesTypes).find(shape => shape.shapeID === key);
             this._sumOfDefinedProbabilities += Tetrimino.shapesTypes[key].probability;
         }
@@ -98,7 +99,7 @@ export class TetriminoQueue {
                 constants.cLogSeparator +
                 "Unable to allocate a tetrimino shape.");
         }
-        return constants.cNullID;
+        return tetrimino.cNullID;
     }
     /**
      * Generate batchSize tetrimino shapes and push it in the Tetrimino queue

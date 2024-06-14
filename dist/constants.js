@@ -1,6 +1,8 @@
 // ///////////////////////////////////////////////////////////////////
 // Constant & parameters definition
 // ///////////////////////////////////////////////////////////////////
+//import p5 from "p5";
+//import { TetriminoShapeID } from './tetrimino'; 
 // Debug & log
 export const cInputEventsDebug = false; // Debug Keyboard detection
 export const cScoringDebug = false; // DebudFlag
@@ -113,16 +115,6 @@ export const cBonusNuke = "N"; // Efface tous les blocs du terrain ciblé
 export const cBonusSwap = "S"; // Swap game fields
 export const cBonusPlus = "P"; // Swap Hold with plus tetrimino
 export const cBonusError = "X"; // Error bonus
-// Tetrimino ID
-export const cPlusTetrimino = "P";
-export const cLTetriminoID = "L";
-export const cITetriminoID = "I";
-export const cZTetriminoID = "Z";
-export const cJTetriminoID = "J";
-export const cOTetriminoID = "O";
-export const cTTetriminoID = "T";
-export const cSTetriminoID = "S";
-export const cNullID = "-"; // Null TetriminoID
 export const cP1InputSettings = {
     left: 74,
     right: 76,

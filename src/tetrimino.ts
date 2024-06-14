@@ -48,6 +48,18 @@ export type TetriminoShape = number[][];                                /// Defi
  * - "-": Placeholder for a null or undefined shape type
  */ 
 export type TetriminoShapeID = "I" | "O" | "T" | "S" | "Z" | "J" | "L" | "P" | "-";
+
+// Tetrimino ID
+export const cPlusTetrimino:TetriminoShapeID  = "P";
+export const cLTetriminoID:TetriminoShapeID   = "L";
+export const cITetriminoID:TetriminoShapeID   = "I";
+export const cZTetriminoID:TetriminoShapeID   = "Z";
+export const cJTetriminoID:TetriminoShapeID   = "J";
+export const cOTetriminoID:TetriminoShapeID   = "O";
+export const cTTetriminoID:TetriminoShapeID   = "T";
+export const cSTetriminoID:TetriminoShapeID   = "S";
+export const cNullID:TetriminoShapeID         = "-"; // Null TetriminoID
+
 /**
  * Represents the detailed properties of a Tetrimino shape.
  * @typedef {Object} TetriminoShapeType
@@ -82,14 +94,14 @@ export class Tetrimino {
    */
   public static readonly shapesTypes: { [key: string]: TetriminoShapeType } = {
     first: {
-      shapeID: constants.cITetriminoID, // "I"
+      shapeID: cITetriminoID, // "I"
       shape: [[1, 1, 1, 1]],
       color: constants.cColorMediumGrey,
       weight: 1,
       probability: 5,
     },
     second: {
-      shapeID: constants.cOTetriminoID, // "O",
+      shapeID: cOTetriminoID, // "O",
       shape: [
         [1, 1],
         [1, 1],
@@ -99,7 +111,7 @@ export class Tetrimino {
       probability: 1,
     },
     third: {
-      shapeID: constants.cTTetriminoID, // "T",
+      shapeID: cTTetriminoID, // "T",
       shape: [
         [0, 1, 0],
         [1, 1, 1],
@@ -109,7 +121,7 @@ export class Tetrimino {
       probability: 1,
     },
     fourth: {
-      shapeID: constants.cSTetriminoID, // "S",
+      shapeID: cSTetriminoID, // "S",
       shape: [
         [0, 1, 1],
         [1, 1, 0],
@@ -119,7 +131,7 @@ export class Tetrimino {
       probability: 1,
     },
     fifth: {
-      shapeID: constants.cZTetriminoID, // "Z",
+      shapeID: cZTetriminoID, // "Z",
       shape: [
         [1, 1, 0],
         [0, 1, 1],
@@ -129,7 +141,7 @@ export class Tetrimino {
       probability: 1,
     },
     sixth: {
-      shapeID: constants.cJTetriminoID, // "J",
+      shapeID: cJTetriminoID, // "J",
       shape: [
         [1, 0, 0],
         [1, 1, 1],
@@ -139,7 +151,7 @@ export class Tetrimino {
       probability: 1,
     },
     seventh: {
-      shapeID: constants.cLTetriminoID, // "L"
+      shapeID: cLTetriminoID, // "L"
       shape: [
         [0, 0, 1],
         [1, 1, 1],
@@ -149,7 +161,7 @@ export class Tetrimino {
       probability: 1,
     },
     eigth: {
-      shapeID: constants.cPlusTetrimino, // "P"
+      shapeID: cPlusTetrimino, // "P"
       shape: [
         [0, 1, 0],
         [1, 1, 1],
@@ -277,7 +289,7 @@ export class Tetrimino {
    */
   private generateEmptyShapeType(): TetriminoShapeType {
     return {
-      shapeID: constants.cNullID,
+      shapeID: cNullID,
       shape: [],
       color: [0, 0, 0],
       weight: 0,

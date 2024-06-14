@@ -173,19 +173,23 @@ This will create a dist directory with the main.js file that is the bundled vers
 Remember, each time you make changes to your TypeScript file, you need to rebuild your project so the changes are reflected in the JavaScript file. You might want to set up a "watch" script or use webpack-dev-server for a smoother development experience.
 
 # Unit test with Jest and VS Code testing API and Test Explorer UI.
+
+## Install Jest
 https://medium.com/swlh/jest-with-typescript-446ea996cc68
 
 ```javascript
 npm init -y                                                // init a blank project
 // install typescript, jest, @types/jest, ts-jest as development dependencies.
-npm install --save-dev typescript jest @types/jest ts-jest 
-npm install --save-dev jest-environment-jsdom              // to test front-end code instead of node.js
+npm install --save-dev typescript jest @types/jest ts-jest jsdom
+npm install --save-dev jest-environment-jsdom
+//npm install --save-dev jest-environment-jsdom              // to test front-end code instead of node.js
 tsc --init                                                 // generate typescript config 
 npx ts-jest config:init                                    // generate jest config 
 ```
 
 > --save-dev: This flag specifies that the packages being installed are development dependencies. Development dependencies are packages that are used during development and testing of your project, but not in the production environment. 
 
+## Run tests
 ```javascript
 npx jest            // run the jest as per test config
 npm install -D @types/p5
@@ -200,19 +204,21 @@ module.exports = {
   testEnvironment: 'jsdom',  // Use "jsdom" for front-end/browser environment
   //testEnvironment: 'node',
   roots: [
-    '<rootDir>/Source/',     // pointing to tests directory
-    '<rootDir>/Tests/'     // pointing to tests directory
+    '<rootDir>/src/',     // pointing to tests directory
+    '<rootDir>/tests/'     // pointing to tests directory
   ],
   modulePathIgnorePatterns: [
     "<rootDir>/Build/"      // Ignore the build directory
   ],
   moduleNameMapper: {
-    '^@Source/(.*)$': '<rootDir>/Source/$1',
-    '^@Tests/(.*)$': '<rootDir>/Tests/$1',
+    '^@Source/(.*)$': '<rootDir>/src/$1',
+    '^@Tests/(.*)$': '<rootDir>/tests/$1',
   },
   setupFilesAfterEnv: ["jest-canvas-mock"],
 };
 ```
+
+# Fix p5 dependencies
 ```javascript
 // make p5 works
 npm install p5

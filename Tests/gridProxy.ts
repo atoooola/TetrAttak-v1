@@ -1,5 +1,5 @@
 // grid.testProxy.js in order to test private functions
-import { Grid } from 'source/grid'; 
+import { Grid } from 'src/grid'; 
 
 export class GridProxy extends Grid {
   // Expose the private method isLineEmpty for testing

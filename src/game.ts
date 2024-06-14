@@ -28,7 +28,7 @@
 import * as constants from './constants';
 import { TetriminoQueue } from './tetriminoQueue';
 import { EventBus } from './eventBus';
-import { Tetrimino } from './tetrimino';
+import * as tetrimino from './tetrimino';
 import { Player } from './player';
 import p5 from 'p5';
 
@@ -143,11 +143,11 @@ import p5 from 'p5';
     const targetPlayer = this._playerContexts.find((player) => player.playerID === pTargetPlayerID);
 
     if (targetPlayer) {
-      targetPlayer.holdedTetrimino = new Tetrimino(
+      targetPlayer.holdedTetrimino = new tetrimino.Tetrimino(
         this._tetriminoQueue, 
         this._eventBus, 
         pTargetPlayerID, 
-        constants.cPlusTetrimino,
+        tetrimino.cPlusTetrimino,
         targetPlayer.gamelevel, 
         constants.cTetriminoDefaultColor, 
         this._p5.createVector(Math.floor(targetPlayer.grid.columnsNb / 2) - 1, 0), 

@@ -15,7 +15,8 @@
 
 // Import dependencies with Tetrimino class
 import * as constants from './constants';
-import { Tetrimino } from './tetrimino';        // Import Tetrimino class from './Tetrimino' file
+import * as tetrimino from './tetrimino';        // Import Tetrimino class from './Tetrimino' file
+import { Tetrimino }  from './tetrimino';        // Import Tetrimino class from './Tetrimino' file
 import { TetriminoShapeID } from './tetrimino';  
 
 /**
@@ -48,7 +49,7 @@ export class TetriminoQueue {
       //this._tetriminoShapesKeys = Object.values(Tetrimino.shapesTypes).map(shapeType => shapeType.shapeID);
       this._sumOfDefinedProbabilities = 0;
       
-      for (const key in Tetrimino.shapesTypes) {
+      for (const key in tetrimino.Tetrimino.shapesTypes) {
 //      const shapeType = Object.values(Tetrimino.shapesTypes).find(shape => shape.shapeID === key);
         this._sumOfDefinedProbabilities += Tetrimino.shapesTypes[key].probability;
       }
@@ -124,7 +125,7 @@ export class TetriminoQueue {
         );
       }
   
-      return constants.cNullID;
+      return tetrimino.cNullID;
     }
   
     /**
@@ -136,7 +137,7 @@ export class TetriminoQueue {
     private generateBatch(): number {
       for (let i = 0; i < this._batchSize; i++) {
         if (constants.cDebugSamePiece) {
-          this._tetriminoQueue.push(constants.cDebugPieceID);
+          this._tetriminoQueue.push(constants.cDebugPieceID as TetriminoShapeID);
         } else {
           const tetriminoShapeID = this.getRandomTetriminoID();
           if (tetriminoShapeID != null) {

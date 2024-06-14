@@ -3,13 +3,13 @@
 // ///////////////////////////////////////////////////////////////////
 
 //import p5 from "p5";
-import { TetriminoShapeID } from './tetrimino'; 
+//import { TetriminoShapeID } from './tetrimino'; 
 
 // Debug & log
 export const cInputEventsDebug: boolean           = false;          // Debug Keyboard detection
 export const cScoringDebug: boolean               = false;          // DebudFlag
 export const cDebugSamePiece: boolean             = false;           // only use one piece (no random)
-export const cDebugPieceID: TetriminoShapeID      = "I";
+export const cDebugPieceID: string                = "I";
 export const cDebugBotAttack: boolean             = true;           // activate keyboard to capture attack key
 export const cDebugGridClass: boolean             = false;          // dump grid before/after removal position
 export const cDumpGrid: boolean                   = false;           // dump in console grid content of each player
@@ -135,16 +135,16 @@ export const cBonusSwap:string                = "S"; // Swap game fields
 export const cBonusPlus:string                = "P"; // Swap Hold with plus tetrimino
 export const cBonusError:string               = "X"; // Error bonus
 
-// Tetrimino ID
-export const cPlusTetrimino:TetriminoShapeID  = "P";
-export const cLTetriminoID:TetriminoShapeID   = "L";
-export const cITetriminoID:TetriminoShapeID   = "I";
-export const cZTetriminoID:TetriminoShapeID   = "Z";
-export const cJTetriminoID:TetriminoShapeID   = "J";
-export const cOTetriminoID:TetriminoShapeID   = "O";
-export const cTTetriminoID:TetriminoShapeID   = "T";
-export const cSTetriminoID:TetriminoShapeID   = "S";
-export const cNullID:TetriminoShapeID         = "-"; // Null TetriminoID
+// // Tetrimino ID
+// export const cPlusTetrimino:TetriminoShapeID  = "P";
+// export const cLTetriminoID:TetriminoShapeID   = "L";
+// export const cITetriminoID:TetriminoShapeID   = "I";
+// export const cZTetriminoID:TetriminoShapeID   = "Z";
+// export const cJTetriminoID:TetriminoShapeID   = "J";
+// export const cOTetriminoID:TetriminoShapeID   = "O";
+// export const cTTetriminoID:TetriminoShapeID   = "T";
+// export const cSTetriminoID:TetriminoShapeID   = "S";
+// export const cNullID:TetriminoShapeID         = "-"; // Null TetriminoID
 
 
 // Player 1 default keyboard setting
