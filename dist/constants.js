@@ -116,41 +116,41 @@ export const cBonusSwap = "S"; // Swap game fields
 export const cBonusPlus = "P"; // Swap Hold with plus tetrimino
 export const cBonusError = "X"; // Error bonus
 export const cP1InputSettings = {
-    left: 74,
-    right: 76,
-    rotateLeft: 75,
-    rotateRight: 73,
-    drop: 32,
-    accelerate: 17,
-    hold: 72,
-    attackLeft: 81,
-    attackOwn: 83,
+    left: 74, // Keycode for "j"
+    right: 76, // Keycode for "l"
+    rotateLeft: 75, // Keycode for "k"
+    rotateRight: 73, // Keycode for "i"
+    drop: 32, // space
+    accelerate: 17, // CTRL
+    hold: 72, //h
+    attackLeft: 81, //q
+    attackOwn: 83, //s
     attackRight: 68 //d
 };
 // Input settings for controller
 export const cP1InputSettingsController = {
-    left: 999,
-    right: 999,
-    rotateLeft: 0,
-    rotateRight: 1,
-    drop: 6,
-    accelerate: 999,
-    hold: 72,
-    attackLeft: 14,
-    attackOwn: 12,
+    left: 999, // GamePad axes left
+    right: 999, // GamePad axes right
+    rotateLeft: 0, // A button 
+    rotateRight: 1, // B button
+    drop: 6, // LT Button  
+    accelerate: 999, // GamePad axes bottom
+    hold: 72, // RB Button
+    attackLeft: 14, // left cross left
+    attackOwn: 12, // feft cross up
     attackRight: 15 // left cross right
 };
 // Player 2 default keyboard setting
 export const cP2iInputSettings = {
-    left: 97,
-    right: 99,
-    rotateLeft: 98,
-    rotateRight: 101,
-    drop: 40,
-    accelerate: 38,
-    hold: 39,
-    attackLeft: 103,
-    attackOwn: 104,
+    left: 97, // Keycode for numpad 1
+    right: 99, // Keycode for numpad 3
+    rotateLeft: 98, // Keycode for numpad 2
+    rotateRight: 101, // Keycode for numpad 5
+    drop: 40, // down arrow
+    accelerate: 38, // up arrow
+    hold: 39, // right arrow
+    attackLeft: 103, //7 for numpad
+    attackOwn: 104, //8
     attackRight: 105 //9
 };
 //# sourceMappingURL=constants.js.map

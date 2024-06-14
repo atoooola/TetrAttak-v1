@@ -118,43 +118,43 @@ export class BonusHandler {
 BonusHandler.bonusTypes = {
     A: {
         bonusID: constants.cBonusAttack,
-        color: [180, 0, 0],
+        color: [180, 0, 0], // Red
         name: "Add Line",
         probability: 0.3,
     },
     B: {
         bonusID: constants.cBonusSpecialBlocksClear,
-        color: [120, 0, 0],
+        color: [120, 0, 0], // Red
         name: "Special Blocks Clear",
         probability: 0.3,
     },
     C: {
         bonusID: constants.cBonusClearLine,
-        color: [0, 0, 180],
+        color: [0, 0, 180], // Blue
         name: "Clear Line",
         probability: 0.2,
     },
     G: {
         bonusID: constants.cBonusGravity,
-        color: [0, 0, 180],
+        color: [0, 0, 180], // Blue
         name: "Block Gravity",
         probability: 0.1,
     },
     N: {
         bonusID: constants.cBonusNuke,
-        color: [0, 0, 180],
+        color: [0, 0, 180], // Blue
         name: "Nuke Field",
         probability: 0.1,
     },
     S: {
         bonusID: constants.cBonusSwap,
-        color: [180, 0, 0],
+        color: [180, 0, 0], // Red
         name: "Nuke Field",
         probability: 0.1,
     },
     P: {
         bonusID: constants.cBonusPlus,
-        color: [180, 0, 0],
+        color: [180, 0, 0], // Red
         name: "Plus in hold",
         probability: 0.1,
     },

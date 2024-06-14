@@ -381,14 +381,14 @@ export class Tetrimino {
  */
 Tetrimino.shapesTypes = {
     first: {
-        shapeID: cITetriminoID,
+        shapeID: cITetriminoID, // "I"
         shape: [[1, 1, 1, 1]],
         color: constants.cColorMediumGrey,
         weight: 1,
         probability: 5,
     },
     second: {
-        shapeID: cOTetriminoID,
+        shapeID: cOTetriminoID, // "O",
         shape: [
             [1, 1],
             [1, 1],
@@ -398,57 +398,57 @@ Tetrimino.shapesTypes = {
         probability: 1,
     },
     third: {
-        shapeID: cTTetriminoID,
+        shapeID: cTTetriminoID, // "T",
         shape: [
             [0, 1, 0],
             [1, 1, 1],
         ],
-        color: constants.cColorPurple,
+        color: constants.cColorPurple, // Purple
         weight: 1,
         probability: 1,
     },
     fourth: {
-        shapeID: cSTetriminoID,
+        shapeID: cSTetriminoID, // "S",
         shape: [
             [0, 1, 1],
             [1, 1, 0],
         ],
-        color: constants.cColorGreen,
+        color: constants.cColorGreen, // Green
         weight: 1,
         probability: 1,
     },
     fifth: {
-        shapeID: cZTetriminoID,
+        shapeID: cZTetriminoID, // "Z",
         shape: [
             [1, 1, 0],
             [0, 1, 1],
         ],
-        color: constants.cColorRed,
+        color: constants.cColorRed, // Red
         weight: 1,
         probability: 1,
     },
     sixth: {
-        shapeID: cJTetriminoID,
+        shapeID: cJTetriminoID, // "J",
         shape: [
             [1, 0, 0],
             [1, 1, 1],
         ],
-        color: constants.cColorBlue,
+        color: constants.cColorBlue, // Blue
         weight: 1,
         probability: 1,
     },
     seventh: {
-        shapeID: cLTetriminoID,
+        shapeID: cLTetriminoID, // "L"
         shape: [
             [0, 0, 1],
             [1, 1, 1],
         ],
-        color: [255, 165, 0],
+        color: [255, 165, 0], // Orange
         weight: 1,
         probability: 1,
     },
     eigth: {
-        shapeID: cPlusTetrimino,
+        shapeID: cPlusTetrimino, // "P"
         shape: [
             [0, 1, 0],
             [1, 1, 1],
