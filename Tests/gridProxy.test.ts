@@ -1,9 +1,9 @@
 // Import the Grid class and any other dependencies you need for the tests
-import { GridProxy } from './gridProxy';
-import { Grid } from '../src/grid';
-//import { EventBus } from '../src/eventBus';
-//import { BonusHandler } from '../src/bonusHandler';
-import * as constants from '../src/constants'; 
+import { GridProxy } from 'tests/gridProxy';
+import { Grid } from 'src/grid';
+import { EventBus } from 'src/eventBus';
+import { BonusHandler } from 'src/bonusHandler';
+import * as constants from 'src/constants'; 
 import p5 from 'p5';
 //import * as p5 from 'p5';
 

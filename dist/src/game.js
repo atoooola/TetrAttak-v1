@@ -22,11 +22,11 @@
 // >> public handleInput(pPlayerContext:Player): void
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // Importing necessary classes and constants
-import * as constants from './constants.js';
-import { TetriminoQueue } from './tetriminoQueue.js';
-import { EventBus } from './eventBus.js';
-import * as tetrimino from './tetrimino.js';
-import { Player } from './player.js';
+import * as constants from './constants';
+import { TetriminoQueue } from './tetriminoQueue';
+import { EventBus } from './eventBus';
+import * as tetrimino from './tetrimino';
+import { Player } from './player';
 /**
 * Game class. A game is et of players sharing a tetrimino queue and an event handler.
 * Game holds; settings, statistics, active players and display layout for players

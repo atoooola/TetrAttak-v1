@@ -1,4 +1,6 @@
 // __tests__/eventBus.test.ts
+//import path from 'path';
+//console.log('Resolved Path:', require.resolve('src/eventBus'));
 import { EventBus } from 'src/eventBus';
 
 describe('EventBus', () => {

@@ -194,6 +194,10 @@ npx ts-jest config:init                                    // generate jest conf
 npx jest            // run the jest as per test config
 npm install -D @types/p5
 
+//trouble shooting
+npx jest --verbose    //to see detailed log message
+npx jest --clearCache
+
 ```
 
 > define the modulePathIgnorePatterns property in jest.config.js to prevent Jest from processing either Build/*.js and Source/*.ts folders
