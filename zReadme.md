@@ -65,7 +65,7 @@ npm install @mapbox/node-pre-gyp --save-dev
 // to address deprecation of the node-pre-gyp package. used for building and installing precompiled binaries of native Node.js modules.
 // upgrade from the non-scoped node-pre-gyp package to the @mapbox/node-pre-gyp
 npm install jest-canvas-mock --save-dev
-5. to run test scripts `npm tests`
+
 ```
 
 # 2. Compile ---------
@@ -108,8 +108,12 @@ Add a script in your package.json to run tsc and then tsc-alias:
 ```
 Now, run the build script:
 
-## 3.Building the program -----
+## Building & managing module import at once -----
 ``` npm run build ```
+
+## Testing
+npx jest or npx test --verbose //for detailed log of test case}
+
 
 # Debug ----------
 Live server currently does not manage to start a browser session in debug mode but setup debug on port 9222

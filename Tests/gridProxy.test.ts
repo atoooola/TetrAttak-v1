@@ -1,3 +1,13 @@
+/**
+ * Test cases:
+ * 1. Should initialize the grid correctly.
+ * 2. Should add a new cell correctly.
+ * 3. Should remove a line and return true if the line is completely cleared.
+ * 4. Should not clear a line if at least one cell cannot be removed.
+ * 5. Should handle bonus drawing correctly.
+ * 6. Should dump grid content to the console correctly.
+ */
+
 // Import the Grid class and any other dependencies you need for the tests
 import { GridProxy } from 'tests/gridProxy';
 import { Grid } from 'src/grid';
