@@ -19,7 +19,7 @@
 // >> public displayShadow(pGrid:Grid, pXOffset:number, pYOffset:number, pColor:number[]):void
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // Import dependencies
-import * as constants from './constants';
+import * as constants from './constants.js';
 // Tetrimino ID
 export const cPlusTetrimino = "P";
 export const cLTetriminoID = "L";
