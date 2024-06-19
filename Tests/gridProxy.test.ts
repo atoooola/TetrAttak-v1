@@ -6,7 +6,23 @@
  * 4. Should not clear a line if at least one cell cannot be removed.
  * 5. Should handle bonus drawing correctly.
  * 6. Should dump grid content to the console correctly.
+/**
+ * Test cases:
+ * 1. Should return true if the cell in the grid is empty.
+ * 2. Should return true if all cells in the row are empty.
+ * 3. Should return false if only one cell in the row is not empty.
+ * 4. Should return true if all cells in the row are not empty.
+ * 5. Should return false if at least one cell in the row is empty.
+ * 6. Should return true for a valid position.
+ * 7. Should return the index of the first non-empty row.
+ * 8. Should return the index of the highest occupied row in the column.
+ * 9. Should setup and return a cell with the specified parameters.
+ * 10. Should highlight the specified row.
+ * 11. Should return an array of bonuses for the specified row.
+ * 12. Should resolve after the specified delay.
  */
+
+
 
 // Import the Grid class and any other dependencies you need for the tests
 import { GridProxy } from 'tests/gridProxy';
@@ -53,7 +69,7 @@ describe('Grid', () => {
   ////////////////////////////////////////////////////////////////////////////////////////////////////////
   //  Test case for: public isCellEmpty(pRow: number, pCol: number):boolean
   
-  it('gridProxy.isCellEmpty(pRow:number, pCol:number)should return true if the cell in the grid is empty', () => {
+  it('1. gridProxy.isCellEmpty(pRow:number, pCol:number) Should return true if the cell in the grid is empty', () => {
     // Set up test data
     const pRow = 0; // Replace with the desired row number for testing
     const pCol = 0; // Replace with the desired column number for testing
@@ -71,7 +87,7 @@ describe('Grid', () => {
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////
   // Test case for: private isLineEmpty(pRow: number):Boolean >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-  it('isLineEmpty(pRow:number) should return TRUE if all cells in the row are empty', () => {
+  it('2. isLineEmpty(pRow:number) should return TRUE if all cells in the row are empty', () => {
     // Set up test data
     const pRow = 0; // Replace with the desired row number for testing
 
@@ -86,7 +102,7 @@ describe('Grid', () => {
     expect(result).toBe(true);
   });
 
-  it('isLineEmpty(pRow:number) should return FALSE if only one cell in the row is not empty', () => {
+  it('3. isLineEmpty(pRow:number) should return FALSE if only one cell in the row is not empty', () => {
     // Set up test data
     const pRow = 0; // Replace with the desired row number for testing
 
@@ -100,7 +116,7 @@ describe('Grid', () => {
     const result = gridProxy.testIsLineEmpty(pRow);
 
     // Assert that the result is false (indicating that only one cell is not empty)
-    expect(result).not.toBe(true);
+    expect(result).toBe(false);
   });
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////
