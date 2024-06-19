@@ -27,6 +27,7 @@
 // Import the Grid class and any other dependencies you need for the tests
 import { GridProxy } from 'tests/gridProxy';
 import { Grid } from 'src/grid';
+import { TetriminoShapeType  } from 'src/tetrimino';
 import { EventBus } from 'src/eventBus';
 import { BonusHandler } from 'src/bonusHandler';
 import * as constants from 'src/constants'; 
@@ -121,7 +122,7 @@ describe('Grid', () => {
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////
   // Test case for: private isLineComplete(pRow: number):boolean >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-  it('isLineComplete(pRow: number) should return TRUE if all cells in the row are not empty', () => {
+  it('4a. isLineComplete(pRow: number) should return TRUE if all cells in the row are not empty', () => {
     // Set up test data
     const pRow = 0; // Replace with the desired row number for testing
 
@@ -136,12 +137,11 @@ describe('Grid', () => {
     expect(result).toBe(true);
   });
 
-  it('isLineComplete(pRow: number) should return FALSE if at least one cell in the row is empty', () => {
+  it('4b. isLineComplete(pRow: number) should return FALSE if at least one cell in the row is empty', () => {
     // Set up test data
     const pRow = 0; // Replace with the desired row number for testing
 
-    // Assuming at least one cell in the row is set to an empty content in the grid cells
-    // You may need to set up the grid cells with non-empty content depending on your Grid class implementation
+    // Set up one grid cells with non-empty content depending on your Grid class implementation
     gridProxy._cells[pRow].forEach((cell, index) => {
       cell.content = index === 2 ? constants.cEmptyPos : 'non-empty content';
     });
@@ -153,7 +153,45 @@ describe('Grid', () => {
     expect(result).toBe(false);
   });
 
-  
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////
+  // Test case for: public isValidPosition(pTetriminoShape: TetriminoShapeType, pNewPosition: p5.Vector):boolean
+  it('5a. isValidPosition(pTetriminoShape: TetriminoShapeType, pNewPosition: p5.Vector) should return TRUE for a valid position', () => {
+    // Set up test data
+    const cTetriminoShape: TetriminoShapeType = {
+      shapeID: "I",
+      shape: [[1, 1, 1], [0, 1, 0]],
+      color: [255, 0, 0],
+      weight: 1,
+      probability: 1,
+    }; // Replace with a valid Tetrimino shape
+    const lNewPosition = new p5.Vector(1, 1); // Replace with a valid position
+
+    // Call the method being tested
+    const result = gridProxy.isValidPosition(cTetriminoShape, lNewPosition);
+
+    // Assert that the result is true (indicating the position is valid)
+    expect(result).toBe(true);
+  });
+
+  it('5b. isValidPosition(pTetriminoShape: TetriminoShapeType, pNewPosition: p5.Vector) should return FALSE for an invalid position', () => {
+    // Set up test data
+    const cTetriminoShape: TetriminoShapeType = {
+      shapeID: "I",
+      shape: [[1, 1, 1], [0, 1, 0]],
+      color: [255, 0, 0],
+      weight: 1,
+      probability: 1,
+    }; // Replace with a valid Tetrimino shape
+    const lNewPosition = new p5.Vector(constants.cNbRows, 1); // Replace with an invalid position
+
+    // Call the method being tested
+    const result = gridProxy.isValidPosition(cTetriminoShape, lNewPosition);
+
+    // Assert that the result is false (indicating the position is invalid)
+    expect(result).toBe(false);
+  });
+
+
   //  >> public isValidPosition(pTetriminoShape: TetriminoShapeType, pNewPosition: p5.Vector):boolean
   //  > private firstNonEmptyRow():number
   //  >>public  getHighestOccupiedRowInColumn(pCol: number):number
