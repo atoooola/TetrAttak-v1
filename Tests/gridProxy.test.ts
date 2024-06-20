@@ -197,5 +197,102 @@ describe('Grid', () => {
   //  >>public  getHighestOccupiedRowInColumn(pCol: number):number
   /// ///////////////////////////////////////////////////////////////////////////////////////
 
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////
+  // Test case for: private firstNonEmptyRow():number
+  it('6. firstNonEmptyRow() should return the index of the first non-empty row', () => {
+    // Set up test data
+    const nonEmptyRowIndex:number = 2; // Replace with the index of the first non-empty row
+    // Set all cells in the first non-empty row to non-empty content
+    gridProxy._cells[nonEmptyRowIndex].forEach(cell => (cell.content = 'non-empty content'));
+
+    // Call the method being tested
+    const result = gridProxy.testFirstNonEmptyRow();
+
+    // Assert that the result matches the index of the first non-empty row
+    expect(result).toBe(nonEmptyRowIndex);
+  });
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////
+  // Test case for: public getHighestOccupiedRowInColumn(pCol: number):number
+  it('7. getHighestOccupiedRowInColumn(pCol: number) should return the index of the highest occupied row in the column', () => {
+    // Set up test data
+    const pCol = 0; // Replace with the desired column number for testing
+    const highestOccupiedRowIndex = 2; // Replace with the index of the highest occupied row in the column
+    // Set the highest occupied row in the column to non-empty content
+    gridProxy._cells[highestOccupiedRowIndex][pCol].content = 'non-empty content';
+
+    // Call the method being tested
+    const result = gridProxy.getHighestOccupiedRowInColumn(pCol);
+
+    // Assert that the result matches the index of the highest occupied row
+    expect(result).toBe(highestOccupiedRowIndex);
+  });
+
+  // Additional tests for newly exposed methods in GridProxy
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////
+  // Test case for: private setupStandardCell(pRow: number, pCol: number, pValue: string, pWeight: number = constants.cDefaultCellWeight):Cell
+  it('8. setupStandardCell(pRow: number, pCol: number, pValue: string, pWeight: number) should setup and return a cell with the specified parameters', () => {
+    // Set up test data
+    const pRow = 0; // Replace with the desired row number for testing
+    const pCol = 0; // Replace with the desired column number for testing
+    const pValue = 'test'; // Replace with the desired cell value
+    const pWeight = 1; // Replace with the desired cell weight
+
+    // Call the method being tested
+    const result = gridProxy.testSetupStandardCell(pRow, pCol, pValue, pWeight);
+
+    // Assert that the result matches the specified parameters
+    expect(result.content).toBe(pValue);
+    expect(result.weight).toBe(pWeight);
+  });
+
+  // ////////////////////////////////////////////////////////////////////////////////////////////////////////
+  // // Test case for: private highlightLine(pRow: number):void
+  // it('highlightLine(pRow: number) should highlight the specified row', () => {
+  //   // Set up test data
+  //   const pRow = 0; // Replace with the desired row number for testing
+
+  //   // Call the method being tested
+  //   gridProxy.testHighlightLine(pRow);
+
+  //   // Here we assume that highlightLine changes some property to indicate the line is highlighted.
+  //   // Adjust the expectation based on the actual implementation.
+  //   // Assert that the row is highlighted
+  //   expect(gridProxy._cells[pRow].some(cell => cell.highlighted)).toBe(true);
+  // });
+
+  // ////////////////////////////////////////////////////////////////////////////////////////////////////////
+  // // Test case for: private getBonusIntoLine(row: number): string[]
+  // it('getBonusIntoLine(row: number) should return an array of bonuses for the specified row', () => {
+  //   // Set up test data
+  //   const row = 0; // Replace with the desired row number for testing
+
+  //   // Call the method being tested
+  //   const result = gridProxy.testGetBonusIntoLine(row);
+
+  //   // Assert that the result is an array of bonuses
+  //   expect(result).toEqual(expect.any(Array));
+  // });
+
+  // ////////////////////////////////////////////////////////////////////////////////////////////////////////
+  // // Test case for: private delay(pDelayMs: number): Promise<void>
+  // it('delay(pDelayMs: number) should resolve after the specified delay', async () => {
+  //   // Set up test data
+  //   const pDelayMs = 1000; // 1 second delay
+
+  //   // Record the start time
+  //   const start = Date.now();
+  //   // Call the method being tested and await the delay
+  //   await gridProxy.testDelay(pDelayMs);
+  //   // Record the end time
+  //   const end = Date.now();
+
+  //   // Assert that the elapsed time is at least the specified delay
+  //   expect(end - start).toBeGreaterThanOrEqual(pDelayMs);
+  // });
+
+
+
 
 });

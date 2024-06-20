@@ -17,6 +17,23 @@
             "name": "Launch Edge against localhost",
             "url": "http://localhost:9222/dist/index.html",
             "webRoot": "${workspaceFolder}"
-        }
+        },
+        {
+            "type": "node",
+            "request": "launch",
+            "name": "Debug Jest Tests",
+            "program": "${workspaceFolder}/node_modules/jest/bin/jest",
+            "args": [
+              "--runInBand",
+              "--config",
+              "${workspaceFolder}/jest.config.js"
+            ],
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen",
+            "disableOptimisticBPs": true,
+            "windows": {
+              "program": "${workspaceFolder}/node_modules/jest/bin/jest.cmd"
+            }
+          }
     ]
 }
