@@ -12,9 +12,9 @@
 // >> public readNext(pPlayerID: number, pNumberOfShapes: number): TetriminoShapeID[]
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // Import dependencies with Tetrimino class
-import * as constants from './constants';
-import * as tetrimino from './tetrimino'; // Import Tetrimino class from './Tetrimino' file
-import { Tetrimino } from './tetrimino'; // Import Tetrimino class from './Tetrimino' file
+import * as constants from './constants.js';
+import * as tetrimino from './tetrimino.js'; // Import Tetrimino class from './Tetrimino.js' file
+import { Tetrimino } from './tetrimino.js'; // Import Tetrimino class from './Tetrimino.js' file
 /**
   * The tetrimino queue allow to manage a shared queue of tetrimino shapes shared accross players
   * This ensure that each player receive the same sequence of tetrimino
