@@ -1,5 +1,5 @@
 # TETRATAK
-# Setup Visual studio code extensions
+# 1. Setup Visual studio code extensions ----------
 ## List of add-ins
 [GitLens — Git supercharged](https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens)
 [Prettier - Code formatter](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
@@ -16,6 +16,7 @@ Search text within all project ctrl+shift+f
 `npm install -g typescript`                    // Install TypeScript
 `npm install typescript ts-node --save-dev`    // Install dependencies: 
 `npx tsc --init`                               // Setup Typescript compiler options 
+
 ## Install p5 & types to enable typescript and instance mode
 p5.js cannot work in module mode
 Do not use p5.js in global mode (not working with module) but instead use the instance mode
@@ -35,22 +36,53 @@ for type control, install @types/p5 with `npm install -D @types/p5` and update t
 [p5.js & typescript](https://codesandbox.io/s/p5js-with-typescript-8rgs6?file=/src/app.ts:0-6)
 [p5.js, typescript & webpack](https://dev.to/tendonnman/how-to-use-p5js-with-typescript-and-webpack-57ae)
 
-# Keboard shortuts
-Cross-file search `ctrl + shift + f`
-JSDOC annotation `ctrl + alt + d` two times
-Prettier : `CMD + Shift + P` -> Format Document 
->  to protect a line formatting `/* prettier-ignore */`  or `//prettier-ignore` 
--> standard pretty print : `ctrl k + ctrl f` or `shift alt f`
+## Reinstall modules
+  to delete remove "package-lock.json" & remove all files in "/node-modules"
+  reinstall all modules in package.json with "npm install"
 
-# Compile typescript code
-`npx tsc`                                      // Compile .ts files and generate .js
-`npx tsc --outDir Build`                       // Compile .ts files and generate .js in "Build" folder
-`npx tsc -p TypeScriptSources --outDir .`      // from root folder, compile .ts file in TypeScriptSources and generate results at the root
+## Setup Unit test with Jest and VS Code testing API and Test Explorer UI.
+https://medium.com/swlh/jest-with-typescript-446ea996cc68
+
+```javascript
+npm init -y                                                // init a blank project
+// install typescript, jest, @types/jest, ts-jest as development dependencies.
+npm install --save-dev typescript jest @types/jest ts-jest jsdom
+npm install --save-dev jest-environment-jsdom
+//npm install --save-dev jest-environment-jsdom              // to test front-end code instead of node.js
+tsc --init                                                 // generate typescript config 
+npx ts-jest config:init                                    // generate jest config 
+```
+
+> --save-dev: This flag specifies that the packages being installed are development dependencies. Development dependencies are packages that are used during development and testing of your project, but not in the production environment. 
+
+# Fix p5 dependencies
+```javascript
+// make p5 works
+npm install p5
+npm install -D @types/p5
+// import  packages "jest-canvas-mock" and "canvas-prebuilt" to mimit HTML dom
+npm install @mapbox/node-pre-gyp --save-dev
+// to address deprecation of the node-pre-gyp package. used for building and installing precompiled binaries of native Node.js modules.
+// upgrade from the non-scoped node-pre-gyp package to the @mapbox/node-pre-gyp
+npm install jest-canvas-mock --save-dev
+
+```
+
+# 2. Compile ---------
+## Compile typescript code
+
+```javascript
+//
+npx tsc                                      // Compile .ts files and generate .js
+npx tsc --outDir Build                       // Compile .ts files and generate .js in "Build" folder
+npx tsc -p TypeScriptSources --outDir .      // from root folder, compile .ts file in TypeScriptSources and generate results at the root
 npx tsc will compile your TypeScript files into JavaScript files based on the configurations specified in the `tsconfig.json` file.
-  
+```
+
 - Running: If you installed `ts-node`, you can directly run your TypeScript files without explicitly compiling. Open the integrated terminal in Visual Studio Code and run: `npx ts-node your-file.ts`
 
-# !!! Replace relatives path
+## modules relatives path transformations
+after compiling and add .js extensions
 The paths option in tsconfig.json is used by the TypeScript compiler and your IDE for resolving module paths during development. However, it doesn't modify the actual import paths in the compiled JavaScript files. To transform the paths in your compiled JavaScript files, you can use a module bundler like Webpack, Rollup, or a tool like tsc-alias. Below, I'll describe the steps for using tsc-alias, which is specifically designed to rewrite path aliases after TypeScript compilation.
 
 `npm install tsc-alias --save-dev`
@@ -76,13 +108,19 @@ Add a script in your package.json to run tsc and then tsc-alias:
 ```
 Now, run the build script:
 
+## Building & managing module import at once -----
 ``` npm run build ```
 
-# Debug 
+## Testing
+npx jest or npx test --verbose //for detailed log of test case}
+
+
+# Debug ----------
 Live server currently does not manage to start a browser session in debug mode but setup debug on port 9222
 Run edge or chrome in debug mode & attach debugger to port 9222 through launch.json
 
-# Markdown cheat-sheet
+# Cheat sheets -------------
+## Markdown cheat-sheet
 [Cheat-sheet here](https://www.markdownguide.org/cheat-sheet)
 #H1 ## H2 ### H3
 **bold text** *italicized text*
@@ -93,6 +131,13 @@ Run edge or chrome in debug mode & attach debugger to port 9222 through launch.j
 Horizontal Rule	---
 Link	[title](https://www.example.com)
 Image	![alt text](image.jpg)
+
+## Keboard shortuts
+Cross-file search `ctrl + shift + f`
+JSDOC annotation `ctrl + alt + d` two times
+Prettier : `CMD + Shift + P` -> Format Document 
+>  to protect a line formatting `/* prettier-ignore */`  or `//prettier-ignore` 
+-> standard pretty print : `ctrl k + ctrl f` or `shift alt f`
 
 # Webpack for TypeScript  configuration:
 Only needed for creating bundle.
@@ -171,64 +216,3 @@ npx webpack
 This will create a dist directory with the main.js file that is the bundled version of your TypeScript code along with p5.js. This main.js file is the one you are linking to in your HTML file.
 
 Remember, each time you make changes to your TypeScript file, you need to rebuild your project so the changes are reflected in the JavaScript file. You might want to set up a "watch" script or use webpack-dev-server for a smoother development experience.
-
-# Unit test with Jest and VS Code testing API and Test Explorer UI.
-
-## Install Jest
-https://medium.com/swlh/jest-with-typescript-446ea996cc68
-
-```javascript
-npm init -y                                                // init a blank project
-// install typescript, jest, @types/jest, ts-jest as development dependencies.
-npm install --save-dev typescript jest @types/jest ts-jest jsdom
-npm install --save-dev jest-environment-jsdom
-//npm install --save-dev jest-environment-jsdom              // to test front-end code instead of node.js
-tsc --init                                                 // generate typescript config 
-npx ts-jest config:init                                    // generate jest config 
-```
-
-> --save-dev: This flag specifies that the packages being installed are development dependencies. Development dependencies are packages that are used during development and testing of your project, but not in the production environment. 
-
-## Run tests
-```javascript
-npx jest            // run the jest as per test config
-npm install -D @types/p5
-
-```
-
-> define the modulePathIgnorePatterns property in jest.config.js to prevent Jest from processing either Build/*.js and Source/*.ts folders
-
-```javascript
-module.exports = {
-  preset: 'ts-jest',
-  testEnvironment: 'jsdom',  // Use "jsdom" for front-end/browser environment
-  //testEnvironment: 'node',
-  roots: [
-    '<rootDir>/src/',     // pointing to tests directory
-    '<rootDir>/tests/'     // pointing to tests directory
-  ],
-  modulePathIgnorePatterns: [
-    "<rootDir>/Build/"      // Ignore the build directory
-  ],
-  moduleNameMapper: {
-    '^@Source/(.*)$': '<rootDir>/src/$1',
-    '^@Tests/(.*)$': '<rootDir>/tests/$1',
-  },
-  setupFilesAfterEnv: ["jest-canvas-mock"],
-};
-```
-
-# Fix p5 dependencies
-```javascript
-// make p5 works
-npm install p5
-npm install -D @types/p5
-// import  packages "jest-canvas-mock" and "canvas-prebuilt" to mimit HTML dom
-npm install @mapbox/node-pre-gyp --save-dev
-// to address deprecation of the node-pre-gyp package. used for building and installing precompiled binaries of native Node.js modules.
-// upgrade from the non-scoped node-pre-gyp package to the @mapbox/node-pre-gyp
-npm install jest-canvas-mock --save-dev
-5. to run test scripts `npm tests`
-
-
-

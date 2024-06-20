@@ -49,7 +49,7 @@ import { TetriminoShapeType } from './tetrimino';
  * @property {string} effect - The effect associated with the cell.
  * @property {number} timeToLive - The duration or lifespan of the cell before it expires or is removed.
  */
-type Cell = {
+export type Cell = {
   weight: number;
   content: string;
   effect: string;
