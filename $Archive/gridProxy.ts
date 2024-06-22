@@ -9,18 +9,18 @@ export class GridProxy extends Grid {
   /**
    * Expose the private method isLineEmpty for testing
    * @param pRow - The row number to check for emptiness
-   * @returns {Boolean} - Returns true if the line is empty, false otherwise
+   * @returns {boolean} - Returns true if the line is empty, false otherwise
    */
-  public testIsLineEmpty(pRow: number): Boolean {
+  public proxyIsLineEmpty(pRow: number): boolean {
     return (this as any).isLineEmpty(pRow);
   }
 
   /**
    * Expose the private method isLineComplete for testing
    * @param pRow - The row number to check for completeness
-   * @returns {Boolean} - Returns true if the line is complete, false otherwise
+   * @returns {boolean} - Returns true if the line is complete, false otherwise
    */
-  public testIsLineComplete(pRow: number): Boolean {
+  public isLineComplete(pRow: number): boolean {
     return (this as any).isLineComplete(pRow);
   }
 
@@ -28,7 +28,7 @@ export class GridProxy extends Grid {
    * Expose the private method firstNonEmptyRow for testing
    * @returns {number} - Returns the index of the first non-empty row
    */
-  public testFirstNonEmptyRow(): number {
+  public firstNonEmptyRow(): number {
     return (this as any).firstNonEmptyRow();
   }
 
@@ -40,7 +40,7 @@ export class GridProxy extends Grid {
    * @param pWeight - The weight of the cell
    * @returns {Cell} - Returns the setup cell
    */
-  public testSetupStandardCell(pRow: number, pCol: number, pValue: string, pWeight: number = constants.cDefaultCellWeight): Cell {
+  public setupStandardCell(pRow: number, pCol: number, pValue: string, pWeight: number = constants.cDefaultCellWeight): Cell {
     return (this as any).setupStandardCell(pRow, pCol, pValue, pWeight);
   }
 
@@ -48,7 +48,7 @@ export class GridProxy extends Grid {
    * Expose the private method highlightLine for testing
    * @param pRow - The row number to highlight
    */
-  public testHighlightLine(pRow: number): void {
+  public highlightLine(pRow: number): void {
     return (this as any).highlightLine(pRow);
   }
 
@@ -57,7 +57,7 @@ export class GridProxy extends Grid {
    * @param row - The row number to check for bonuses
    * @returns {string[]} - Returns an array of bonus strings
    */
-  public testGetBonusIntoLine(row: number): string[] {
+  public getBonusIntoLine(row: number): string[] {
     return (this as any).getBonusIntoLine(row);
   }
 
@@ -66,7 +66,7 @@ export class GridProxy extends Grid {
    * @param pDelayMs - The delay in milliseconds
    * @returns {Promise<void>} - Returns a promise that resolves after the delay
    */
-  public async testDelay(pDelayMs: number): Promise<void> {
+  public async delay(pDelayMs: number): Promise<void> {
     return (this as any).delay(pDelayMs);
   }
 }

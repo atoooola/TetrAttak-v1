@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">18.18% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>11/11</span>
+                <span class='fraction'>2/11</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">0% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>3/3</span>
+                <span class='fraction'>0/3</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">16.66% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>6/6</span>
+                <span class='fraction'>1/6</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">20% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>10/10</span>
+                <span class='fraction'>2/10</span>
             </div>
         
             
@@ -57,11 +57,11 @@
         <template id="filterTemplate">
             <div class="quiet">
                 Filter:
-                <input oninput="onInput()" type="search" id="fileSearch">
+                <input type="search" id="fileSearch">
             </div>
         </template>
     </div>
-    <div class='status-line high'></div>
+    <div class='status-line low'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -158,7 +158,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">11x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -170,14 +170,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -185,11 +183,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -200,10 +198,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -241,13 +241,13 @@ export class EventBus {
      * @param {(...args: any[]) =&gt; void} callback callback function with any number of parameters with type "any"
      * @memberof EventBus
      */
-    public subscribe(eventName: string, callback: (...args: any[]) =&gt; void): void {
-      if (!this._listeners[eventName]) {
+    public <span class="fstat-no" title="function not covered" >subscribe(</span>eventName: string, callback: (...args: any[]) =&gt; void): void {
+<span class="cstat-no" title="statement not covered" >      <span class="missing-if-branch" title="if path not taken" >I</span>if (!this._listeners[eventName]) {</span>
         // if a callback is already registered remove it
-        this._listeners[eventName] = [];
+<span class="cstat-no" title="statement not covered" >        this._listeners[eventName] = [];</span>
       }
       // Register the callback function
-      this._listeners[eventName].push(callback);
+<span class="cstat-no" title="statement not covered" >      this._listeners[eventName].push(callback);</span>
     }
   
     /**
@@ -256,10 +256,10 @@ export class EventBus {
      * @param {(...args: any[]) =&gt; void} callback   Signature of the callback function already registered
      * @memberof EventBus
      */
-    public unsubscribe(eventName: string, callback: (...args: any[]) =&gt; void): void {
-      if (this._listeners[eventName]) {
-        this._listeners[eventName] = this._listeners[eventName].filter(
-          (listener) =&gt; listener !== callback
+    public <span class="fstat-no" title="function not covered" >unsubscribe(</span>eventName: string, callback: (...args: any[]) =&gt; void): void {
+<span class="cstat-no" title="statement not covered" >      <span class="missing-if-branch" title="if path not taken" >I</span>if (this._listeners[eventName]) {</span>
+<span class="cstat-no" title="statement not covered" >        this._listeners[eventName] = this._listeners[eventName].filter(</span>
+<span class="fstat-no" title="function not covered" >          (l</span>istener) =&gt; <span class="cstat-no" title="statement not covered" >listener !== callback</span>
         );
       }
     }
@@ -271,11 +271,11 @@ export class EventBus {
      * @param {...any[]} args                     list of arguments to be transfered to the callback functions
      * @memberof EventBus
      */
-    public emit(eventName: string, ...args: any[]): void {
-      if (this._listeners[eventName]) {
+    public <span class="fstat-no" title="function not covered" >emit(</span>eventName: string, ...args: any[]): void {
+<span class="cstat-no" title="statement not covered" >      <span class="missing-if-branch" title="if path not taken" >I</span>if (this._listeners[eventName]) {</span>
         // iterates over the array of callback functions for a specific event and invokes each callback function with the provided arguments
         // The arrow function (listener) =&gt; listener(...args) is used as the callback function call the registered function
-        this._listeners[eventName].forEach((listener) =&gt; listener(...args));
+<span class="cstat-no" title="statement not covered" >        this._listeners[eventName].forEach(<span class="fstat-no" title="function not covered" >(l</span>istener) =&gt; <span class="cstat-no" title="statement not covered" >listener(...args))</span>;</span>
       }
     }
   }
@@ -286,7 +286,7 @@ export class EventBus {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2024-06-12T21:24:27.575Z
+                at 2024-06-22T22:31:04.480Z
             </div>
         <script src="prettify.js"></script>
         <script>

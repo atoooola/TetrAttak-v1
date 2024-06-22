@@ -119,6 +119,42 @@ npx jest or npx test --verbose //for detailed log of test case}
 Live server currently does not manage to start a browser session in debug mode but setup debug on port 9222
 Run edge or chrome in debug mode & attach debugger to port 9222 through launch.json
 
+# Debug jest tests
+
+https://www.basefactor.com/using-visual-studio-code-to-debug-jest-based-unit-tests
+Let's replace the default config file created by VS Code and place the following one:
+
+/.vscode/launch.json
+```javascript
+      {
+          // Configuration for debugging Jest tests
+          "name": "Debug Jest Tests",
+          "type": "node",
+          "request": "launch",
+          // Setting up an environment variable CI: true to instruct Jest to stop execution once tests are completed
+          // "env": { "CI": "true" },
+          // Specifying the Jest executable to run
+          "program": "${workspaceRoot}/node_modules/jest/bin/jest.js",
+          "args": [
+              // Run all tests serially in the current process
+              "--runInBand",
+              // Specify the Jest configuration file
+              "-c",
+              "${workspaceFolder}/jest.config.js",
+              // Display individual test results with the test suite hierarchy
+              "--verbose",
+              // Run tests in the interactive mode
+              "-i",
+              // Disable the Jest cache
+              "--no-cache"
+          ],
+          // Use the integrated terminal for console output
+          "console": "integratedTerminal",
+          // Never open the debug console
+          "internalConsoleOptions": "neverOpen"
+      }
+```
+
 # Cheat sheets -------------
 ## Markdown cheat-sheet
 [Cheat-sheet here](https://www.markdownguide.org/cheat-sheet)

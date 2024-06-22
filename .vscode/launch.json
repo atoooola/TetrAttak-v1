@@ -1,39 +1,51 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "name": "Attach to Edge",
-            "port": 9222,
-            "request": "attach",
-            "type": "msedge",
-            "webRoot": "${workspaceFolder}"
-        },
-        {
-            "type": "msedge",
-            "request": "launch",
-            "name": "Launch Edge against localhost",
-            "url": "http://localhost:9222/dist/index.html",
-            "webRoot": "${workspaceFolder}"
-        },
-        {
-            "type": "node",
-            "request": "launch",
-            "name": "Debug Jest Tests",
-            "program": "${workspaceFolder}/node_modules/jest/bin/jest",
-            "args": [
+  // Use IntelliSense to learn about possible attributes.
+  // Hover to view descriptions of existing attributes.
+  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+  "version": "0.2.0",
+  "configurations": [
+      {
+          // Configuration for attaching the debugger to an existing Edge instance
+          "name": "Attach to Edge",
+          "port": 9222,
+          "request": "attach",
+          "type": "msedge",
+          "webRoot": "${workspaceFolder}"
+      },
+      {
+          // Configuration for launching Edge and debugging a specific URL
+          "type": "msedge",
+          "request": "launch",
+          "name": "Launch Edge against localhost",
+          "url": "http://localhost:9222/dist/index.html",
+          "webRoot": "${workspaceFolder}"
+      },
+      {
+          // Configuration for debugging Jest tests
+          "name": "Debug Jest Tests",
+          "type": "node",
+          "request": "launch",
+          // Setting up an environment variable CI: true to instruct Jest to stop execution once tests are completed
+          // "env": { "CI": "true" },
+          // Specifying the Jest executable to run
+          "program": "${workspaceRoot}/node_modules/jest/bin/jest.js",
+          "args": [
+              // Run all tests serially in the current process
               "--runInBand",
-              "--config",
-              "${workspaceFolder}/jest.config.js"
-            ],
-            "console": "integratedTerminal",
-            "internalConsoleOptions": "neverOpen",
-            "disableOptimisticBPs": true,
-            "windows": {
-              "program": "${workspaceFolder}/node_modules/jest/bin/jest.cmd"
-            }
-          }
-    ]
+              // Specify the Jest configuration file
+              "-c",
+              "${workspaceFolder}/jest.config.js",
+              // Display individual test results with the test suite hierarchy
+              "--verbose",
+              // Run tests in the interactive mode
+              "-i",
+              // Disable the Jest cache
+              "--no-cache"
+          ],
+          // Use the integrated terminal for console output
+          "console": "integratedTerminal",
+          // Never open the debug console
+          "internalConsoleOptions": "neverOpen"
+      }
+  ]
 }

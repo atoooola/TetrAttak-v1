@@ -25,7 +25,7 @@
 
 
 // Import the Grid class and any other dependencies you need for the tests
-import { GridProxy } from 'tests/gridProxy';
+//import { GridProxy } from 'tests/grid';
 import { Grid } from 'src/grid';
 import { TetriminoShapeType  } from 'src/tetrimino';
 import { EventBus } from 'src/eventBus';
@@ -41,7 +41,8 @@ import p5 from 'p5';
 
 // Create a test suite for the Grid class
 describe('Grid', () => {
-    let gridProxy:GridProxy;
+    //let grid:GridProxy;
+    let grid:Grid;
     let eventBus:EventBus;
     let bonusHandler:BonusHandler;
     let p5Handler:p5;
@@ -52,7 +53,8 @@ describe('Grid', () => {
       p5Handler = new p5(() => {});
       eventBus = new EventBus();
       bonusHandler = new BonusHandler(pPlayerID, p5Handler);
-      gridProxy = new GridProxy(
+      //grid = new GridProxy(
+      grid = new Grid(
         constants.cNbRows,
         constants.cNbColumns,
         constants.cCellSize,
@@ -70,17 +72,18 @@ describe('Grid', () => {
   ////////////////////////////////////////////////////////////////////////////////////////////////////////
   //  Test case for: public isCellEmpty(pRow: number, pCol: number):boolean
   
-  it('1. gridProxy.isCellEmpty(pRow:number, pCol:number) Should return true if the cell in the grid is empty', () => {
+  it('1. grid.isCellEmpty(pRow:number, pCol:number) Should return true if the cell in the grid is empty', () => {
     // Set up test data
     const pRow = 0; // Replace with the desired row number for testing
     const pCol = 0; // Replace with the desired column number for testing
 
     // Assuming the cell content is set to constants.cEmptyPos in the grid cells
     // You may need to set up the grid cells with empty content depending on your Grid class implementation
-    gridProxy._cells[pRow][pCol].content = constants.cEmptyPos;
+    grid._cells[pRow][pCol].content = constants.cEmptyPos;
 
     // Call the method being tested
-    const result = gridProxy.isCellEmpty(pRow, pCol);
+    // @ts-ignore 
+    const result = grid.isCellEmpty(pRow, pCol);
 
     // Assert that the result is true (indicating that the cell is empty)
     expect(result).toBe(true);
@@ -88,33 +91,35 @@ describe('Grid', () => {
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////
   // Test case for: private isLineEmpty(pRow: number):Boolean >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-  it('2. isLineEmpty(pRow:number) should return TRUE if all cells in the row are empty', () => {
+  it('2b. isLineEmpty(pRow:number) should return TRUE if all cells in the row are empty', () => {
     // Set up test data
     const pRow = 0; // Replace with the desired row number for testing
 
     // Assuming all cells in the row are set to constants.cEmptyPos in the grid cells
     // You may need to set up the grid cells with empty content depending on your Grid class implementation
-    gridProxy._cells[pRow].forEach((cell) => (cell.content = constants.cEmptyPos));
+    grid._cells[pRow].forEach((cell) => (cell.content = constants.cEmptyPos));
 
     // Call the method being tested
-    const result = gridProxy.testIsLineEmpty(pRow);
+    // @ts-ignore  to bypass TypeScript's type checking to access private methods directly in your tests 
+    const result = grid.isLineEmpty(pRow);
 
     // Assert that the result is true (indicating that all cells in the row are empty)
     expect(result).toBe(true);
   });
 
-  it('3. isLineEmpty(pRow:number) should return FALSE if only one cell in the row is not empty', () => {
+  it('2b. isLineEmpty(pRow:number) should return FALSE if only one cell in the row is not empty', () => {
     // Set up test data
     const pRow = 0; // Replace with the desired row number for testing
 
     // Assuming only one cell in the row is not empty, the rest are set to constants.cEmptyPos in the grid cells
     // You may need to set up the grid cells with empty content depending on your Grid class implementation
-    gridProxy._cells[pRow].forEach((cell, index) => {
+    grid._cells[pRow].forEach((cell, index) => {
       cell.content = index === 2 ? 'not empty' : constants.cEmptyPos;
     });
 
     // Call the method being tested
-    const result = gridProxy.testIsLineEmpty(pRow);
+    // @ts-ignore  to bypass TypeScript's type checking to access private methods directly in your tests 
+    const result = grid.isLineEmpty(pRow);
 
     // Assert that the result is false (indicating that only one cell is not empty)
     expect(result).toBe(false);
@@ -122,32 +127,34 @@ describe('Grid', () => {
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////
   // Test case for: private isLineComplete(pRow: number):boolean >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-  it('4a. isLineComplete(pRow: number) should return TRUE if all cells in the row are not empty', () => {
+  it('3a. isLineComplete(pRow: number) should return TRUE if all cells in the row are not empty', () => {
     // Set up test data
     const pRow = 0; // Replace with the desired row number for testing
 
     // Assuming all cells in the row are set to non-empty content in the grid cells
     // You may need to set up the grid cells with non-empty content depending on your Grid class implementation
-    gridProxy._cells[pRow].forEach((cell) => (cell.content = 'non-empty content'));
+    grid._cells[pRow].forEach((cell) => (cell.content = 'non-empty content'));
 
     // Call the method being tested
-    const result = gridProxy.testIsLineComplete(pRow);
+    // @ts-ignore  to bypass TypeScript's type checking to access private methods directly in your tests 
+    const result = grid.isLineComplete(pRow);
 
     // Assert that the result is true (indicating that all cells in the row are not empty)
     expect(result).toBe(true);
   });
 
-  it('4b. isLineComplete(pRow: number) should return FALSE if at least one cell in the row is empty', () => {
+  it('3b. isLineComplete(pRow: number) should return FALSE if at least one cell in the row is empty', () => {
     // Set up test data
     const pRow = 0; // Replace with the desired row number for testing
 
     // Set up one grid cells with non-empty content depending on your Grid class implementation
-    gridProxy._cells[pRow].forEach((cell, index) => {
+    grid._cells[pRow].forEach((cell, index) => {
       cell.content = index === 2 ? constants.cEmptyPos : 'non-empty content';
     });
 
     // Call the method being tested
-    const result = gridProxy.testIsLineComplete(pRow);
+    // @ts-ignore  to bypass TypeScript's type checking to access private methods directly in your tests 
+    const result = grid.isLineComplete(pRow);
 
     // Assert that the result is false (indicating that at least one cell in the row is empty)
     expect(result).toBe(false);
@@ -155,7 +162,7 @@ describe('Grid', () => {
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////
   // Test case for: public isValidPosition(pTetriminoShape: TetriminoShapeType, pNewPosition: p5.Vector):boolean
-  it('5a. isValidPosition(pTetriminoShape: TetriminoShapeType, pNewPosition: p5.Vector) should return TRUE for a valid position', () => {
+  it('4a. isValidPosition(pTetriminoShape: TetriminoShapeType, pNewPosition: p5.Vector) should return TRUE for a valid position', () => {
     // Set up test data
     const cTetriminoShape: TetriminoShapeType = {
       shapeID: "I",
@@ -167,13 +174,13 @@ describe('Grid', () => {
     const lNewPosition = new p5.Vector(1, 1); // Replace with a valid position
 
     // Call the method being tested
-    const result = gridProxy.isValidPosition(cTetriminoShape, lNewPosition);
+    const result = grid.isValidPosition(cTetriminoShape, lNewPosition);
 
     // Assert that the result is true (indicating the position is valid)
     expect(result).toBe(true);
   });
 
-  it('5b. isValidPosition(pTetriminoShape: TetriminoShapeType, pNewPosition: p5.Vector) should return FALSE for an invalid position', () => {
+  it('4b. isValidPosition(pTetriminoShape: TetriminoShapeType, pNewPosition: p5.Vector) should return FALSE for an invalid position', () => {
     // Set up test data
     const cTetriminoShape: TetriminoShapeType = {
       shapeID: "I",
@@ -185,7 +192,7 @@ describe('Grid', () => {
     const lNewPosition = new p5.Vector(constants.cNbRows, 1); // Replace with an invalid position
 
     // Call the method being tested
-    const result = gridProxy.isValidPosition(cTetriminoShape, lNewPosition);
+    const result = grid.isValidPosition(cTetriminoShape, lNewPosition);
 
     // Assert that the result is false (indicating the position is invalid)
     expect(result).toBe(false);
@@ -199,14 +206,18 @@ describe('Grid', () => {
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////
   // Test case for: private firstNonEmptyRow():number
-  it('6. firstNonEmptyRow() should return the index of the first non-empty row', () => {
+  it('5. firstNonEmptyRow() should return the index of the first non-empty row', () => {
     // Set up test data
     const nonEmptyRowIndex:number = 2; // Replace with the index of the first non-empty row
-    // Set all cells in the first non-empty row to non-empty content
-    gridProxy._cells[nonEmptyRowIndex].forEach(cell => (cell.content = 'non-empty content'));
+    const nonEmptyColIndex:number = 3; // Replace with the index of the first non-empty row
 
+    // Set all cells in the first non-empty row to non-empty content
+    // @ts-ignore  to bypass TypeScript's type checking to access private methods directly in your tests 
+    grid.setupStandardCell(nonEmptyRowIndex, nonEmptyColIndex, constants.cStandardFilledCell, constants.cDefaultCellWeight)
+    
     // Call the method being tested
-    const result = gridProxy.testFirstNonEmptyRow();
+    // @ts-ignore  to bypass TypeScript's type checking to access private methods directly in your tests 
+    const result = grid.firstNonEmptyRow();
 
     // Assert that the result matches the index of the first non-empty row
     expect(result).toBe(nonEmptyRowIndex);
@@ -214,15 +225,17 @@ describe('Grid', () => {
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////
   // Test case for: public getHighestOccupiedRowInColumn(pCol: number):number
-  it('7. getHighestOccupiedRowInColumn(pCol: number) should return the index of the highest occupied row in the column', () => {
+  it('6. getHighestOccupiedRowInColumn(pCol: number) should return the index of the highest occupied row in the column', () => {
     // Set up test data
     const pCol = 0; // Replace with the desired column number for testing
     const highestOccupiedRowIndex = 2; // Replace with the index of the highest occupied row in the column
     // Set the highest occupied row in the column to non-empty content
-    gridProxy._cells[highestOccupiedRowIndex][pCol].content = 'non-empty content';
+    // @ts-ignore  to bypass TypeScript's type checking to access private methods directly in your tests 
+    grid.setupStandardCell(highestOccupiedRowIndex, pCol, constants.cStandardFilledCell, constants.cDefaultCellWeight)
 
     // Call the method being tested
-    const result = gridProxy.getHighestOccupiedRowInColumn(pCol);
+    // @ts-ignore  to bypass TypeScript's type checking to access private methods directly in your tests 
+    const result = grid.getHighestOccupiedRowInColumn(pCol);
 
     // Assert that the result matches the index of the highest occupied row
     expect(result).toBe(highestOccupiedRowIndex);
@@ -232,7 +245,7 @@ describe('Grid', () => {
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////
   // Test case for: private setupStandardCell(pRow: number, pCol: number, pValue: string, pWeight: number = constants.cDefaultCellWeight):Cell
-  it('8. setupStandardCell(pRow: number, pCol: number, pValue: string, pWeight: number) should setup and return a cell with the specified parameters', () => {
+  it('7. setupStandardCell(pRow: number, pCol: number, pValue: string, pWeight: number) should setup and return a cell with the specified parameters', () => {
     // Set up test data
     const pRow = 0; // Replace with the desired row number for testing
     const pCol = 0; // Replace with the desired column number for testing
@@ -240,36 +253,40 @@ describe('Grid', () => {
     const pWeight = 1; // Replace with the desired cell weight
 
     // Call the method being tested
-    const result = gridProxy.testSetupStandardCell(pRow, pCol, pValue, pWeight);
+    // @ts-ignore  to bypass TypeScript's type checking to access private methods directly in your tests 
+    const result = grid.setupStandardCell(pRow, pCol, pValue, pWeight);
 
     // Assert that the result matches the specified parameters
     expect(result.content).toBe(pValue);
     expect(result.weight).toBe(pWeight);
   });
 
-  // ////////////////////////////////////////////////////////////////////////////////////////////////////////
-  // // Test case for: private highlightLine(pRow: number):void
-  // it('highlightLine(pRow: number) should highlight the specified row', () => {
-  //   // Set up test data
-  //   const pRow = 0; // Replace with the desired row number for testing
+  ////////////////////////////////////////////////////////////////////////////////////////////////////////
+  // Test case for: private highlightLine(pRow: number):void
+  it('8. highlightLine(pRow: number) should highlight the specified row', () => {
+    // Set up test data
+    const pRow = 0; // Replace with the desired row number for testing
 
-  //   // Call the method being tested
-  //   gridProxy.testHighlightLine(pRow);
+    // Call the method being tested
+    // @ts-ignore  to bypass TypeScript's type checking to access private methods directly in your tests 
+    grid.highlightLine(pRow);
 
-  //   // Here we assume that highlightLine changes some property to indicate the line is highlighted.
-  //   // Adjust the expectation based on the actual implementation.
-  //   // Assert that the row is highlighted
-  //   expect(gridProxy._cells[pRow].some(cell => cell.highlighted)).toBe(true);
-  // });
+    // Here we assume that highlightLine changes some property to indicate the line is highlighted.
+    // Adjust the expectation based on the actual implementation.
+    // Assert that the row is highlighted
+    const allCellsHighlighted = grid._cells[pRow].every(cell => cell.content === constants.cHighLightedCell);
+    expect(allCellsHighlighted).toBe(true);
+  });
 
   // ////////////////////////////////////////////////////////////////////////////////////////////////////////
   // // Test case for: private getBonusIntoLine(row: number): string[]
-  // it('getBonusIntoLine(row: number) should return an array of bonuses for the specified row', () => {
+  // it('9. getBonusIntoLine(row: number) should return an array of bonuses for the specified row', () => {
   //   // Set up test data
   //   const row = 0; // Replace with the desired row number for testing
 
   //   // Call the method being tested
-  //   const result = gridProxy.testGetBonusIntoLine(row);
+  //   // @ts-ignore  to bypass TypeScript's type checking to access private methods directly in your tests 
+  //   const result = grid.dumpGridetBonusIntoLine(row);
 
   //   // Assert that the result is an array of bonuses
   //   expect(result).toEqual(expect.any(Array));
@@ -284,7 +301,7 @@ describe('Grid', () => {
   //   // Record the start time
   //   const start = Date.now();
   //   // Call the method being tested and await the delay
-  //   await gridProxy.testDelay(pDelayMs);
+  //   await grid.testDelay(pDelayMs);
   //   // Record the end time
   //   const end = Date.now();
 
