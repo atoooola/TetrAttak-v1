@@ -125,11 +125,8 @@ To ensure that this extension is used over other extensions you may have install
   }
 }
 
-1. CMD + Shift + P -> Format Document
-OR
-1. Select the text you want to Prettify
-2. CMD + Shift + P -> Format Selection
-
+Keyboard shortcut set to ctrl+alt+p
+to ignore a block of code : // prettier-ignore
 
 
 
@@ -191,9 +188,7 @@ Image	![alt text](image.jpg)
 ## Keboard shortuts
 Cross-file search `ctrl + shift + f`
 JSDOC annotation `ctrl + alt + d` two times
-Prettier : `CMD + Shift + P` -> Format Document 
->  to protect a line formatting `/* prettier-ignore */`  or `//prettier-ignore` 
--> standard pretty print : `ctrl k + ctrl f` or `shift alt f`
+
 
 # Webpack for TypeScript  configuration:
 Only needed for creating bundle.

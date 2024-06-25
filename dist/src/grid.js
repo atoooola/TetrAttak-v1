@@ -23,7 +23,6 @@
 //  >> public addBonusInActivePlayerGrid(pNbBonus: number): void
 //  >> public raiseGrid(pNbLinesToAdd: number): Boolean
 //  >> public removeCompletedLines(): number
-//  >> public addTetriminoToGrid(pTetrimino: Tetrimino):void
 //  > private getBonusIntoLine(row: number): string[]
 //  >> public async removeCompletedLinesAndDisplayBlink(pDisplay:boolean = true): Promise<number>
 //  > private async delay(pDelayMs: number): Promise<void>
@@ -304,7 +303,6 @@ export class Grid {
   //  >> public addBonusInActivePlayerGrid(pNbBonus: number): void
   //  >> public raiseGrid(pNbLinesToAdd: number): Boolean
   //  >> public removeCompletedLines(): number
-  //  >> public addTetriminoToGrid(pTetrimino: Tetrimino):void
   //  > private getBonusIntoLine(row: number): string[]
   //  >> public async removeCompletedLinesAndDisplayBlink(pDisplay:boolean = true): Promise<number>
   //  > private async delay(pDelayMs: number): Promise<void>
@@ -413,6 +411,7 @@ export class Grid {
    * @param {Tetrimino} pTetrimino
    * @memberof Grid
    */
+
   addTetriminoToGrid(pTetrimino) {
     // Transfer the color of each unit of the tetrimino to the grid cells array
     for (let row = 0; row < pTetrimino.shapeObject.shape.length; row++) {
