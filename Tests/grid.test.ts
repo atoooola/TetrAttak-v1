@@ -13,7 +13,7 @@
  * 7.  setupStandardCell(pRow: number, pCol: number, pValue: string, pWeight:number = constants.cDefaultCellWeight):Cell
  * 8.  clone():Grid should create a deep copy of the Grid object
  * 9a. removeLine(pRow: number):Boolean should remove a line and shift the cells down
- * 
+ * 9b. removeLine(pRow: number):Boolean should return false if the line is not completely cleared
  * 
  * 
  * 
@@ -281,16 +281,16 @@ describe('Grid', () => {
 
   it('9a. removeLine(pRow: number):Boolean should remove a line and shift the cells down', () => {
       // Step 1: Create an instance of Grid
-      const grid = new Grid(
-        constants.cNbRows,
-        constants.cNbColumns,
-        constants.cCellSize,
-        pPlayerID,
-        eventBus,
-        bonusHandler,
-        p5Handler,
-        false
-      );
+      // const grid = new Grid(
+      //   constants.cNbRows,
+      //   constants.cNbColumns,
+      //   constants.cCellSize,
+      //   pPlayerID,
+      //   eventBus,
+      //   bonusHandler,
+      //   p5Handler,
+      //   false
+      // );
 
       // Step 2: Set up the grid with a line to be removed
       for (let col = 0; col < constants.cNbColumns; col++) {
@@ -314,16 +314,16 @@ describe('Grid', () => {
 
   it('9b. removeLine(pRow: number):Boolean should return false if the line is not completely cleared', () => {
     // Step 1: Create an instance of Grid
-    const grid = new Grid(
-      constants.cNbRows,
-      constants.cNbColumns,
-      constants.cCellSize,
-      pPlayerID,
-      eventBus,
-      bonusHandler,
-      p5Handler,
-      false
-    );
+    // const grid = new Grid(
+    //   constants.cNbRows,
+    //   constants.cNbColumns,
+    //   constants.cCellSize,
+    //   pPlayerID,
+    //   eventBus,
+    //   bonusHandler,
+    //   p5Handler,
+    //   false
+    // );
 
     // Step 2: Set up the grid with a line with a weight of 2
     for (let col = 0; col < constants.cNbColumns - 1; col++) {
@@ -349,6 +349,29 @@ describe('Grid', () => {
 
   });
 
+  it('10. removeAllLine():void should remove all lines from the grid', () => {
+    // Arrange
+    // Populate the grid with some data
+    for (let lLine = 0; col < 2; lLine++) {
+        for (let lCol = 0; col < constants.cNbColumns - 1; lCol++) {
+      grid.setupStandardCell(lLine, lCol, constants.cStandardFilledCell, constants.cDefaultCellWeight + 1);
+    }
+
+    // Act
+    grid.removeAllLine();
+
+// Assert: Verify that all cells in the grid are empty
+grid._cells.forEach(row => {
+  // Loop through each cell in the current row
+  row.forEach(cell => {
+    // Check if the content of the cell is equal to the empty position constant
+    expect(cell.content).toBe(constants.cEmptyPos);
+  });
+  });
+
+  //  >> public 
+  //  >> public clearBonuses():void
+  //  > private highlightLine(pRow: number):void
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////////
   // Test case for: private highlightLine(pRow: number):void

@@ -114,6 +114,24 @@ Now, run the build script:
 ## Testing
 npx jest or npx test --verbose //for detailed log of test case}
 
+# Prettier module configuration
+https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode
+To ensure that this extension is used over other extensions you may have installed, be sure to set it as the default formatter in your VS Code settings. This setting can be set for all languages or by a specific language.
+
+{
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
+}
+
+1. CMD + Shift + P -> Format Document
+OR
+1. Select the text you want to Prettify
+2. CMD + Shift + P -> Format Selection
+
+
+
 
 # Debug ----------
 Live server currently does not manage to start a browser session in debug mode but setup debug on port 9222
@@ -154,6 +172,8 @@ Let's replace the default config file created by VS Code and place the following
           "internalConsoleOptions": "neverOpen"
       }
 ```
+
+
 
 # Cheat sheets -------------
 ## Markdown cheat-sheet
