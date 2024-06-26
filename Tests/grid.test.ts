@@ -33,6 +33,7 @@ import { Grid } from "src/grid";
 import { TetriminoShapeType } from "src/tetrimino";
 import { TetriminoQueue } from "src/tetriminoQueue";
 import { Tetrimino } from "src/tetrimino";
+import * as tetrimino from "src/tetriminos";
 import { EventBus } from "src/eventBus";
 import { BonusHandler } from "src/bonusHandler";
 import * as constants from "src/constants";
@@ -274,20 +275,20 @@ describe("Grid", () => {
   it("8.  clone():Grid should create a deep copy of the Grid object", () => {
     // Step 1: Create an instance of Grid
     // prettier-ignore
-    originalGrid.setupStandardCell(0, 1,constants.cStandardFilledCell, constants.cDefaultCellWeight);
+    pGrid.setupStandardCell(0, 1,constants.cStandardFilledCell, constants.cDefaultCellWeight);
     // prettier-ignore
-    originalGrid.setupStandardCell(0, 2,constants.cStandardFilledCell, constants.cDefaultCellWeight);
+    pGrid.setupStandardCell(0, 2,constants.cStandardFilledCell, constants.cDefaultCellWeight);
     // prettier-ignore
-    originalGrid.setupStandardCell(0, 3,constants.cStandardFilledCell, constants.cDefaultCellWeight);
+    pGrid.setupStandardCell(0, 3,constants.cStandardFilledCell, constants.cDefaultCellWeight);
     // prettier-ignore
-    originalGrid.setupStandardCell(0, 4,constants.cStandardFilledCell, constants.cDefaultCellWeight);
+    pGrid.setupStandardCell(0, 4,constants.cStandardFilledCell, constants.cDefaultCellWeight);
 
     // prettier-ignore
-    originalGrid.setupStandardCell( constants.cNbColumns - 1, 1, constants.cStandardFilledCell, constants.cDefaultCellWeight );
+    pGrid.setupStandardCell( constants.cNbColumns - 1, 1, constants.cStandardFilledCell, constants.cDefaultCellWeight );
     // prettier-ignore
-    originalGrid.setupStandardCell( constants.cNbColumns - 1, 2, constants.cStandardFilledCell, constants.cDefaultCellWeight );
+    pGrid.setupStandardCell( constants.cNbColumns - 1, 2, constants.cStandardFilledCell, constants.cDefaultCellWeight );
     // prettier-ignore
-    originalGrid.setupStandardCell( constants.cNbColumns - 1, 3, constants.cStandardFilledCell, constants.cDefaultCellWeight );
+    pGrid.setupStandardCell( constants.cNbColumns - 1, 3, constants.cStandardFilledCell, constants.cDefaultCellWeight );
 
     // Step 2: Clone the Grid
     const clonedGrid = originalGrid.clone();
@@ -458,12 +459,13 @@ describe("Grid", () => {
   });
 
   it("13. addTetriminoToGrid(tetrimino: Tetrimino):void should add the Tetrimino to the pGrid at the specified position", () => {
-    // Create a new tetrimino
+    // Create a new "O" tetrimino by tweeking tetrimino queue
+    pTetriminoQueue._tetriminoQueue[0] = tetrimino.cOTetriminoID;
     const tetrimino: Tetrimino = new Tetrimino(
       pTetriminoQueue,
       eventBus,
       pPlayerID,
-      pTetriminoQueue.getNext(this._playerID),
+      pTetriminoQueue.getNext(pPlayerIDlayerID),
       1,
       constants.cTetriminoDefaultColor,
       p5Handler.createVector(Math.floor(this._pGrid.columnsNb / 2) - 1, 0),
@@ -476,10 +478,10 @@ describe("Grid", () => {
     // Assert: Verify that the Tetrimino is added to the pGrid at the correct position
     const expectedGrid = [
       // The pGrid should reflect the Tetrimino's shape at position (0, 4)
-      [0, 0, 0, 0, 1, 1, 1, 0, 0, 0],
-      [0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+      [0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
+      [0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
       // Rest of the pGrid remains empty
-      ...Array(constants.cNbRows - 2).fill(Array(constants.cNbColumns).fill(0)),
+      ...Array(constants.cNbRows - 2).fill(Array(constants.cNbColumns).fill(constants.cEmptyPos)),
     ];
 
     expectedGrid.forEach((row, rowIndex) => {
