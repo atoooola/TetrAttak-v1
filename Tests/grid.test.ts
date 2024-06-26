@@ -33,7 +33,7 @@ import { Grid } from "src/grid";
 import { TetriminoShapeType } from "src/tetrimino";
 import { TetriminoQueue } from "src/tetriminoQueue";
 import { Tetrimino } from "src/tetrimino";
-import * as tetrimino from "src/tetriminos";
+import * as tetriminos from "src/tetrimino";
 import { EventBus } from "src/eventBus";
 import { BonusHandler } from "src/bonusHandler";
 import * as constants from "src/constants";
@@ -291,19 +291,19 @@ describe("Grid", () => {
     pGrid.setupStandardCell( constants.cNbColumns - 1, 3, constants.cStandardFilledCell, constants.cDefaultCellWeight );
 
     // Step 2: Clone the Grid
-    const clonedGrid = originalGrid.clone();
+    const clonedGrid = pGrid.clone();
 
     // Step 3: Verify that the cloned object is a new instance
-    expect(clonedGrid).not.toBe(originalGrid);
+    expect(clonedGrid).not.toBe(pGrid);
 
     // Step 4: Verify that the properties are identical
-    expect(clonedGrid.cells).toEqual(originalGrid.cells);
+    expect(clonedGrid.cells).toEqual(pGrid.cells);
 
     // Step 5: Ensure nested objects/arrays are distinct
-    expect(clonedGrid.cells).not.toBe(originalGrid.cells);
-    for (let i = 0; i < originalGrid.cells.length; i++) {
-      expect(clonedGrid.cells[i]).not.toBe(originalGrid.cells[i]);
-      expect(clonedGrid.cells[i]).toEqual(originalGrid.cells[i]);
+    expect(clonedGrid.cells).not.toBe(pGrid.cells);
+    for (let i = 0; i < pGrid.cells.length; i++) {
+      expect(clonedGrid.cells[i]).not.toBe(pGrid.cells[i]);
+      expect(clonedGrid.cells[i]).toEqual(pGrid.cells[i]);
     }
   });
 
@@ -460,20 +460,20 @@ describe("Grid", () => {
 
   it("13. addTetriminoToGrid(tetrimino: Tetrimino):void should add the Tetrimino to the pGrid at the specified position", () => {
     // Create a new "O" tetrimino by tweeking tetrimino queue
-    pTetriminoQueue._tetriminoQueue[0] = tetrimino.cOTetriminoID;
-    const tetrimino: Tetrimino = new Tetrimino(
+    pTetriminoQueue._tetriminoQueue[0] = tetriminos.cOTetriminoID;
+    const lTetrimino: Tetrimino = new Tetrimino(
       pTetriminoQueue,
-      eventBus,
+      pEventBus,
       pPlayerID,
-      pTetriminoQueue.getNext(pPlayerIDlayerID),
+      pTetriminoQueue.getNext(pPlayerID),
       1,
       constants.cTetriminoDefaultColor,
-      p5Handler.createVector(Math.floor(this._pGrid.columnsNb / 2) - 1, 0),
+      p5Handler.createVector(Math.floor(constants.cNbColumns / 2) - 1, 0),
       p5Handler
     );
 
     // Act: Add the Tetrimino to the pGrid
-    pGrid.addTetriminoToGrid(tetrimino);
+    pGrid.addTetriminoToGrid(lTetrimino);
 
     // Assert: Verify that the Tetrimino is added to the pGrid at the correct position
     const expectedGrid = [
