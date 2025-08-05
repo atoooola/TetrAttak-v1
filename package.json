@@ -4,6 +4,7 @@
     "@types/jest": "^29.5.12",
     "@types/node": "^20.14.3",
     "@types/p5": "^1.7.6",
+    "http-server": "^14.1.1",
     "jest": "^29.7.0",
     "jest-canvas-mock": "^2.5.2",
     "jest-environment-jsdom": "^29.7.0",
@@ -19,6 +20,7 @@
   },
   "scripts": {
     "test": "jest",
-    "build": "npx tsc && npx tsc-alias"
+    "build": "npx tsc && npx tsc-alias",
+    "dev": "npm run build && npx http-server . -p 3000 -c-1 --cors"
   }
 }

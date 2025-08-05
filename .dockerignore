@@ -1,0 +1,66 @@
+# Node modules
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+dist
+build
+*.tsbuildinfo
+
+# Development files
+.git
+.gitignore
+README.md
+zReadme.md
+zReadme.folder.structure.md
+zBacklog.md
+
+# Test and coverage
+coverage
+*.test.js
+*.test.ts
+tests
+jest.config.js
+jest.config.startup.js
+jest.config.log.txt
+
+# IDE and editor files
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+logs
+*.log
+
+# Archive and backup files
+$Archive
+*.bak
+*.backup
+
+# Docker files (don't include in build context)
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# TypeScript source maps in development
+*.map
+
+# Package lock files (we use npm ci)
+package-lock.json
+yarn.lock

@@ -131,7 +131,7 @@
   },
 
   //"files": [ "src/eventBus.ts", "./src/bonusHandler.ts" ],
-  "include": [ "src/**/*.ts", "tests/**/*.ts", "$Archive/gridProxy.ts" ],                                 /* all file of tsconfig.json folder */
+  "include": [ "src/**/*.ts", "tests/**/*.ts" ],                                 /* all file of tsconfig.json folder */
   //"include": [ "src/**/*.ts" ],                                 /* all file of tsconfig.json folder */
   "exclude": [ "node_modules", "dist" ]
 }
