@@ -114,6 +114,8 @@
 - ❌ **UI&Setting** > Dynamic settings menu
 - ❌ **UI&Setting** > Hall of fame with high scores
 - ❌ **UI&Setting** > Game pause functionality
+- ❌ **UI&Setting** > Floating Debug menu to give bonus, change speed, clear board, pause game
+
 
 ### 🤖 **AI BOT SYSTEM**
 - ✅ **BasicBot** > Drop piece before score calculation (proper simulation)
@@ -208,12 +210,13 @@
 
 ###  ** OBSERVABILITY **
 - ❌ **observability** > Ensure error are properly captured and managed
-- ❌ **observability** > Ensure logging of errors
-- ❌ **observability** > OpenTelemetry integration
+- ❌ **observability** > Ensure logging of errors for front
+- ❌ **observability** > OpenTelemetry for front & back log aggregations
+- ❌ **observability** > Ensure logging of errors for back
 - ❌ **observability** > Performance monitoring and analytics
 
 ###  ** SECURITY **
-
+- ❌ **SECURITY** > User authentification with google
 
 ### 🏗️ **Infrastructure**
 - ❌ **hosting** > Node.js container deployment on NAS
