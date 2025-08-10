@@ -126,13 +126,13 @@ export const cAttackPreviousPlayer:string     = "AttackPrevious"; // send effect
 export const cAttackNextPlayer:string         = "AttackNext"; // send effect to next player
 
 // Bonus ID
-export const cBonusAttack:string              = "A"; // Add a line bonus
+export const cBonusAttack:string              = "A"; // Adds garbage lines 
 export const cBonusSpecialBlocksClear:string  = "B"; // Special block clear
-export const cBonusClearLine:string           = "C"; // clear bottom line
+export const cBonusClearLine:string           = "C"; // clear one bottom line
 export const cBonusGravity:string             = "G"; // fill all holes with the block above
-export const cBonusNuke:string                = "N"; // Efface tous les blocs du terrain ciblé
+export const cBonusNuke:string                = "N"; // Clears the entire playfield
 export const cBonusSwap:string                = "S"; // Swap game fields
-export const cBonusPlus:string                = "P"; // Swap Hold with plus tetrimino
+export const cBonusPlus:string                = "P"; // Swap "Hold" area with a "plus" tetrimino
 export const cBonusError:string               = "X"; // Error bonus
 
 // // Tetrimino ID

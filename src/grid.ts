@@ -90,32 +90,82 @@ export class Grid {
     pP5Handler: p5,
     pSimulationMode: boolean = false
   ) {
-    // Grid definition
+    // Parameter validation
+    if (!Number.isInteger(pNbRows) || pNbRows <= 0 || pNbRows > 50) {
+      throw new Error(`Grid constructor: Invalid rows count: ${pNbRows}. Must be positive integer <= 50`);
+    }
+    
+    if (!Number.isInteger(pNbColumns) || pNbColumns <= 0 || pNbColumns > 20) {
+      throw new Error(`Grid constructor: Invalid columns count: ${pNbColumns}. Must be positive integer <= 20`);
+    }
+    
+    if (!Number.isFinite(pCellSize) || pCellSize <= 0) {
+      throw new Error(`Grid constructor: Invalid cell size: ${pCellSize}. Must be positive number`);
+    }
+    
+    if (!Number.isInteger(pPlayerID) || pPlayerID < 0) {
+      throw new Error(`Grid constructor: Invalid player ID: ${pPlayerID}. Must be non-negative integer`);
+    }
+    
+    if (!pEventbus || typeof pEventbus.emit !== 'function') {
+      throw new Error(`Grid constructor: Invalid EventBus instance`);
+    }
+    
+    if (!pBonusHandler) {
+      throw new Error(`Grid constructor: BonusHandler is required`);
+    }
+    
+    if (!pP5Handler) {
+      throw new Error(`Grid constructor: p5 handler is required`);
+    }
+
+    // Safe assignment after validation
     this._rowsNb = pNbRows;
     this._columnsNb = pNbColumns;
     this._cellSize = pCellSize;
-    // Status
-    this._isWaiting = false;
-    this._simulationMode = pSimulationMode;
-    // Grid content
-    this._cells = [];                // Array containing grid cells
-    // Context
     this._playerID = pPlayerID;
-    // Handler
     this._eventBus = pEventbus;
     this._bonusHandler = pBonusHandler;
     this._p5 = pP5Handler;
+    this._isWaiting = false;
+    this._simulationMode = Boolean(pSimulationMode);
+    
+    // Initialize grid with validation
+    this._cells = this.initializeGrid();
+  }
 
-    // Setup an array of arrays with this._rowsNb  rows and this._columnsNb  columns.
-    // initialized each cell with the value constants.cEmptyPos
-    // Array.from() method will create a new array with the length of this._rowsNb.
-    // For each row, it will call the arrow function to create a new array with the length of this._columnsNb and fill it with 0.
-    // this._cells = Array.from({ length: this._rowsNb }, () => Array(this._columnsNb).fill(0));
-    for (let i = 0; i < this._rowsNb; i++) {
-      // this._cells[i] = new Array(this._columnsNb).fill({ weight: cDefaultCellWeight, content: cEmptyPos, effect: null, timeToLive: cInfiniteTTL });
-      this._cells[i] = new Array(this._columnsNb);
-      for (let j = 0; j < this._columnsNb; j++) { this.setupStandardCell(i, j, constants.cEmptyPos); }
+  /**
+   * Initialize the grid with empty cells
+   * @private
+   * @returns {Cell[][]} Initialized 2D cell array
+   */
+  private initializeGrid(): Cell[][] {
+    try {
+      const cells: Cell[][] = [];
+      for (let i = 0; i < this._rowsNb; i++) {
+        cells[i] = new Array(this._columnsNb);
+        for (let j = 0; j < this._columnsNb; j++) {
+          cells[i][j] = this.createDefaultCell();
+        }
+      }
+      return cells;
+    } catch (error) {
+      throw new Error(`Grid initialization failed: ${error instanceof Error ? error.message : String(error)}`);
     }
+  }
+
+  /**
+   * Create a default empty cell
+   * @private
+   * @returns {Cell} Default cell object
+   */
+  private createDefaultCell(): Cell {
+    return {
+      weight: constants.cDefaultCellWeight,
+      content: constants.cEmptyPos,
+      effect: constants.cDefaultCellEffect,
+      timeToLive: constants.cDefaultCellTimeToLive,
+    };
   }
 
   // ////////////////////////////////////////////////////////////////////////////////////////////
@@ -126,15 +176,181 @@ export class Grid {
   public get columnsNb() { return this._columnsNb; }
   public get cellSize() { return this._cellSize; }
   public get simulationMode() { return this._simulationMode; }
-  public get cells() { return this._cells; }
+  /**
+   * Returns the grid cells for external access.
+   * WARNING: Direct access allows mutation. Consider using getCellsSafe() for read-only access.
+   * @returns {Cell[][]} The cells array
+   */
+  public get cells(): Cell[][] {
+    return this._cells;
+  }
+
+  /**
+   * Returns a deep copy of the grid cells for safe external access.
+   * This prevents external code from accidentally mutating the grid state.
+   * @returns {ReadonlyArray<ReadonlyArray<Readonly<Cell>>>} Read-only deep copy of cells
+   */
+  public getCellsSafe(): ReadonlyArray<ReadonlyArray<Readonly<Cell>>> {
+    return this.safeDeepCopy(this._cells) as ReadonlyArray<ReadonlyArray<Readonly<Cell>>>;
+  }
   public get bonusHandler() { return this._bonusHandler; }
  
-  public set rowsNb(rowsNb) { this._rowsNb = rowsNb; }
-  public set columnsNb(columnsNb) { this._columnsNb = columnsNb; }
-  public set cellSize(cellSize) { this._cellSize = cellSize; }
-  public set simulationMode(simulationMode) { this._simulationMode = simulationMode; }
-  public set cells(cells) { this._cells = cells; }
-  public set bonusHandler(bonusHandler) { this._bonusHandler = bonusHandler; }
+  public set rowsNb(value: number) {
+    if (!Number.isInteger(value) || value <= 0 || value > 50) {
+      throw new Error(`Invalid rows count: ${value}. Must be positive integer <= 50`);
+    }
+    
+    // Changing grid dimensions requires reinitialization
+    if (value !== this._rowsNb) {
+      console.warn(`Grid.rowsNb: Changing grid dimensions requires reinitialization`);
+      this._rowsNb = value;
+      this.reinitializeGrid();
+    }
+  }
+
+  public set columnsNb(value: number) {
+    if (!Number.isInteger(value) || value <= 0 || value > 20) {
+      throw new Error(`Invalid columns count: ${value}. Must be positive integer <= 20`);
+    }
+    
+    // Changing grid dimensions requires reinitialization
+    if (value !== this._columnsNb) {
+      console.warn(`Grid.columnsNb: Changing grid dimensions requires reinitialization`);
+      this._columnsNb = value;
+      this.reinitializeGrid();
+    }
+  }
+
+  public set cellSize(value: number) {
+    if (!Number.isFinite(value) || value <= 0) {
+      throw new Error(`Invalid cell size: ${value}. Must be positive number`);
+    }
+    this._cellSize = value;
+  }
+
+  public set simulationMode(value: boolean) {
+    this._simulationMode = Boolean(value);
+  }
+
+  public set cells(newCells: Cell[][]) {
+    const validatedCells = this.validateAndSanitizeCells(newCells);
+    this._cells = validatedCells;
+  }
+
+  public set bonusHandler(value: BonusHandler) {
+    if (!value) {
+      throw new Error(`Grid.bonusHandler: BonusHandler is required`);
+    }
+    this._bonusHandler = value;
+  }
+
+  /**
+   * Validation helper methods
+   */
+  private validateRowIndex(row: number): void {
+    if (!Number.isInteger(row) || row < 0 || row >= this._rowsNb) {
+      throw new Error(`Invalid row index: ${row}. Must be integer between 0 and ${this._rowsNb - 1}`);
+    }
+  }
+
+  private validateColumnIndex(col: number): void {
+    if (!Number.isInteger(col) || col < 0 || col >= this._columnsNb) {
+      throw new Error(`Invalid column index: ${col}. Must be integer between 0 and ${this._columnsNb - 1}`);
+    }
+  }
+
+  private reinitializeGrid(): void {
+    const oldCells = this._cells;
+    this._cells = this.initializeGrid();
+    
+    // Preserve existing data where possible
+    const maxRows = Math.min(oldCells.length, this._rowsNb);
+    const maxCols = Math.min(oldCells[0]?.length || 0, this._columnsNb);
+    
+    for (let i = 0; i < maxRows; i++) {
+      for (let j = 0; j < maxCols; j++) {
+        if (oldCells[i] && oldCells[i][j]) {
+          this._cells[i][j] = { ...oldCells[i][j] };
+        }
+      }
+    }
+  }
+
+  private validateAndSanitizeCells(cells: any): Cell[][] {
+    if (!Array.isArray(cells)) {
+      throw new Error('Cells must be a 2D array');
+    }
+    
+    if (cells.length !== this._rowsNb) {
+      throw new Error(`Invalid row count: expected ${this._rowsNb}, got ${cells.length}`);
+    }
+    
+    const validatedCells: Cell[][] = [];
+    
+    for (let i = 0; i < cells.length; i++) {
+      if (!Array.isArray(cells[i])) {
+        throw new Error(`Row ${i} is not an array`);
+      }
+      
+      if (cells[i].length !== this._columnsNb) {
+        throw new Error(`Row ${i}: invalid column count: expected ${this._columnsNb}, got ${cells[i].length}`);
+      }
+      
+      validatedCells[i] = [];
+      for (let j = 0; j < cells[i].length; j++) {
+        validatedCells[i][j] = this.validateAndSanitizeCell(cells[i][j], i, j);
+      }
+    }
+    
+    return validatedCells;
+  }
+
+  private validateAndSanitizeCell(cell: any, row: number, col: number): Cell {
+    if (!cell || typeof cell !== 'object') {
+      throw new Error(`Invalid cell at [${row}][${col}]: not an object`);
+    }
+    
+    // Sanitize and validate each property
+    const weight = this.validateWeight(cell.weight, row, col);
+    const content = this.validateContent(cell.content, row, col);
+    const effect = this.validateEffect(cell.effect, row, col);
+    const timeToLive = this.validateTimeToLive(cell.timeToLive, row, col);
+    
+    return { weight, content, effect, timeToLive };
+  }
+
+  private validateWeight(weight: any, row: number, col: number): number {
+    const numWeight = Number(weight);
+    if (!Number.isInteger(numWeight) || numWeight < 0 || numWeight > 10) {
+      throw new Error(`Invalid weight at [${row}][${col}]: ${weight}. Must be integer 0-10`);
+    }
+    return numWeight;
+  }
+
+  private validateContent(content: any, row: number, col: number): string {
+    const strContent = String(content);
+    const validContent = [
+      constants.cEmptyPos,
+      constants.cStandardFilledCell,
+      constants.cHighLightedCell,
+      // Add bonus type validation if needed
+    ];
+    
+    // Allow any string content for now, but ensure it's a string
+    return strContent;
+  }
+
+  private validateEffect(effect: any, row: number, col: number): string {
+    return String(effect || constants.cDefaultCellEffect);
+  }
+
+  private validateTimeToLive(timeToLive: any, row: number, col: number): number {
+    const numTTL = Number(timeToLive);
+    if (!Number.isFinite(numTTL)) {
+      throw new Error(`Invalid timeToLive at [${row}][${col}]: ${timeToLive}. Must be finite number`);
+    }
+    return numTTL;
+  }
 
   /// TEST GRID STATES  /////////////////////////////////////////////////////////////////////
   //  >> public isCellEmpty(pRow: number, pCol: number):boolean
@@ -146,43 +362,88 @@ export class Grid {
   /// ///////////////////////////////////////////////////////////////////////////////////////
 
   /**
-   * return "true" if the cell in the grid is equal is empty (==constants.cEmptyPos)
-   * @param {number} pRow cell row#
-   * @param {number} pCol cell col#
-   * @return {*}  {boolean}
+   * Return "true" if the cell in the grid is empty (==constants.cEmptyPos)
+   * @param {number} pRow cell row# (0 to rowsNb-1)
+   * @param {number} pCol cell col# (0 to columnsNb-1)
+   * @return {*} {boolean} True if cell is empty, false otherwise
+   * @throws {Error} If pRow or pCol are invalid or out of bounds
    * @memberof Grid
    */
-  public isCellEmpty(pRow: number, pCol: number):boolean {
-    return this._cells[pRow][pCol].content === constants.cEmptyPos;
+  public isCellEmpty(pRow: number, pCol: number): boolean {
+    // Input validation
+    if (!Number.isInteger(pRow) || !Number.isInteger(pCol)) {
+      throw new Error(`Grid.isCellEmpty: Invalid parameters - row: ${pRow}, col: ${pCol} must be integers`);
+    }
+    
+    if (pRow < 0 || pRow >= this._rowsNb || pCol < 0 || pCol >= this._columnsNb) {
+      throw new Error(`Grid.isCellEmpty: Index out of bounds - row: ${pRow} (0-${this._rowsNb-1}), col: ${pCol} (0-${this._columnsNb-1})`);
+    }
+    
+    const cell = this._cells[pRow]?.[pCol];
+    if (!cell) {
+      throw new Error(`Grid.isCellEmpty: Cell not initialized at [${pRow}][${pCol}]`);
+    }
+    
+    return cell.content === constants.cEmptyPos;
   }
 
   /**
-   * return "true" If all cells in the row are empty  (iequal to constants.cEmptyPos),
+   * Return "true" if all cells in the row are empty (equal to constants.cEmptyPos)
    * @private
-   * @param {number} pRow row#
-   * @return {*}  {Boolean} 
+   * @param {number} pRow row# (0 to rowsNb-1)
+   * @return {*} {Boolean} True if entire line is empty, false otherwise
+   * @throws {Error} If pRow is invalid or out of bounds
    * @memberof Grid
    */
-  private isLineEmpty(pRow: number):Boolean {
-    // If all cells in the row satisfie the condition, the every() method returns true. Otherwise, it returns false.
-    return this._cells[pRow].every((cell: Cell) => cell.content === constants.cEmptyPos);
+  private isLineEmpty(pRow: number): Boolean {
+    try {
+      this.validateRowIndex(pRow);
+      
+      const row = this._cells[pRow];
+      if (!Array.isArray(row)) {
+        throw new Error(`Row ${pRow} is not properly initialized`);
+      }
+      
+      // If all cells in the row satisfy the condition, the every() method returns true
+      return row.every((cell: Cell) => cell && cell.content === constants.cEmptyPos);
+    } catch (error) {
+      throw new Error(`Grid.isLineEmpty(${pRow}) failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
 
-  /** Check if a row is completly filled (and so, can be cleared)
-   * return "true" If all cells in the row are filled (not equal to constants.cEmptyPos),
+  /**
+   * Check if a row is completely filled (and so, can be cleared)
+   * Return "true" if all cells in the row are filled (not equal to constants.cEmptyPos)
    * @private
-   * @param {number} pRow row#
-   * @return {*}  {Boolean} 
+   * @param {number} pRow row# (0 to rowsNb-1)
+   * @return {*} {Boolean} True if line is complete, false otherwise
+   * @throws {Error} If pRow is invalid or out of bounds
    * @memberof Grid
    */
-  private isLineComplete(pRow: number):boolean {
-    for (let col = 0; col < this._columnsNb; col++) {
-      if (this._cells[pRow][col].content === constants.cEmptyPos) { 
-        // at least one cell is empty
-        return false;
+  private isLineComplete(pRow: number): boolean {
+    try {
+      this.validateRowIndex(pRow);
+      
+      const row = this._cells[pRow];
+      if (!Array.isArray(row)) {
+        throw new Error(`Row ${pRow} is not properly initialized`);
       }
+      
+      for (let col = 0; col < this._columnsNb; col++) {
+        const cell = row[col];
+        if (!cell) {
+          throw new Error(`Cell at [${pRow}][${col}] is not initialized`);
+        }
+        
+        if (cell.content === constants.cEmptyPos) { 
+          // at least one cell is empty
+          return false;
+        }
+      }
+      return true;
+    } catch (error) {
+      throw new Error(`Grid.isLineComplete(${pRow}) failed: ${error instanceof Error ? error.message : String(error)}`);
     }
-    return true;
   }
 
   /**
@@ -285,21 +546,71 @@ export class Grid {
    *  @return {*}  {Grid}
    *  @memberof Grid
    */
-  public clone():Grid {
-    const clonedGrid = new Grid(
-      this._rowsNb,
-      this._columnsNb,
-      this._cellSize,
-      this._playerID,
-      this._eventBus,
-      this._bonusHandler,
-      this._p5
-    );
+  public clone(): Grid {
+    try {
+      const clonedGrid = new Grid(
+        this._rowsNb,
+        this._columnsNb,
+        this._cellSize,
+        this._playerID,
+        this._eventBus,
+        this._bonusHandler,
+        this._p5,
+        this._simulationMode
+      );
 
-    // Create a deep copy using JSON.parse() and JSON.stringify()
-    // This is working since there is no ethod() or prototypes definition to copy
-    // Copy the _cells data to the clonedGrid
-    clonedGrid._cells = JSON.parse(JSON.stringify(this._cells));
+      // Safe deep copy with error handling
+      clonedGrid._cells = this.safeDeepCopy(this._cells);
+      return clonedGrid;
+    } catch (error) {
+      throw new Error(`Grid clone failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  /**
+   * Safely creates a deep copy of the cells array with comprehensive error handling
+   * @private
+   * @param cells The cells array to copy
+   * @returns Deep copy of the cells array
+   */
+  private safeDeepCopy(cells: Cell[][]): Cell[][] {
+    try {
+      // Validate input
+      if (!Array.isArray(cells)) {
+        throw new Error('Invalid cells array');
+      }
+
+      const clonedCells: Cell[][] = [];
+      for (let i = 0; i < cells.length; i++) {
+        if (!Array.isArray(cells[i])) {
+          throw new Error(`Invalid row at index ${i}`);
+        }
+        
+        clonedCells[i] = [];
+        for (let j = 0; j < cells[i].length; j++) {
+          const cell = cells[i][j];
+          if (!cell || typeof cell !== 'object') {
+            throw new Error(`Invalid cell at [${i}][${j}]`);
+          }
+          
+          clonedCells[i][j] = {
+            weight: Number(cell.weight) || constants.cDefaultCellWeight,
+            content: String(cell.content) || constants.cEmptyPos,
+            effect: String(cell.effect) || constants.cDefaultCellEffect,
+            timeToLive: Number(cell.timeToLive) || constants.cDefaultCellTimeToLive,
+          };
+        }
+      }
+      return clonedCells;
+    } catch (error) {
+      // Fallback to JSON method with additional error handling
+      try {
+        return JSON.parse(JSON.stringify(cells));
+      } catch (jsonError) {
+        throw new Error(`Both deep copy methods failed: ${error instanceof Error ? error.message : String(error)}, JSON: ${jsonError instanceof Error ? jsonError.message : String(jsonError)}`);
+      }
+    }
+  }
 
     // // Make a deep copy of the grid
     // for (let row = 0; row < this._rowsNb; row++) {
@@ -316,8 +627,6 @@ export class Grid {
     //   }
     // }
 
-    return clonedGrid;
-  }
 
   /// ACTIONS ON GRID  /////////////////////////////////////////////////////////////////////
   //  >> public removeLine(pRow: number):Boolean

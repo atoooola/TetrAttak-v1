@@ -207,5 +207,24 @@ export function sketch(pP5) {
     };
 }
 ;
+// ///////////////////////////////////////////////////////////////////
+// Testing utilities - for better testability
+// ///////////////////////////////////////////////////////////////////
+/**
+ * Get internal state variables for testing purposes
+ * @returns Object containing current internal state
+ */
+export const getInternalState = () => ({
+    gGame,
+    gActiveScreen
+});
+/**
+ * Reset internal state variables for testing purposes
+ * This allows tests to have proper isolation between test cases
+ */
+export const resetInternalState = () => {
+    gGame = [];
+    gActiveScreen = constants.cGameMenuScreen;
+};
 /////////////////////////////////////////// END OF PROGRAM //////////////////////////////////////////////////////
 //# sourceMappingURL=main.js.map

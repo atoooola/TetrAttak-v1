@@ -271,6 +271,11 @@ export class Player {
     private eventBonusesWon(pHoldingPlayerID: number, pBonusIDQueue: string[]):void {
         // checks if the player who won the bonuses is the current player
         if (pHoldingPlayerID == this._playerID) {
+            // Handle null or undefined pBonusIDQueue
+            if (!pBonusIDQueue || !Array.isArray(pBonusIDQueue)) {
+                return;
+            }
+            
             const remainingSpace:number = this._grid.columnsNb - this._bonusFifoQueue.length;
             // Slice the received bonuses to fit the available space
             const bonusesToAdd:string[] = pBonusIDQueue.slice(0, remainingSpace); 
@@ -296,6 +301,11 @@ export class Player {
     ):void {
         // checks if the player who won the bonuses is the current player
         if (pTargetPlayerID == this._playerID) {
+            // Handle null or undefined pAttackIdQueue
+            if (!pAttackIdQueue) {
+                return;
+            }
+            
             let attacksToAdd:itemInAttackQueue[]=[];
             const remainingSpace = this._grid.rowsNb - this._receivedAttackQueue.length; // Calculate remaining slots in the bonusAttack queue
 
