@@ -22,9 +22,11 @@ RUN npm prune --omit=dev
 # Production stage - use nginx to serve static files
 FROM nginx:alpine AS production
 
-# Copy built application from builder stage
-COPY --from=builder /app/dist /usr/share/nginx/html
-COPY --from=builder /app/public /usr/share/nginx/html
+# Copy built application from builder stage  
+COPY --from=builder /app/dist/src /usr/share/nginx/html
+
+# Create root index.html that properly imports the game
+RUN echo '<!DOCTYPE html>\n<html lang="fr">\n<head>\n    <meta charset="UTF-8">\n    <title>Tetris Multijoueur racine2</title>\n    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>\n    <script type="module">\n        import { sketch } from "./frontend/web/main.js";\n        new p5(sketch);\n    </script>\n</head>\n<body>\n</body>\n</html>' > /usr/share/nginx/html/index.html
 
 # Create custom nginx configuration for SPA
 RUN echo 'server { \

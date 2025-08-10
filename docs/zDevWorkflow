@@ -1,0 +1,222 @@
+Development Commands Guide
+
+  🚀 Essential Development Commands
+
+  Package Manager Options
+
+  # Using npm (Current)
+  npm install   "Install dependencies
+  npm run build "Build the entire project (TypeScript compilation + path alias resolution)
+  npm test      "Run tests
+
+  ## Clean alternative  
+  npm run clean # Clean build (removes dist folder)
+  npm run dev             " Development server 
+  npm run serve           " Production server
+
+  ## Access the Game
+  - Development: http://localhost:3000/frontend/web/
+  - Production: http://localhost:8081/frontend/web/
+
+  # Using pnpm (Recommended - Faster & More Efficient)
+  npm install -g pnpm       "Install pnpm globally (if not installed)
+  pnpm install              " Install dependencies (much faster than npm)
+  pnpm run build            " Build the project
+  pnpm build                " or shorthand
+  pnpm test                 " run unit tests 
+  ## Clean Buikd (remove dist folder first)
+  rm -rf dist && pnpm build  " Clean build 
+
+  # Running Tests
+  npm test -- --watch       " Run tests in watch mode (re-run on file changes)
+  pnpm test -- --watch      " or with pnpm
+  npm test -- --coverage    " Run tests with coverage report
+  pnpm test -- --coverage   " or with pnpm
+  npm test tests/core/engine/game.test.ts   " Run specific test file
+  pnpm test tests/core/engine/game.test.ts  " or with pnpm
+  npm test -- --testNamePattern="Player"    "Run tests for specific pattern
+  pnpm test -- --testNamePattern="Player"   " or with pnpm
+
+  # Development Server
+  # Start development server (if using a dev server like live-server)
+  # Note: You may need to install a development server
+  npx live-server public/
+  pnpm dlx live-server public/              "  or with pnpm 
+  npx serve public/                         " Alternative: Use Node.js serve package
+  pnpm dlx serve public/                    "  or with pnpm
+
+  📁 Project Structure Context
+
+  The project uses a monorepo architecture:
+
+  📦 Tetris-GPT/
+  ├── 🎯 src/                      # Source code
+  │   ├── shared/                  # Cross-platform code
+  │   ├── core/engine/             # Game engine
+  │   ├── frontend/web/            # Web frontend
+  │   └── backend/                 # Future Node.js server
+  ├── 🧪 tests/                    # Mirror source structure
+  ├── 📦 dist/                     # Build output
+  ├── 🌐 public/                   # Static web assets
+  └── 📋 Configuration files
+
+  🔧 Key Scripts Available
+
+  Check your package.json for these scripts:
+  {
+    "scripts": {
+      "build": "npx tsc && npx tsc-alias",
+      "test": "jest",
+      "start": "node dist/src/frontend/web/main.js"
+    }
+  }
+
+  # 🚢 Deployment Options
+
+  ## Option 1: Static Web Deployment (npm)
+
+  ### Build the project
+  npm run build
+
+  ### Deploy the public/ folder to:
+   - GitHub Pages
+   - Netlify
+   - Vercel
+   - Any static hosting service
+
+  
+  ### Option 2a: Docker Production Deployment  
+  docker-compose up --build -d      " Build and start the production container with nginx
+
+  http://localhost:3000             " Access the game at: 
+  # (Automatically redirects to http://localhost:3000/frontend/web/)
+
+   ### Option 2b: Docker Development Deployment   
+  docker-compose --profile dev up --build -d
+  http://localhost:3001 "#" Access the development server at: 
+
+  ## Manage containers
+  docker-compose down               " Stop container
+  docker-compose down -v            " Stop and remove volumes 
+  docker-compose ps                 " View container status
+  docker-compose logs tetris-game   " View logs
+  docker-compose logs -f tetris-game " Follow logs in real-time
+  docker build -t tetris-game .       " Build production image manually
+  docker run -p 3000:80 --name tetris-multiplayer tetris-game " Run production container manuall
+  docker build -f Dockerfile.dev -t tetris-game-dev .  "Build development image manually
+
+  ### Run development container manually
+  docker run -p 3001:3000 -v "$(pwd):/app" -v /app/node_modules --name tetris-dev
+  tetris-game-dev
+
+ ### Manage containers
+  docker inspect tetris-multiplayer --format='{{range
+  .State.Health.Log}}{{.Output}}{{end}}'    " View detailed health logs
+  docker stats tetris-multiplayer           " View container resource usage
+  docker exec tetris-multiplayer ps aux     " View container processes
+  docker exec -it tetris-multiplayer sh     " Access container shell
+  docker exec tetris-multiplayer cat /etc/nginx/conf.d/default.conf  " View nginx configuration
+  docker exec tetris-multiplayer ls -la /usr/share/nginx/html/frontend/web/           " View served files
+
+  # 🏗️ Container Architecture
+
+  Production Container (Dockerfile)
+
+  - Base: Node.js 18 Alpine (builder) + Nginx Alpine (production)
+  - Build Process:
+    a. Install dependencies
+    b. Run npm run build (includes asset copying)
+    c. Serve with optimized Nginx configuration
+  - Port: 80 (mapped to 3000 on host)
+  - Features: GZIP compression, security headers, health checks
+
+  Development Container (Dockerfile.dev)
+
+  - Base: Node.js 18 Alpine
+  - Features: Hot reload, volume mounting, development dependencies
+  - Port: 3000 (mapped to 3001 on host)
+  - Command: npm run dev
+  
+
+  # TypeScript Path Aliases
+
+  The project uses modern import paths:
+  // Instead of: import { Game } from '../../core/engine/game'
+  import { Game } from '@engine/game'
+  import { constants } from '@shared/constants'
+  import { helpers } from '@utils/helpers'
+
+  Testing Framework
+
+  - Jest for unit testing
+  - 383 comprehensive tests covering all game logic
+  - Mock strategies for isolated testing
+  - Coverage reports available
+
+  Build System
+
+  - TypeScript compilation with strict mode
+  - tsc-alias for path alias resolution in build output
+  - ES2017 target for modern browser support
+
+
+  # 📝 Quick Start Checklist
+
+  Using npm (Traditional)
+
+  ## ✅ Clone and setup
+  git clone <repository>
+  cd Tetris-GPT
+  npm install
+
+  ## ✅ Verify everything works
+  npm run build    # Should succeed with "18 files were affected!"
+  npm test         # Should show "383 passed"
+
+  ## ✅ Start developing
+  npx live-server public/    # Launch the game
+
+  # 🔄 Migration from npm to pnpm
+  * Step 1: Install pnpm
+  npm install -g pnpm
+
+  * Step 2: Remove npm artifacts
+  rm -rf node_modules package-lock.json
+
+  * Step 3: Install with pnpm
+  pnpm install
+
+  * Step 4: Verify everything works
+  pnpm build
+  pnpm test
+
+  * Step 5: Update documentation and CI/CD
+  Update your CI/CD pipelines to use pnpm instead of npm for faster builds.
+
+  # 🔍 Troubleshooting
+
+  Build Issues (npm)
+
+  ## Clear TypeScript cache
+  npx tsc --build --clean
+
+  ## Reinstall dependencies
+  rm -rf node_modules package-lock.json
+  npm install
+
+  Test Issues (npm)
+
+  ## Clear Jest cache
+  npx jest --clearCache
+
+  ## Run tests with verbose output
+  npm test -- --verbose$
+
+  ## Import Path Issues
+  All imports should use TypeScript path aliases:
+  - @shared/* → src/shared/*
+  - @engine/* → src/core/engine/*
+  - @frontend/* → src/frontend/*
+  - @backend/* → src/backend/*
+
+  

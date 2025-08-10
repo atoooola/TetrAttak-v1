@@ -20,7 +20,10 @@
   },
   "scripts": {
     "test": "jest",
-    "build": "npx tsc && npx tsc-alias",
-    "dev": "npm run build && npx http-server . -p 3000 -c-1 --cors"
+    "build": "npx tsc && npx tsc-alias && npm run copy-assets",
+    "copy-assets": "node scripts/copy-assets.js",
+    "dev": "npm run build && npx http-server dist/src -p 3000 -c-1 --cors",
+    "clean": "node -e \"require('fs').rmSync('dist', {recursive:true, force:true}); console.log('🧹 dist folder cleaned')\"",
+    "serve": "npx http-server dist/src -p 8081 -c-1 --cors -o -d false"
   }
 }
