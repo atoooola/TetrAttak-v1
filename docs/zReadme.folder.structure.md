@@ -63,7 +63,6 @@ The project uses TypeScript path mapping for clean imports:
 ### Production Deployment
 The production container serves the built application via Nginx on port 80, with proper MIME types for JavaScript modules and compression enabled.
 
-
 your-project/
 ├── src/
 │   ├── components/

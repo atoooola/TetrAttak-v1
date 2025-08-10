@@ -107,13 +107,13 @@ export const cAttackOwn = "own"; // send effect to own player
 export const cAttackPreviousPlayer = "AttackPrevious"; // send effect to player scoring before
 export const cAttackNextPlayer = "AttackNext"; // send effect to next player
 // Bonus ID
-export const cBonusAttack = "A"; // Add a line bonus
+export const cBonusAttack = "A"; // Adds garbage lines 
 export const cBonusSpecialBlocksClear = "B"; // Special block clear
-export const cBonusClearLine = "C"; // clear bottom line
+export const cBonusClearLine = "C"; // clear one bottom line
 export const cBonusGravity = "G"; // fill all holes with the block above
-export const cBonusNuke = "N"; // Efface tous les blocs du terrain ciblé
+export const cBonusNuke = "N"; // Clears the entire playfield
 export const cBonusSwap = "S"; // Swap game fields
-export const cBonusPlus = "P"; // Swap Hold with plus tetrimino
+export const cBonusPlus = "P"; // Swap "Hold" area with a "plus" tetrimino
 export const cBonusError = "X"; // Error bonus
 export const cP1InputSettings = {
     left: 74, // Keycode for "j"
