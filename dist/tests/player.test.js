@@ -142,12 +142,12 @@ import * as constants from "../src/constants.js";
  * 4. Avoid the complexity and setup overhead of real dependencies
  */
 // Mock all major dependencies that Player interacts with
-jest.mock("src/grid");
-jest.mock("src/tetrimino");
-jest.mock("src/tetriminoQueue");
-jest.mock("src/eventBus");
-jest.mock("src/bonusHandler");
-jest.mock("src/botPlayer");
+jest.mock("@engine/grid");
+jest.mock("@engine/tetrimino");
+jest.mock("@engine/tetriminoQueue");
+jest.mock("@engine/eventBus");
+jest.mock("@engine/bonusHandler");
+jest.mock("@engine/botPlayer");
 // Mock p5.js for rendering functionality testing
 const mockP5 = {
     createVector: jest.fn().mockReturnValue({ x: 0, y: 0 }),

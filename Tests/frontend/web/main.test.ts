@@ -37,10 +37,10 @@
 // ↑ This disables TypeScript type checking to allow access to private variables and comprehensive mocking
 
 // 📦 IMPORTS: Core modules and dependencies
-import * as main from "src/main";           // The module we're testing
-import { Game } from "src/game";            // Game orchestrator class
-import { Player } from "src/player";        // Player management
-import * as constants from "src/constants"; // Game constants
+import * as main from "@frontend/web/main";     // The module we're testing
+import { Game } from "@engine/game";        // Game orchestrator class
+import { Player } from "@engine/player";    // Player management
+import * as constants from "@shared/constants"; // Game constants
 import p5 from "p5";                        // p5.js graphics library
 
 /**
@@ -54,8 +54,8 @@ import p5 from "p5";                        // p5.js graphics library
  * 
  * We mock everything except the core logic we want to test.
  */
-jest.mock("src/game");           // Mock Game class constructor and methods
-jest.mock("src/player");         // Mock Player class for game initialization
+jest.mock("@engine/game");           // Mock Game class constructor and methods
+jest.mock("@engine/player");         // Mock Player class for game initialization
 jest.mock("p5");                 // Mock p5.js library entirely
 
 /**

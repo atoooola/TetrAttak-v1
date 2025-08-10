@@ -1,0 +1,34 @@
+src/bonusHandler.ts:import * as constants from './constants';
+src/botPlayer.ts:import * as constants from './constants';
+src/botPlayer.ts:import { Grid } from './grid';              // Replace './Grid' with the actual path to the Grid class file
+src/botPlayer.ts:import { Tetrimino } from './tetrimino';    // Replace './Tetrimino' with the actual path to the Tetrimino class file
+src/constants.ts://import { TetriminoShapeID } from './tetrimino'; 
+src/game.ts:import * as constants from './constants';
+src/game.ts:import { TetriminoQueue } from './tetriminoQueue';
+src/game.ts:import { EventBus } from './eventBus';
+src/game.ts:import * as tetrimino from './tetrimino';
+src/game.ts:import { Player } from './player';
+src/grid.ts:import * as constants from './constants';
+src/grid.ts:import { EventBus } from './eventBus';
+src/grid.ts:import { BonusHandler } from './bonusHandler';
+src/grid.ts:import { Tetrimino } from './tetrimino';
+src/grid.ts:import { TetriminoShapeType } from './tetrimino';
+src/main.ts:import * as constants from './constants';
+src/main.ts:import { Game } from './game';
+src/main.ts:import { Player } from './player';
+src/player.ts:import * as constants from './constants';
+src/player.ts:import { EventBus } from './eventBus';
+src/player.ts:import { TetriminoQueue } from './tetriminoQueue';
+src/player.ts:import { BonusHandler } from './bonusHandler';
+src/player.ts:import { Grid } from './grid';  
+src/player.ts:import { Tetrimino } from './tetrimino';  
+src/player.ts:import { BotPlayer } from './botPlayer';   
+src/player.ts:import { TetriminoShapeID } from './tetrimino';  
+src/tetrimino.ts:import * as constants from './constants';
+src/tetrimino.ts:import { EventBus } from './eventBus';
+src/tetrimino.ts:import { TetriminoQueue } from './tetriminoQueue';
+src/tetrimino.ts:import { Grid } from './grid';
+src/tetriminoQueue.ts:import * as constants from './constants';
+src/tetriminoQueue.ts:import * as tetrimino from './tetrimino';        // Import Tetrimino class from './Tetrimino' file
+src/tetriminoQueue.ts:import { Tetrimino }  from './tetrimino';        // Import Tetrimino class from './Tetrimino' file
+src/tetriminoQueue.ts:import { TetriminoShapeID } from './tetrimino';  

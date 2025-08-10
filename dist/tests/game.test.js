@@ -54,10 +54,10 @@ import * as tetrimino from "../src/tetrimino.js"; // Tetrimino shapes
  *
  * Jest automatically replaces these modules with mock versions:
  */
-jest.mock("src/player"); // Mock Player class - we'll control what players do
-jest.mock("src/tetriminoQueue"); // Mock TetriminoQueue - we'll control piece generation
-jest.mock("src/eventBus"); // Mock EventBus - we'll control event handling
-jest.mock("src/tetrimino"); // Mock Tetrimino - we'll control piece behavior
+jest.mock("@engine/player"); // Mock Player class - we'll control what players do
+jest.mock("@engine/tetriminoQueue"); // Mock TetriminoQueue - we'll control piece generation
+jest.mock("@engine/eventBus"); // Mock EventBus - we'll control event handling
+jest.mock("@engine/tetrimino"); // Mock Tetrimino - we'll control piece behavior
 /**
  * 🧪 TEST SUITE: describe() groups related tests together
  * This is the main test suite for the Game class

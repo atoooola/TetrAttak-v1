@@ -128,14 +128,14 @@
 // ↑ Disables TypeScript checking for testing private methods and internal state
 
 // 📦 IMPORTS: All modules needed to test the Player class comprehensively
-import { Player, itemInAttackQueue } from "src/player";
-import { Grid } from "src/grid";
-import { Tetrimino } from "src/tetrimino";
-import { TetriminoQueue } from "src/tetriminoQueue";
-import { EventBus } from "src/eventBus";
-import { BonusHandler } from "src/bonusHandler";
-import { BotPlayer } from "src/botPlayer";
-import * as constants from "src/constants";
+import { Player, itemInAttackQueue } from "@engine/player";
+import { Grid } from "@engine/grid";
+import { Tetrimino } from "@engine/tetrimino";
+import { TetriminoQueue } from "@engine/tetriminoQueue";
+import { EventBus } from "@engine/eventBus";
+import { BonusHandler } from "@engine/bonusHandler";
+import { BotPlayer } from "@engine/botPlayer";
+import * as constants from "@shared/constants";
 import p5 from "p5";
 
 /**
@@ -149,12 +149,12 @@ import p5 from "p5";
  */
 
 // Mock all major dependencies that Player interacts with
-jest.mock("src/grid");
-jest.mock("src/tetrimino");
-jest.mock("src/tetriminoQueue");
-jest.mock("src/eventBus");
-jest.mock("src/bonusHandler");
-jest.mock("src/botPlayer");
+jest.mock("@engine/grid");
+jest.mock("@engine/tetrimino");
+jest.mock("@engine/tetriminoQueue");
+jest.mock("@engine/eventBus");
+jest.mock("@engine/bonusHandler");
+jest.mock("@engine/botPlayer");
 
 // Mock p5.js for rendering functionality testing
 const mockP5 = {

@@ -36,12 +36,12 @@
 // This is a common testing pattern when you need to test internal implementation details
 
 // 📦 IMPORTS: These are the modules we need to test the Game class
-import { Game } from "src/game";           // The class we're testing
-import { Player } from "src/player";       // Player class dependency
-import { TetriminoQueue } from "src/tetriminoQueue"; // Queue management
-import { EventBus } from "src/eventBus";   // Event system
-import * as constants from "src/constants"; // Game constants
-import * as tetrimino from "src/tetrimino"; // Tetrimino shapes
+import { Game } from "@engine/game";           // The class we're testing
+import { Player } from "@engine/player";       // Player class dependency
+import { TetriminoQueue } from "@engine/tetriminoQueue"; // Queue management
+import { EventBus } from "@engine/eventBus";   // Event system
+import * as constants from "@shared/constants"; // Game constants
+import * as tetrimino from "@engine/tetrimino"; // Tetrimino shapes
 import p5 from "p5";                       // p5.js graphics library
 
 /**
@@ -58,10 +58,10 @@ import p5 from "p5";                       // p5.js graphics library
  * 
  * Jest automatically replaces these modules with mock versions:
  */
-jest.mock("src/player");        // Mock Player class - we'll control what players do
-jest.mock("src/tetriminoQueue"); // Mock TetriminoQueue - we'll control piece generation
-jest.mock("src/eventBus");      // Mock EventBus - we'll control event handling
-jest.mock("src/tetrimino");     // Mock Tetrimino - we'll control piece behavior
+jest.mock("@engine/player");        // Mock Player class - we'll control what players do
+jest.mock("@engine/tetriminoQueue"); // Mock TetriminoQueue - we'll control piece generation
+jest.mock("@engine/eventBus");      // Mock EventBus - we'll control event handling
+jest.mock("@engine/tetrimino");     // Mock Tetrimino - we'll control piece behavior
 
 /**
  * 🧪 TEST SUITE: describe() groups related tests together

@@ -88,8 +88,8 @@ import * as constants from "../src/constants.js"; // Game constants
  * 4. Proper cleanup between tests to avoid test contamination
  */
 // Mock the dependencies
-jest.mock("src/grid");
-jest.mock("src/tetrimino");
+jest.mock("@engine/grid");
+jest.mock("@engine/tetrimino");
 /**
  * 🧪 TEST SUITE: BotPlayer comprehensive testing
  */

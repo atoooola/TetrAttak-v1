@@ -143,9 +143,9 @@ import * as constants from "../src/constants.js";
  * Our mocking strategy isolates Tetrimino behavior while simulating realistic
  * responses from these complex dependencies.
  */
-jest.mock("src/tetriminoQueue");
-jest.mock("src/eventBus");
-jest.mock("src/grid");
+jest.mock("@engine/tetriminoQueue");
+jest.mock("@engine/eventBus");
+jest.mock("@engine/grid");
 /**
  * 🧪 TETRIMINO TEST SUITE
  * This comprehensive suite validates all aspects of Tetrimino functionality

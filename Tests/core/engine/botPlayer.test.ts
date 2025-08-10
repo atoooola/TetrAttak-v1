@@ -67,10 +67,10 @@
 // ↑ This disables TypeScript type checking to allow access to private methods in tests
 
 // 📦 IMPORTS: Dependencies needed for testing the BotPlayer class
-import { BotPlayer } from "src/botPlayer";        // The class we're testing
-import { Grid } from "src/grid";                  // Grid dependency
-import { Tetrimino } from "src/tetrimino";        // Tetrimino dependency
-import * as constants from "src/constants";       // Game constants
+import { BotPlayer } from "@engine/botPlayer";        // The class we're testing
+import { Grid } from "@engine/grid";                  // Grid dependency
+import { Tetrimino } from "@engine/tetrimino";        // Tetrimino dependency
+import * as constants from "@shared/constants";       // Game constants
 import p5 from "p5";                             // p5.js for Vector operations
 
 /**
@@ -95,8 +95,8 @@ import p5 from "p5";                             // p5.js for Vector operations
  */
 
 // Mock the dependencies
-jest.mock("src/grid");
-jest.mock("src/tetrimino");
+jest.mock("@engine/grid");
+jest.mock("@engine/tetrimino");
 
 /**
  * 🧪 TEST SUITE: BotPlayer comprehensive testing

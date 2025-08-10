@@ -50,8 +50,8 @@ import * as constants from "../src/constants.js"; // Game constants
  *
  * We mock everything except the core logic we want to test.
  */
-jest.mock("src/game"); // Mock Game class constructor and methods
-jest.mock("src/player"); // Mock Player class for game initialization
+jest.mock("@engine/game"); // Mock Game class constructor and methods
+jest.mock("@engine/player"); // Mock Player class for game initialization
 jest.mock("p5"); // Mock p5.js library entirely
 /**
  * 🧪 TEST SUITE: Main Application Entry Point

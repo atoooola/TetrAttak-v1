@@ -131,12 +131,12 @@
 // This is essential for testing internal implementation details and private methods
 
 // 📦 IMPORTS: All dependencies needed for comprehensive Tetrimino testing
-import { Tetrimino, TetriminoShapeType, TetriminoShapeID, TetriminoShape } from "src/tetrimino";
-import { TetriminoQueue } from "src/tetriminoQueue";
-import { EventBus } from "src/eventBus";
-import { Grid } from "src/grid";
-import * as constants from "src/constants";
-import * as tetrimino from "src/tetrimino";
+import { Tetrimino, TetriminoShapeType, TetriminoShapeID, TetriminoShape } from "@engine/tetrimino";
+import { TetriminoQueue } from "@engine/tetriminoQueue";
+import { EventBus } from "@engine/eventBus";
+import { Grid } from "@engine/grid";
+import * as constants from "@shared/constants";
+import * as tetrimino from "@engine/tetrimino";
 import p5 from "p5";
 
 /**
@@ -151,9 +151,9 @@ import p5 from "p5";
  * Our mocking strategy isolates Tetrimino behavior while simulating realistic
  * responses from these complex dependencies.
  */
-jest.mock("src/tetriminoQueue");
-jest.mock("src/eventBus"); 
-jest.mock("src/grid");
+jest.mock("@engine/tetriminoQueue");
+jest.mock("@engine/eventBus"); 
+jest.mock("@engine/grid");
 
 /**
  * 🧪 TETRIMINO TEST SUITE

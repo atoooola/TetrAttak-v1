@@ -5,27 +5,23 @@ module.exports = {
   //testEnvironment: 'node',
   rootDir: ".", // Set the root directory explicitly
   roots: [
-    "<rootDir>/src/", // pointing to source code directory
     "<rootDir>/tests/", // pointing to tests directory
   ],
   modulePathIgnorePatterns: [
     "<rootDir>/dist/", // Ignore the build directory
   ],
   moduleNameMapper: {
-    // Map module paths starting with 'src/' to the corresponding files in the 'src' directory
-    '^src/(.*)$': '<rootDir>/src/$1',
-    // Map module paths starting with 'tests/' to the corresponding files in the 'tests' directory
-    '^tests/(.*)$': '<rootDir>/tests/$1',
-    // Map module paths starting with '@components/' to the corresponding files in the 'src/components' directory
-    "^@components/(.*)$": "<rootDir>/src/components/$1",
-    // Map module paths starting with '@services/' to the corresponding files in the 'src/services' directory
-    "^@services/(.*)$": "<rootDir>/src/services/$1",
-    // Map module paths starting with '@models/' to the corresponding files in the 'src/models' directory
-    "^@models/(.*)$": "<rootDir>/src/models/$1",
-    // Map module paths starting with '@utils/' to the corresponding files in the 'src/utils' directory
+    // Map new path aliases to source files
+    "^@shared/(.*)$": "<rootDir>/src/shared/$1",
     "^@utils/(.*)$": "<rootDir>/src/utils/$1",
-    // Map module paths starting with '@tests/' to the corresponding files in the 'tests' directory
-    "^@tests/(.*)$": "<rootDir>/tests/$1"
+    "^@core/(.*)$": "<rootDir>/src/core/$1",
+    "^@engine/(.*)$": "<rootDir>/src/core/engine/$1",
+    "^@frontend/(.*)$": "<rootDir>/src/frontend/$1",
+    "^@backend/(.*)$": "<rootDir>/src/backend/$1",
+    "^@tests/(.*)$": "<rootDir>/tests/$1",
+    // Legacy mappings for backward compatibility
+    '^src/(.*)$': '<rootDir>/src/$1',
+    '^tests/(.*)$': '<rootDir>/tests/$1'
     },
   setupFilesAfterEnv: ["jest-canvas-mock"],
   

@@ -29,15 +29,15 @@
 
 // Import the Grid class and any other dependencies you need for the tests
 //import { GridProxy } from 'tests/pGrid';
-import { Grid } from "src/grid";
-import { TetriminoShapeType } from "src/tetrimino";
-import { TetriminoQueue } from "src/tetriminoQueue";
-import { Tetrimino } from "src/tetrimino";
-import * as tetriminos from "src/tetrimino";
-import { cOTetriminoID } from "src/tetrimino";
-import { EventBus } from "src/eventBus";
-import { BonusHandler } from "src/bonusHandler";
-import * as constants from "src/constants";
+import { Grid } from "@engine/grid";
+import { TetriminoShapeType } from "@engine/tetrimino";
+import { TetriminoQueue } from "@engine/tetriminoQueue";
+import { Tetrimino } from "@engine/tetrimino";
+import * as tetriminos from "@engine/tetrimino";
+import { cOTetriminoID } from "@engine/tetrimino";
+import { EventBus } from "@engine/eventBus";
+import { BonusHandler } from "@engine/bonusHandler";
+import * as constants from "@shared/constants";
 import p5 from "p5";
 
 // Mock dependencies
