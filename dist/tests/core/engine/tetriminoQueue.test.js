@@ -100,10 +100,10 @@
  * START HERE → Basic queue operations → Player tracking → Advanced scenarios
  * Each test builds on previous concepts, making this an excellent learning resource!
  */
-import { TetriminoQueue } from '../../../src/tetriminoQueue.js';
-import { Tetrimino } from '../../../src/tetrimino.js';
-import * as tetrimino from '../../../src/tetrimino.js';
-import * as constants from '../../../src/constants.js';
+import { TetriminoQueue } from '../../../src/core/engine/tetriminoQueue.js';
+import { Tetrimino } from '../../../src/core/engine/tetrimino.js';
+import * as tetrimino from '../../../src/core/engine/tetrimino.js';
+import * as constants from '../../../src/shared/constants.js';
 describe('TetriminoQueue', () => {
     let tetriminoQueue;
     let originalMathRandom;

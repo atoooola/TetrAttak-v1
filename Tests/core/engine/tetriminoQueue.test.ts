@@ -101,10 +101,10 @@
  * Each test builds on previous concepts, making this an excellent learning resource!
  */
 
-import { TetriminoQueue } from 'src/tetriminoQueue';
-import { Tetrimino, TetriminoShapeID } from 'src/tetrimino';
-import * as tetrimino from 'src/tetrimino';
-import * as constants from 'src/constants';
+import { TetriminoQueue } from '@engine/tetriminoQueue';
+import { Tetrimino, TetriminoShapeID } from '@engine/tetrimino';
+import * as tetrimino from '@engine/tetrimino';
+import * as constants from '@shared/constants';
 
 describe('TetriminoQueue', () => {
   let tetriminoQueue: TetriminoQueue;

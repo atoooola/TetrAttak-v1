@@ -66,8 +66,8 @@
  * makes the code more maintainable and testable.
  */
 
-import { BonusHandler, Bonus } from 'src/bonusHandler';
-import * as constants from 'src/constants';
+import { BonusHandler, Bonus } from '@engine/bonusHandler';
+import * as constants from '@shared/constants';
 import p5 from 'p5';
 
 describe('BonusHandler', () => {

@@ -81,8 +81,8 @@
  * 4. The system can handle busy periods (lots of calls)
  * 5. Disconnected phones don't receive calls
  */
-import { EventBus } from '../../../src/eventBus.js';
-import * as constants from '../../../src/constants.js';
+import { EventBus } from '../../../src/core/engine/eventBus.js';
+import * as constants from '../../../src/shared/constants.js';
 describe('EventBus', () => {
     let eventBus;
     // 🔄 INITIALIZE A FRESH EVENTBUS FOR EACH TEST

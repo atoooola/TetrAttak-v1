@@ -82,8 +82,8 @@
  * 5. Disconnected phones don't receive calls
  */
 
-import { EventBus } from 'src/eventBus';
-import * as constants from 'src/constants';
+import { EventBus } from '@engine/eventBus';
+import * as constants from '@shared/constants';
 
 describe('EventBus', () => {
   let eventBus: EventBus;

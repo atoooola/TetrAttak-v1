@@ -1,4 +1,4 @@
-import { EventBus } from '../src/eventBus.js';
+import { EventBus } from '../src/core/engine/eventBus.js';
 describe('Module Resolution', () => {
     test('should resolve EventBus from src/eventBus', () => {
         expect(EventBus).toBeDefined();

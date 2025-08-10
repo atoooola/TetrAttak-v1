@@ -65,8 +65,8 @@
  * and coordinated through the EventBus system. This separation of concerns
  * makes the code more maintainable and testable.
  */
-import { BonusHandler } from '../../../src/bonusHandler.js';
-import * as constants from '../../../src/constants.js';
+import { BonusHandler } from '../../../src/core/engine/bonusHandler.js';
+import * as constants from '../../../src/shared/constants.js';
 describe('BonusHandler', () => {
     let bonusHandler;
     let mockP5;
