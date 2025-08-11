@@ -1,0 +1,45 @@
+name: tetrattack
+
+services:
+  tetris-game:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "3000:80"
+    container_name: tetris-multiplayer
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.tetris.rule=Host(`tetris.localhost`)"
+      - "traefik.http.services.tetris.loadbalancer.server.port=80"
+    networks:
+      - tetrattack-network
+
+  # Optional: Add development service with hot-reload
+  tetris-dev:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.dev
+    ports:
+      - "3001:3000"
+    container_name: tetris-dev
+    volumes:
+      - ..:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    profiles:
+      - dev
+    networks:
+      - tetrattack-network
+
+networks:
+  tetrattack-network:
+    driver: bridge
+
+# Optional: Add volume for development
+volumes:
+  node_modules:

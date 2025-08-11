@@ -13,9 +13,13 @@ build
 .git
 .gitignore
 README.md
+MIGRATION_SUMMARY.md
 zReadme.md
 zReadme.folder.structure.md
 zBacklog.md
+docs/
+pre-migration-*.txt
+*-import-analysis.txt
 
 # Test and coverage
 coverage
@@ -49,11 +53,16 @@ logs
 *.log
 
 # Archive and backup files
+.$Archive
 $Archive
+*Archive
 *.bak
 *.backup
+*.tmp
+*.temp
 
 # Docker files (don't include in build context)
+docker/
 Dockerfile*
 docker-compose*.yml
 .dockerignore
