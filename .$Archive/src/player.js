@@ -27,11 +27,11 @@
 // >> public displayAttackQueue(pXOffset: number, pYOffset: number, pTextSize: number): void
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // Import dependencies
-import * as constants from './constants.js';
-import { BonusHandler } from './bonusHandler.js';
-import { Grid } from './grid.js';
-import { Tetrimino } from './tetrimino.js';
-import { BotPlayer } from './botPlayer.js';
+import * as constants from '@Source/constants';
+import { BonusHandler } from '@Source/bonusHandler';
+import { Grid } from '@Source/grid';
+import { Tetrimino } from '@Source/tetrimino';
+import { BotPlayer } from '@Source/botPlayer';
 /**
  * Player of the game. A player has status, statistics, bonus queue, attack queue, shared handler for the tetrimino queue and a grid
  * A player emit and received events to/from other players based on its actions
@@ -191,10 +191,6 @@ export class Player {
     eventBonusesWon(pHoldingPlayerID, pBonusIDQueue) {
         // checks if the player who won the bonuses is the current player
         if (pHoldingPlayerID == this._playerID) {
-            // Handle null or undefined pBonusIDQueue
-            if (!pBonusIDQueue || !Array.isArray(pBonusIDQueue)) {
-                return;
-            }
             const remainingSpace = this._grid.columnsNb - this._bonusFifoQueue.length;
             // Slice the received bonuses to fit the available space
             const bonusesToAdd = pBonusIDQueue.slice(0, remainingSpace);
@@ -214,10 +210,6 @@ export class Player {
     eventAttackReceived(pTargetPlayerID, pAttackIdQueue, pEmittingPlayerID) {
         // checks if the player who won the bonuses is the current player
         if (pTargetPlayerID == this._playerID) {
-            // Handle null or undefined pAttackIdQueue
-            if (!pAttackIdQueue) {
-                return;
-            }
             let attacksToAdd = [];
             const remainingSpace = this._grid.rowsNb - this._receivedAttackQueue.length; // Calculate remaining slots in the bonusAttack queue
             if (Array.isArray(pAttackIdQueue)) {

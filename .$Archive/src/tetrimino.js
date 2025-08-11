@@ -19,17 +19,7 @@
 // >> public displayShadow(pGrid:Grid, pXOffset:number, pYOffset:number, pColor:number[]):void
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // Import dependencies
-import * as constants from './constants.js';
-// Tetrimino ID
-export const cPlusTetrimino = "P";
-export const cLTetriminoID = "L";
-export const cITetriminoID = "I";
-export const cZTetriminoID = "Z";
-export const cJTetriminoID = "J";
-export const cOTetriminoID = "O";
-export const cTTetriminoID = "T";
-export const cSTetriminoID = "S";
-export const cNullID = "-"; // Null TetriminoID
+import * as constants from '@Source/constants';
 /**
  * A tetrimino is a shape that can be moved, dropped and placed within a grid
  * Tetrimino shape have attributes such as color, shape or weight
@@ -127,7 +117,7 @@ export class Tetrimino {
      */
     generateEmptyShapeType() {
         return {
-            shapeID: cNullID,
+            shapeID: constants.cNullID,
             shape: [],
             color: [0, 0, 0],
             weight: 0,
@@ -381,14 +371,14 @@ export class Tetrimino {
  */
 Tetrimino.shapesTypes = {
     first: {
-        shapeID: cITetriminoID, // "I"
+        shapeID: constants.cITetriminoID,
         shape: [[1, 1, 1, 1]],
         color: constants.cColorMediumGrey,
         weight: 1,
         probability: 5,
     },
     second: {
-        shapeID: cOTetriminoID, // "O",
+        shapeID: constants.cOTetriminoID,
         shape: [
             [1, 1],
             [1, 1],
@@ -398,57 +388,57 @@ Tetrimino.shapesTypes = {
         probability: 1,
     },
     third: {
-        shapeID: cTTetriminoID, // "T",
+        shapeID: constants.cTTetriminoID,
         shape: [
             [0, 1, 0],
             [1, 1, 1],
         ],
-        color: constants.cColorPurple, // Purple
+        color: constants.cColorPurple,
         weight: 1,
         probability: 1,
     },
     fourth: {
-        shapeID: cSTetriminoID, // "S",
+        shapeID: constants.cSTetriminoID,
         shape: [
             [0, 1, 1],
             [1, 1, 0],
         ],
-        color: constants.cColorGreen, // Green
+        color: constants.cColorGreen,
         weight: 1,
         probability: 1,
     },
     fifth: {
-        shapeID: cZTetriminoID, // "Z",
+        shapeID: constants.cZTetriminoID,
         shape: [
             [1, 1, 0],
             [0, 1, 1],
         ],
-        color: constants.cColorRed, // Red
+        color: constants.cColorRed,
         weight: 1,
         probability: 1,
     },
     sixth: {
-        shapeID: cJTetriminoID, // "J",
+        shapeID: constants.cJTetriminoID,
         shape: [
             [1, 0, 0],
             [1, 1, 1],
         ],
-        color: constants.cColorBlue, // Blue
+        color: constants.cColorBlue,
         weight: 1,
         probability: 1,
     },
     seventh: {
-        shapeID: cLTetriminoID, // "L"
+        shapeID: constants.cLTetriminoID,
         shape: [
             [0, 0, 1],
             [1, 1, 1],
         ],
-        color: [255, 165, 0], // Orange
+        color: [255, 165, 0],
         weight: 1,
         probability: 1,
     },
     eigth: {
-        shapeID: cPlusTetrimino, // "P"
+        shapeID: constants.cPlusTetrimino,
         shape: [
             [0, 1, 0],
             [1, 1, 1],

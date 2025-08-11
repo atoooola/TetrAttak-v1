@@ -10,7 +10,7 @@
 // > private getBonusColor(pBonusID: string): number[]
 // >> public drawBonus(pBonusID: string, pX: number, pY: number, pBonusSize: number): void
 // ////////////////////////////////////////////////////////////////////////////////////////////
-import * as constants from './constants.js';
+import * as constants from '@Source/constants';
 /**
 * A Bonus is an item that can appears on the grid when making 2+ line.
  * A bonus can be captured by clearing the grid line where it is.
@@ -118,43 +118,43 @@ export class BonusHandler {
 BonusHandler.bonusTypes = {
     A: {
         bonusID: constants.cBonusAttack,
-        color: [180, 0, 0], // Red
+        color: [180, 0, 0],
         name: "Add Line",
         probability: 0.3,
     },
     B: {
         bonusID: constants.cBonusSpecialBlocksClear,
-        color: [120, 0, 0], // Red
+        color: [120, 0, 0],
         name: "Special Blocks Clear",
         probability: 0.3,
     },
     C: {
         bonusID: constants.cBonusClearLine,
-        color: [0, 0, 180], // Blue
+        color: [0, 0, 180],
         name: "Clear Line",
         probability: 0.2,
     },
     G: {
         bonusID: constants.cBonusGravity,
-        color: [0, 0, 180], // Blue
+        color: [0, 0, 180],
         name: "Block Gravity",
         probability: 0.1,
     },
     N: {
         bonusID: constants.cBonusNuke,
-        color: [0, 0, 180], // Blue
+        color: [0, 0, 180],
         name: "Nuke Field",
         probability: 0.1,
     },
     S: {
         bonusID: constants.cBonusSwap,
-        color: [180, 0, 0], // Red
+        color: [180, 0, 0],
         name: "Nuke Field",
         probability: 0.1,
     },
     P: {
         bonusID: constants.cBonusPlus,
-        color: [180, 0, 0], // Red
+        color: [180, 0, 0],
         name: "Plus in hold",
         probability: 0.1,
     },

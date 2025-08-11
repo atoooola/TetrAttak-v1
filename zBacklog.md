@@ -244,6 +244,7 @@
 - ❌ **hosting** > Node.js container deployment on NAS
 - ❌ **hosting** > CI/CD pipeline implementation
 - ❌ **hosting** > Cloud migration and scaling
+- ✅ **Hosting** > (20250811) Docker deployment with pipeline scripts & documentation
 
 
 ## 🧪 **UNIT TESTING & COVERAGE**

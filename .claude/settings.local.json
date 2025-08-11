@@ -14,7 +14,14 @@
       "Bash(pkill:*)",
       "Bash(curl:*)",
       "Bash(docker logs:*)",
-      "Bash(docker exec:*)"
+      "Bash(docker exec:*)",
+      "Bash(mv:*)",
+      "Bash(chmod:*)",
+      "Bash(docker rm:*)",
+      "Bash(docker ps:*)",
+      "Bash(docker:*)",
+      "Bash(git stash:*)",
+      "Bash(gh:*)"
     ],
     "deny": []
   }

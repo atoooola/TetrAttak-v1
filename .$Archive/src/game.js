@@ -22,11 +22,11 @@
 // >> public handleInput(pPlayerContext:Player): void
 // ////////////////////////////////////////////////////////////////////////////////////////////
 // Importing necessary classes and constants
-import * as constants from './constants.js';
-import { TetriminoQueue } from './tetriminoQueue.js';
-import { EventBus } from './eventBus.js';
-import * as tetrimino from './tetrimino.js';
-import { Player } from './player.js';
+import * as constants from '@Source/constants';
+import { TetriminoQueue } from '@Source/tetriminoQueue';
+import { EventBus } from '@Source/eventBus';
+import { Tetrimino } from '@Source/tetrimino';
+import { Player } from '@Source/player';
 /**
 * Game class. A game is et of players sharing a tetrimino queue and an event handler.
 * Game holds; settings, statistics, active players and display layout for players
@@ -114,7 +114,7 @@ export class Game {
         // Find each player's context
         const targetPlayer = this._playerContexts.find((player) => player.playerID === pTargetPlayerID);
         if (targetPlayer) {
-            targetPlayer.holdedTetrimino = new tetrimino.Tetrimino(this._tetriminoQueue, this._eventBus, pTargetPlayerID, tetrimino.cPlusTetrimino, targetPlayer.gamelevel, constants.cTetriminoDefaultColor, this._p5.createVector(Math.floor(targetPlayer.grid.columnsNb / 2) - 1, 0), this._p5);
+            targetPlayer.holdedTetrimino = new Tetrimino(this._tetriminoQueue, this._eventBus, pTargetPlayerID, constants.cPlusTetrimino, targetPlayer.gamelevel, constants.cTetriminoDefaultColor, this._p5.createVector(Math.floor(targetPlayer.grid.columnsNb / 2) - 1, 0), this._p5);
         }
         else if (constants.cLogError === true) {
             console.log(constants.cLogErrorText + constants.cLogSeparator + constants.cEventSendPlusTetrimino + constants.cLogSeparator + pTargetPlayerID + constants.cLogSeparator + "Cannot set + tetrimino. Unable to retrieve target player context.");
