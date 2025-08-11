@@ -114,6 +114,44 @@ Now, run the build script:
 ## Testing
 npx jest or npx test --verbose //for detailed log of test case}
 
+# 3. Docker Deployment 🐳
+
+This project includes production-ready Docker setup for containerized deployment.
+
+## Quick Start
+
+### Production Deployment
+```bash
+cd docker
+docker-compose up --build -d
+```
+Access the game at **http://localhost:3000**
+
+### Development Environment
+```bash
+cd docker
+docker-compose --profile dev up --build -d
+```
+Access at **http://localhost:3001** with hot-reload
+
+### Helper Scripts
+```bash
+# Production build with testing
+./docker/build.sh
+
+# Development environment
+./docker/dev.sh
+```
+
+## Docker Features
+- **Multi-stage builds**: Node.js builder + optimized Nginx serving
+- **Development setup**: Hot-reload with volume mounting  
+- **Automated asset handling**: TypeScript compilation + static file copying
+- **Production optimized**: GZIP compression, security headers, caching
+- **Named stack**: "tetrattack" for clean container management
+
+📖 **Complete Docker documentation**: [`/docker/README.md`](docker/README.md)
+
 # Prettier module configuration
 https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode
 To ensure that this extension is used over other extensions you may have installed, be sure to set it as the default formatter in your VS Code settings. This setting can be set for all languages or by a specific language.
