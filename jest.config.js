@@ -25,7 +25,7 @@ module.exports = {
     },
   setupFilesAfterEnv: ["jest-canvas-mock"],
   
-  //DEBUG setupFiles: ["<rootDir>/jest.config.startup.js"],  // Debug script to check execution context 
+ 
   
   // Ensure that Jest can correctly interpret and run 
   // your TypeScript tests, applying the necessary transformations as defined by ts-jest and your tsconfig.json.
