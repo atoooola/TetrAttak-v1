@@ -1,0 +1,108 @@
+Jest Module Name Mapper:
+{
+  "^@components/(.*)$": "<rootDir>/src/components/$1",
+  "^@services/(.*)$": "<rootDir>/src/services/$1",
+  "^@models/(.*)$": "<rootDir>/src/models/$1",
+  "^@utils/(.*)$": "<rootDir>/src/utils/$1",
+  "^@tests/(.*)$": "<rootDir>/tests/$1",
+  "^src/(.*)$": "<rootDir>/src/$1"
+}
+Jest Module Name Mapper:
+{
+  "^@components/(.*)$": "<rootDir>/src/components/$1",
+  "^@services/(.*)$": "<rootDir>/src/services/$1",
+  "^@models/(.*)$": "<rootDir>/src/models/$1",
+  "^@utils/(.*)$": "<rootDir>/src/utils/$1",
+  "^@tests/(.*)$": "<rootDir>/tests/$1",
+  "^src/(.*)$": "<rootDir>/src/$1"
+}
+Jest Module Name Mapper:
+{
+  "^@components/(.*)$": "<rootDir>/src/components/$1",
+  "^@services/(.*)$": "<rootDir>/src/services/$1",
+  "^@models/(.*)$": "<rootDir>/src/models/$1",
+  "^@utils/(.*)$": "<rootDir>/src/utils/$1",
+  "^@tests/(.*)$": "<rootDir>/tests/$1",
+  "^src/(.*)$": "<rootDir>/src/$1"
+}
+Jest Module Name Mapper:
+{
+  "^@components/(.*)$": "<rootDir>/src/components/$1",
+  "^@services/(.*)$": "<rootDir>/src/services/$1",
+  "^@models/(.*)$": "<rootDir>/src/models/$1",
+  "^@utils/(.*)$": "<rootDir>/src/utils/$1",
+  "^@tests/(.*)$": "<rootDir>/tests/$1",
+  "^src/(.*)$": "<rootDir>/src/$1"
+}
+Jest Module Name Mapper:
+{
+  "^@components/(.*)$": "<rootDir>/src/components/$1",
+  "^@services/(.*)$": "<rootDir>/src/services/$1",
+  "^@models/(.*)$": "<rootDir>/src/models/$1",
+  "^@utils/(.*)$": "<rootDir>/src/utils/$1",
+  "^@tests/(.*)$": "<rootDir>/tests/$1",
+  "^src/(.*)$": "<rootDir>/src/$1"
+}
+Jest Module Name Mapper:
+{
+  "^@components/(.*)$": "<rootDir>/src/components/$1",
+  "^@services/(.*)$": "<rootDir>/src/services/$1",
+  "^@models/(.*)$": "<rootDir>/src/models/$1",
+  "^@utils/(.*)$": "<rootDir>/src/utils/$1",
+  "^@tests/(.*)$": "<rootDir>/tests/$1",
+  "^src/(.*)$": "<rootDir>/src/$1"
+}
+Jest Module Name Mapper:
+{
+  "^@components/(.*)$": "<rootDir>/src/components/$1",
+  "^@services/(.*)$": "<rootDir>/src/services/$1",
+  "^@models/(.*)$": "<rootDir>/src/models/$1",
+  "^@utils/(.*)$": "<rootDir>/src/utils/$1",
+  "^@tests/(.*)$": "<rootDir>/tests/$1",
+  "^src/(.*)$": "<rootDir>/src/$1"
+}
+Jest Module Name Mapper:
+{
+  "^@components/(.*)$": "<rootDir>/src/components/$1",
+  "^@services/(.*)$": "<rootDir>/src/services/$1",
+  "^@models/(.*)$": "<rootDir>/src/models/$1",
+  "^@utils/(.*)$": "<rootDir>/src/utils/$1",
+  "^@tests/(.*)$": "<rootDir>/tests/$1",
+  "^src/(.*)$": "<rootDir>/src/$1"
+}
+Jest Module Name Mapper:
+{
+  "^@components/(.*)$": "<rootDir>/src/components/$1",
+  "^@services/(.*)$": "<rootDir>/src/services/$1",
+  "^@models/(.*)$": "<rootDir>/src/models/$1",
+  "^@utils/(.*)$": "<rootDir>/src/utils/$1",
+  "^@tests/(.*)$": "<rootDir>/tests/$1",
+  "^src/(.*)$": "<rootDir>/src/$1"
+}
+Jest Module Name Mapper:
+{
+  "^@components/(.*)$": "<rootDir>/src/components/$1",
+  "^@services/(.*)$": "<rootDir>/src/services/$1",
+  "^@models/(.*)$": "<rootDir>/src/models/$1",
+  "^@utils/(.*)$": "<rootDir>/src/utils/$1",
+  "^@tests/(.*)$": "<rootDir>/tests/$1",
+  "^src/(.*)$": "<rootDir>/src/$1"
+}
+Jest Module Name Mapper:
+{
+  "^@components/(.*)$": "<rootDir>/src/components/$1",
+  "^@services/(.*)$": "<rootDir>/src/services/$1",
+  "^@models/(.*)$": "<rootDir>/src/models/$1",
+  "^@utils/(.*)$": "<rootDir>/src/utils/$1",
+  "^@tests/(.*)$": "<rootDir>/tests/$1",
+  "^src/(.*)$": "<rootDir>/src/$1"
+}
+Jest Module Name Mapper:
+{
+  "^@components/(.*)$": "<rootDir>/src/components/$1",
+  "^@services/(.*)$": "<rootDir>/src/services/$1",
+  "^@models/(.*)$": "<rootDir>/src/models/$1",
+  "^@utils/(.*)$": "<rootDir>/src/utils/$1",
+  "^@tests/(.*)$": "<rootDir>/tests/$1",
+  "^src/(.*)$": "<rootDir>/src/$1"
+}
