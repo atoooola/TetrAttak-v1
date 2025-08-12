@@ -1,4 +1,15 @@
 {
+  "name": "tetrattack",
+  "version": "1.0.0-beta.1",
+  "description": "A modern multiplayer Tetris game built with TypeScript and p5.js",
+  "main": "dist/src/core/engine/game.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/tetris-gpt.git"
+  },
+  "keywords": ["tetris", "multiplayer", "typescript", "p5js", "game"],
+  "author": "Your Name",
+  "license": "MIT",
   "devDependencies": {
     "@mapbox/node-pre-gyp": "^1.0.11",
     "@types/jest": "^29.5.12",
@@ -24,6 +35,11 @@
     "copy-assets": "node scripts/copy-assets.js",
     "dev": "npm run build && npx http-server dist/src -p 3000 -c-1 --cors",
     "clean": "node -e \"require('fs').rmSync('dist', {recursive:true, force:true}); console.log('🧹 dist folder cleaned')\"",
-    "serve": "npx http-server dist/src -p 8081 -c-1 --cors -o -d false"
+    "serve": "npx http-server dist/src -p 8081 -c-1 --cors -o -d false",
+    "version:patch": "npm version patch",
+    "version:minor": "npm version minor",
+    "version:major": "npm version major",
+    "version:beta": "npm version prerelease --preid=beta",
+    "version:alpha": "npm version prerelease --preid=alpha"
   }
 }

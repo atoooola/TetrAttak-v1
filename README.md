@@ -158,6 +158,39 @@ We welcome contributions! Here's how to get started:
 - **📋 [Project Backlog](Backlog.md)** - Current tasks and future plans
 - **🔧 GitHub CLI Setup** - [See below](#github-cli-setup-🚀) for streamlined PR workflow
 
+## 🏷️ Versioning & Releases
+
+TetrAttack follows [Semantic Versioning (SemVer)](https://semver.org/) for consistent release management.
+
+### Version Format
+- **Production**: `v1.0.0` - Stable releases ready for production use
+- **Release Candidate**: `v1.0.0-rc.1` - Production-ready, final testing phase
+- **Beta**: `v1.0.0-beta.1` - Feature complete, public testing
+- **Alpha**: `v1.0.0-alpha.1` - Early development, internal testing
+
+### Getting Specific Versions
+
+```bash
+# Get latest stable release
+git clone --branch $(git ls-remote --tags origin | grep -o 'v[0-9]\+\.[0-9]\+\.[0-9]\+$' | sort -V | tail -1) https://github.com/yourusername/tetris-gpt.git
+
+# Get specific version
+git clone --branch v1.0.0 https://github.com/yourusername/tetris-gpt.git
+
+# List all available versions
+git tag -l "v*" --sort=-version:refname
+```
+
+### Release Information
+- 📋 **[Changelog](CHANGELOG.md)** - Complete version history and changes
+- 📚 **[Release Documentation](docs/releases/)** - Detailed release notes and deployment guides
+- 🏷️ **[GitHub Releases](https://github.com/yourusername/tetris-gpt/releases)** - Download specific versions with assets
+
+### Current Version Status
+- **Latest Stable**: `v1.0.0-beta.1` (Testing Phase)
+- **Development**: Active development on `main` branch
+- **Next Release**: `v1.0.0` (Production-ready)
+
 ## 🔧 GitHub CLI Setup 🚀
 
 For streamlined development workflow, set up GitHub CLI:
@@ -189,8 +222,11 @@ gh auth login
 # Create pull request
 gh pr create --title "Your feature" --body "Description"
 
-# List PRs
-gh pr list
+# List releases
+gh release list
+
+# Download specific release
+gh release download v1.0.0
 
 # Clone repo
 gh repo clone username/tetris-gpt
