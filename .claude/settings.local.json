@@ -32,7 +32,10 @@
       "Bash(git rm:*)",
       "Bash(mv:*)",
       "Bash(rm:*)",
-      "Bash(mkdir:*)"
+      "Bash(mkdir:*)",
+      "Bash(npm install:*)",
+      "Bash(pnpm:*)",
+      "Bash(cat:*)"
     ],
     "deny": []
   }

@@ -97,7 +97,7 @@ interface LogEntry {
   timestamp: string;
   data?: any;
   url?: string;
-  userAgent?: string;
+  userAgent?: string; 
   userId?: string;
   sessionId?: string;
 }
