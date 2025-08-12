@@ -26,7 +26,12 @@
       "Bash(git mv:*)",
       "Bash(mkdir:*)",
       "Bash(where gh)",
-      "Bash(echo $PATH)"
+      "Bash(echo $PATH)",
+      "Bash(git mv:*)",
+      "Bash(ls:*)",
+      "Bash(git rm:*)",
+      "Bash(mv:*)",
+      "Bash(rm:*)"
     ],
     "deny": []
   }
