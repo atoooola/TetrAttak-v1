@@ -39,6 +39,14 @@ pnpm --version
 
 For this project, **pnpm is strongly recommended** for better dependency management and faster installations.
 
+## Install riggrep & grep 
+rg (or grep) are used by claude code
+Both grep and rg (ripgrep) are text search tools, but rg (ripgrep) is a Modern replacement for grep, designed for code search
+Install them  using "Chocolatey" on powershell as admin 
+```bash
+choco install ripgrep
+```
+
 ### VS Code Extensions (Recommended)
 
 Install these extensions for the best development experience:
