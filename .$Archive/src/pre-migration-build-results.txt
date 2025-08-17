@@ -1,5 +1,0 @@
-
-> build
-> npx tsc && npx tsc-alias
-
-tsc-alias info: 19 files were affected!
